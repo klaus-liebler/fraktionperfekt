@@ -3,10 +3,10 @@
     <!-- Transitive Abhängigkeiten auf die hier genannten, sicheren Versionen heben. -->
     <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
   </PropertyGroup>
-  <!-- Zentrale Paketversionen. Erlaubt: Radzen.Blazor, Markdig (Wiki-Markdown, ohne Roh-HTML), EF Core + SQLite, Serilog, Quartz.NET, xUnit, Shouldly, Bogus, Verify.
+  <!-- Zentrale Paketversionen. Erlaubt: Radzen.Blazor, Markdig (Wiki-Markdown, ohne Roh-HTML), EF Core + PostgreSQL (Npgsql), Serilog, Quartz.NET, xUnit, Shouldly, Bogus, Verify.
        Nicht verwenden: QuestPDF, Nager.Date, MediatR, AutoMapper, FluentAssertions. -->
   <ItemGroup>
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="11.0.0" />
+    <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="11.0.0" />
     <PackageVersion Include="Microsoft.Extensions.Hosting" Version="11.0.0" />
     <PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.0.0" />

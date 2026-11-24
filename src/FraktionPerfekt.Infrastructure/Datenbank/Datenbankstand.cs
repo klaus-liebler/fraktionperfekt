@@ -1,14 +1,13 @@
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Migrations;
 using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
 
 namespace FraktionPerfekt.Infrastructure.Datenbank;
 
 /// <summary>Was ein Start dieser Version mit einer Mandanten-Datenbank tun würde.</summary>
 public enum Standart
 {
-    /// <summary>Datei fehlt: wird beim Start angelegt und vollständig migriert.</summary>
+    /// <summary>Datenbank fehlt oder ist leer: wird beim Start angelegt und vollständig migriert.</summary>
     Neu,
 
     /// <summary>Alle Migrationen dieser Version sind eingespielt.</summary>
@@ -23,21 +22,21 @@ public enum Standart
     /// </summary>
     Fremd,
 
-    /// <summary>Datei nicht lesbar (Rechte, Pfad, beschädigt).</summary>
+    /// <summary>Server nicht erreichbar oder Anmeldung abgelehnt.</summary>
     NichtLesbar,
 }
 
 /// <param name="Mandant">Kennung des Mandanten.</param>
-public sealed record Datenbankzustand(string Mandant, string Datei, Standart Stand, int Eingespielt, IReadOnlyList<string> Offen,
+public sealed record Datenbankzustand(string Mandant, string Datenbank, Standart Stand, int Eingespielt, IReadOnlyList<string> Offen,
     IReadOnlyList<string> Unbekannt, string Hinweis);
 
 /// <summary>
 /// Vorabprüfung beim Ausrollen (ausrollen.sh, <c>FraktionPerfekt.Web --datenbankstand</c>): Was würde die NEUE Version mit den
-/// vorhandenen Datenbanken tun? Liest nur (SQLite schreibgeschützt geöffnet, legt keine Datei an).
+/// vorhandenen Datenbanken tun? Liest nur (legt keine Datenbank an).
 /// </summary>
 public static class Datenbankstand
 {
-    /// <summary>Exitcodes für Skripte: 0 = startbereit (auch mit Migrationen), 3 = fremde Migrationen, 5 = nicht lesbar.</summary>
+    /// <summary>Exitcodes für Skripte: 0 = startbereit (auch mit Migrationen), 3 = fremde Migrationen, 5 = keine Verbindung.</summary>
     public static int Exitcode(IReadOnlyList<Datenbankzustand> zustaende) =>
         zustaende.Any(z => z.Stand == Standart.NichtLesbar) ? 5
         : zustaende.Any(z => z.Stand == Standart.Fremd) ? 3
@@ -50,37 +49,40 @@ public static class Datenbankstand
         {
             await using var scope = dienste.CreateAsyncScope();
             scope.ServiceProvider.GetRequiredService<Application.Gemeinsam.MandantAuswahl>().Festlegen(mandant);
-            var db = scope.ServiceProvider.GetRequiredService<FraktionDbContext>();
-            ergebnis.Add(await PruefenAsync(mandant.Kennung, db, abbruch));
+            ergebnis.Add(await PruefenAsync(mandant.Kennung, scope.ServiceProvider.GetRequiredService<FraktionDbContext>(), abbruch));
         }
 
         return ergebnis;
     }
 
+    private static async Task<long> TabellenAsync(NpgsqlConnectionStringBuilder verbindung, CancellationToken abbruch)
+    {
+        await using var con = new NpgsqlConnection(new NpgsqlConnectionStringBuilder(verbindung.ConnectionString) { Pooling = false }.ConnectionString);
+        await con.OpenAsync(abbruch);
+        await using var cmd = new NpgsqlCommand("SELECT count(*) FROM pg_tables WHERE schemaname = 'public' AND tablename <> '__EFMigrationsHistory'", con);
+        return (long)(await cmd.ExecuteScalarAsync(abbruch))!;
+    }
+
     public static async Task<Datenbankzustand> PruefenAsync(string mandant, FraktionDbContext db, CancellationToken abbruch = default)
     {
         var bekannt = db.Database.GetMigrations().ToList();
-        var datei = Path.GetFullPath(new SqliteConnectionStringBuilder(db.Database.GetConnectionString()).DataSource);
-        if (!File.Exists(datei))
-        {
-            return new(mandant, datei, Standart.Neu, 0, bekannt, [], $"fehlt – wird beim Start angelegt ({bekannt.Count} Migrationen)");
-        }
-
-        List<string> eingespielt;
+        var verbindung = new NpgsqlConnectionStringBuilder(db.Database.GetConnectionString());
+        var name = verbindung.Database ?? "?";
+        var neuHinweis = $"fehlt – wird beim Start angelegt ({bekannt.Count} Migrationen)";
+        List<string> eingespielt = [];
         try
         {
-            await using var verbindung = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = datei, Mode = SqliteOpenMode.ReadOnly, Pooling = false }.ToString());
-            await verbindung.OpenAsync(abbruch);
-            await using var cmd = verbindung.CreateCommand();
-            cmd.CommandText = "SELECT name FROM sqlite_master WHERE type = 'table' AND name = '__EFMigrationsHistory'";
-            if (await cmd.ExecuteScalarAsync(abbruch) is null)
+            if (!await Datenbankverwaltung.VorhandenAsync(verbindung, abbruch))
             {
-                eingespielt = [];
+                return new(mandant, name, Standart.Neu, 0, bekannt, [], neuHinweis);
             }
-            else
+
+            await using var con = new NpgsqlConnection(new NpgsqlConnectionStringBuilder(verbindung.ConnectionString) { Pooling = false }.ConnectionString);
+            await con.OpenAsync(abbruch);
+            await using var cmd = new NpgsqlCommand("SELECT to_regclass('public.\"__EFMigrationsHistory\"') IS NOT NULL", con);
+            if (await cmd.ExecuteScalarAsync(abbruch) is true)
             {
-                cmd.CommandText = "SELECT MigrationId FROM __EFMigrationsHistory ORDER BY MigrationId";
-                eingespielt = [];
+                cmd.CommandText = "SELECT \"MigrationId\" FROM \"__EFMigrationsHistory\" ORDER BY \"MigrationId\"";
                 await using var leser = await cmd.ExecuteReaderAsync(abbruch);
                 while (await leser.ReadAsync(abbruch))
                 {
@@ -88,25 +90,28 @@ public static class Datenbankstand
                 }
             }
         }
-        catch (SqliteException ex)
+        catch (Exception ex) when (ex is NpgsqlException or TimeoutException)
         {
-            return new(mandant, datei, Standart.NichtLesbar, 0, [], [], ex.Message);
+            return new(mandant, name, Standart.NichtLesbar, 0, [], [], ex.Message);
         }
-        catch (UnauthorizedAccessException ex)
+
+        if (eingespielt.Count == 0)
         {
-            return new(mandant, datei, Standart.NichtLesbar, 0, [], [], ex.Message);
+            return await TabellenAsync(verbindung, abbruch) == 0
+                ? new(mandant, name, Standart.Neu, 0, bekannt, [], neuHinweis.Replace("fehlt", "leer", StringComparison.Ordinal))
+                : new(mandant, name, Standart.Fremd, 0, bekannt, [], "Datenbank hat Tabellen, aber keinen Migrationsverlauf – nicht von dieser Anwendung angelegt?");
         }
 
         var unbekannt = eingespielt.Except(bekannt, StringComparer.Ordinal).ToList();
         var offen = bekannt.Except(eingespielt, StringComparer.Ordinal).ToList();
         if (unbekannt.Count > 0)
         {
-            return new(mandant, datei, Standart.Fremd, eingespielt.Count, offen, unbekannt,
+            return new(mandant, name, Standart.Fremd, eingespielt.Count, offen, unbekannt,
                 $"Datenbank kennt Migrationen, die diese Version nicht hat ({string.Join(", ", unbekannt)}) – ältere Version oder neu erzeugte Initial-Migration?");
         }
 
         return offen.Count == 0
-            ? new(mandant, datei, Standart.Aktuell, eingespielt.Count, [], [], $"passt ({eingespielt.Count} Migrationen)")
-            : new(mandant, datei, Standart.Migrierbar, eingespielt.Count, offen, [], $"{offen.Count} neue Migration(en): {string.Join(", ", offen)}");
+            ? new(mandant, name, Standart.Aktuell, eingespielt.Count, [], [], $"passt ({eingespielt.Count} Migrationen)")
+            : new(mandant, name, Standart.Migrierbar, eingespielt.Count, offen, [], $"{offen.Count} neue Migration(en): {string.Join(", ", offen)}");
     }
 }

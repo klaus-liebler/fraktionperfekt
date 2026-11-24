@@ -18,7 +18,7 @@ public sealed class DatenbankArchitekturTests
     {
     };
 
-    private static FraktionDbContext Kontext() => new(new DbContextOptionsBuilder<FraktionDbContext>().UseSqlite("Data Source=:memory:").Options);
+    private static FraktionDbContext Kontext() => new(new DbContextOptionsBuilder<FraktionDbContext>().UseNpgsql(Registrierung.Entwicklungsverbindung).Options);
 
     private static List<(string Tabelle, IReadOnlyList<IProperty> Spalten)> Modell(FraktionDbContext db)
         => db.Model.GetEntityTypes().Where(e => e.GetTableName() is not null && !e.IsOwned())
@@ -74,10 +74,12 @@ public sealed class DatenbankArchitekturTests
 
     /// <summary>
     /// Geheime Abstimmung (FA-3304 „getrennt gespeichert, kein Rückschluss“): Der Stimmzettel hat weder eine Person noch einen Zeitpunkt, seine Id
-    /// ist zufällig und die Tabelle ohne rowid; keine andere Tabelle verbindet eine Option mit einer Person außer den namentlichen Stimmen.
+    /// ist zufällig; keine andere Tabelle verbindet eine Option mit einer Person außer den namentlichen Stimmen. In PostgreSQL verrieten die
+    /// Transaktionsnummer (xmin) und die physische Reihenfolge die Reihenfolge der Stimmabgabe – daher schreibt jede Stimmabgabe alle Zettel der
+    /// Abstimmung neu und gemischt: danach tragen alle dieselbe Transaktion.
     /// </summary>
     [Fact]
-    public async Task Geheime_Stimmzettel_ohne_Person_ohne_Zeit_ohne_rowid()
+    public async Task Geheime_Stimmzettel_ohne_Person_ohne_Zeit_ohne_Reihenfolge()
     {
         using (var db = Kontext())
         {
@@ -90,9 +92,20 @@ public sealed class DatenbankArchitekturTests
         }
 
         await using var u = await TestUmgebung.ErzeugenAsync();
-        var sql = await u.InAsync(d => d.GetRequiredService<FraktionDbContext>().Database
-            .SqlQueryRaw<string>("SELECT sql AS Value FROM sqlite_master WHERE type = 'table' AND name = 'Stimmzettel'").ToListAsync());
-        sql.ShouldHaveSingleItem().ShouldContain("WITHOUT ROWID");
+        var umfrage = Guid.CreateVersion7();
+        for (var i = 0; i < 3; i++)
+        {
+            await u.InAsync(async d =>
+            {
+                var db = d.GetRequiredService<FraktionDbContext>();
+                db.Add(new Domain.Abstimmungen.Stimmzettel(umfrage, Guid.CreateVersion7()));
+                await db.SaveChangesAsync();
+            });
+        }
+
+        var transaktionen = await u.InAsync(d => d.GetRequiredService<FraktionDbContext>().Database
+            .SqlQuery<int>($"""SELECT count(DISTINCT xmin::text)::int AS "Value" FROM "Stimmzettel" WHERE "UmfrageId" = {umfrage}""").SingleAsync());
+        transaktionen.ShouldBe(1, "Alle Stimmzettel einer Abstimmung tragen dieselbe Transaktion – die Reihenfolge der Abgabe bleibt verborgen");
         Domain.Abstimmungen.Stimmzettel Neu() => new(Guid.CreateVersion7(), Guid.CreateVersion7());
         Enumerable.Range(0, 20).Select(_ => Neu().Id).ShouldAllBe(id => id.Version == 4);
     }

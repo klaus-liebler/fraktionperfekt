@@ -3,7 +3,7 @@ using FraktionPerfekt.Application.Postausgang;
 using FraktionPerfekt.Application.Protokoll;
 using FraktionPerfekt.Infrastructure.Datenbank;
 using FraktionPerfekt.Infrastructure.Hintergrund;
-using Microsoft.Data.Sqlite;
+using Npgsql;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -16,25 +16,51 @@ public static class Registrierung
     /// <param name="strengeAbfragepruefung">Abfragen ohne eindeutige Sortierung brechen ab (Entwicklung, Tests) statt nur protokolliert zu werden.</param>
     /// <param name="basisVerzeichnis">Relative Datenbankpfade werden hierzu aufgelöst (Inhaltsverzeichnis der Anwendung).</param>
     /// <param name="hintergrundjobs">Quartz-Jobs starten (in Tests aus: dort werden die Routinen direkt aufgerufen).</param>
-    /// <summary>Verbindungszeichenfolge mit relativem Pfad zum Basisverzeichnis aufgelöst.</summary>
-    public static string Verbindung(string verbindung, string basisVerzeichnis)
+    /// <summary>Verbindung zum lokalen Entwicklungscontainer (deploy/docker-compose.yml); nur in appsettings.Development.json und Tests.</summary>
+    public const string Entwicklungsverbindung = "Host=127.0.0.1;Port=5442;Database=fraktionperfekt;Username=fraktionperfekt;Password=entwicklung";
+
+    /// <summary>
+    /// Verbindung eines Mandanten (Datenbank-Regel 6): <paramref name="mandant"/> leer = <paramref name="standard"/>; ein bloßer Name
+    /// („fraktionperfekt_uebung“) = gleicher Server, andere Datenbank; sonst eine vollständige Verbindungszeichenfolge.
+    /// </summary>
+    public static NpgsqlConnectionStringBuilder Datenbankverbindung(string? standard, string? mandant = null)
     {
-        var v = new SqliteConnectionStringBuilder(verbindung);
-        if (!Path.IsPathRooted(v.DataSource) && v.DataSource != ":memory:")
+        if (string.IsNullOrWhiteSpace(standard))
         {
-            v.DataSource = Path.GetFullPath(Path.Combine(basisVerzeichnis, v.DataSource));
+            throw new InvalidOperationException("ConnectionStrings:FraktionPerfekt fehlt. Entwicklung: docker compose -f deploy/docker-compose.yml up -d " +
+                                                "(appsettings.Development.json kennt die Verbindung); Server: /etc/fraktionperfekt/fraktionperfekt.env (Schritt 02).");
         }
 
-        return v.ToString();
+        NpgsqlConnectionStringBuilder basis;
+        try
+        {
+            basis = new NpgsqlConnectionStringBuilder(standard);
+        }
+        catch (ArgumentException ex)
+        {
+            throw new InvalidOperationException("ConnectionStrings:FraktionPerfekt ist keine gültige PostgreSQL-Verbindung (Host=…;Database=…). " +
+                                                "Bei systemd den ganzen Wert in Anführungszeichen setzen.", ex);
+        }
+
+        if (string.IsNullOrWhiteSpace(mandant))
+        {
+            return basis;
+        }
+
+        return mandant.Contains('=', StringComparison.Ordinal)
+            ? new NpgsqlConnectionStringBuilder(mandant)
+            : new NpgsqlConnectionStringBuilder(basis.ConnectionString) { Database = mandant };
     }
 
     public static IServiceCollection AddFraktionInfrastruktur(this IServiceCollection dienste, IConfiguration konfiguration, string basisVerzeichnis,
         bool strengeAbfragepruefung = false, bool hintergrundjobs = true)
     {
         // Datenbank-Regel 6: Verbindung je Mandant, nicht fest beim Start (jede Anfrage nutzt die Datenbank ihres Mandanten)
-        var standard = konfiguration.GetConnectionString("FraktionPerfekt") ?? "Data Source=data/fraktionperfekt.db";
-        dienste.AddDbContext<FraktionDbContext>((d, o) => o.UseSqlite(Verbindung(d.GetRequiredService<Application.Gemeinsam.IAktuellerMandant>().Mandant.Datenbank ?? standard,
-            basisVerzeichnis)).Konfigurieren(strengeAbfragepruefung));
+        var standard = konfiguration.GetConnectionString("FraktionPerfekt");
+        dienste.AddDbContext<FraktionDbContext>((d, o) => o.UseNpgsql(
+                Datenbankverbindung(standard, d.GetRequiredService<Application.Gemeinsam.IAktuellerMandant>().Mandant.Datenbank).ConnectionString,
+                n => n.MigrationsHistoryTable("__EFMigrationsHistory"))
+            .Konfigurieren(strengeAbfragepruefung));
         dienste.AddScoped<FraktionSpeicher>();
         dienste.AddScoped<IStammdatenSpeicher>(d => d.GetRequiredService<FraktionSpeicher>());
         dienste.AddScoped<ITerminSpeicher>(d => d.GetRequiredService<FraktionSpeicher>());
@@ -45,7 +71,11 @@ public static class Registrierung
         dienste.AddScoped(d => Dokumente.BriefkopfAusMandant.Erzeugen(d.GetRequiredService<Application.Gemeinsam.IAktuellerMandant>().Mandant, basisVerzeichnis));
         dienste.AddScoped<Application.Dokumente.IPdfErzeugung, Dokumente.MarkdownPdf>();
         dienste.AddScoped<IAuditProtokoll, AuditProtokoll>();
-        dienste.AddScoped<Application.Betrieb.ISicherung, Betrieb.SqliteSicherung>();
+        var sicherung = konfiguration["Sicherung:Ordner"];
+        dienste.AddSingleton(new Betrieb.SicherungsOrt(string.IsNullOrWhiteSpace(sicherung)
+            ? Path.GetFullPath(Path.Combine(basisVerzeichnis, "data", "sicherung"))
+            : Path.GetFullPath(Path.IsPathRooted(sicherung) ? sicherung : Path.Combine(basisVerzeichnis, sicherung))));
+        dienste.AddScoped<Application.Betrieb.ISicherung, Betrieb.PostgresSicherung>();
         dienste.AddScoped<Application.Wissen.IWikiSuche, Wissen.WikiSuche>();
         if (string.Equals(konfiguration["Dateiablage:Art"], "WebDav", StringComparison.OrdinalIgnoreCase))
         {

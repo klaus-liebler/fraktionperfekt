@@ -28,7 +28,7 @@ public sealed class MandantOptionen
     /// <summary>IANA-Zeitzone für Anzeige und Eingabe (leer = Systemzeitzone).</summary>
     public string? Zeitzone { get; set; } = "Europe/Berlin";
 
-    /// <summary>Verbindungszeichenfolge der eigenen Datenbank (leer = ConnectionStrings:FraktionPerfekt).</summary>
+    /// <summary>Eigene Datenbank: leer = ConnectionStrings:FraktionPerfekt, ein Name = gleicher PostgreSQL-Server, andere Datenbank, sonst Verbindungszeichenfolge.</summary>
     public string? Datenbank { get; set; }
 
     /// <summary>

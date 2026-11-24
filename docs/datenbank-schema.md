@@ -60,31 +60,29 @@ Im Code übernimmt das `ZeitlicheHistorie.AlsStichtag(gueltigAm, bekanntAm)`; `P
 
 Namenslisten sortieren nach DIN 5007-2 (ä = ae, ö = oe, ü = ue, ß = ss, ohne Groß-/Kleinschreibung; Nachname ohne Vorsatz, dann Vorname,
 dann Namensvorsatz – „von Berg“ steht unter B; mehrteilige Nachnamen wie „Schulze Höping Pellengahr“ sind kein Vorsatz). Es gibt **keinen
-gespeicherten Sortierschlüssel**: `PersonNamen.Nachname`, `Vorname` und `Namensvorsatz` tragen die eigene SQLite-Collation `DIN5007_2`,
-der Index `IX_PersonNamen_DIN5007` (Nachname, Vorname, Namensvorsatz) bedient `ORDER BY … LIMIT` direkt (geprüft per `EXPLAIN QUERY PLAN`).
-Die Collation wird bei jedem Öffnen einer Verbindung registriert (`Din5007Kollation`, zentral für alle DbContexte, Tests, Migrationen und
-den Wiederherstellungstest der Sicherung).
+gespeicherten Sortierschlüssel**: `PersonNamen.Nachname`, `Vorname` und `Namensvorsatz` tragen die Collation `DIN5007_2`, eine
+ICU-Collation des PostgreSQL-Servers (`de-DE-u-co-phonebk`, Telefonbuch-Sortierung; angelegt per Migration). Der Index
+`IX_PersonNamen_DIN5007` (Nachname, Vorname, Namensvorsatz) bedient `ORDER BY … LIMIT` direkt (geprüft per `EXPLAIN` in `Din5007Tests`).
+Anders als früher die SQLite-Collation kennt jedes Werkzeug (psql, pg_dump, DBeaver) sie – Lesen, Sortieren und Schreiben gehen auch dort.
 
-**Haken für externe Werkzeuge** (DB Browser for SQLite, `sqlite3`), die die Collation nicht kennen (getestet in `Din5007Tests`):
-Lesen (`SELECT *`, Zählen) und Ändern anderer Spalten geht; **Sortieren oder Vergleichen** über die Namensspalten und **jedes Einfügen**
-in `PersonNamen` sowie das Ändern der Namensspalten scheitert mit „no such collation sequence: DIN5007_2“. Für Auswertungen von außen die
-lesbaren Views verwenden bzw. nur lesen; Änderungen nur über die Anwendung. Auch `PRAGMA integrity_check` braucht die Collation – mit einer
-falsch nachgebauten Vergleichsregel meldet es fehlende Indexeinträge, obwohl die Datei in Ordnung ist.
-
-### Speicherformen (Datenbank-Regeln 4 und 5)
+### Speicherformen (Datenbank-Regeln 4 und 5, PostgreSQL seit 25.11.2026)
 
 | Art | Speicherform | Beispiel |
 |---|---|---|
-| Ids | 16-Byte-BLOB, Big-Endian, UUIDv7 (zeitlich sortiert), zentral über `Ids.Neu()` | `X'01A1E6302C7B7544…'` |
-| Zeitpunkte (Erfassung, Protokoll, Fristen) | INTEGER, UTC in Millisekunden seit 1970 | `1794859314079` |
-| Kalendertage (Gültigkeit, Beschlussdatum) | INTEGER `JJJJMMTT`, offenes Ende `99991231` | `20251101` |
-| Termine mit Uhrzeit | INTEGER, UTC-Millisekunden; je Termin mit dem an diesem Tag gültigen Versatz aus der Ortszeit umgerechnet | dienstags 19:00 → Winter 18:00 UTC, Sommer 17:00 UTC |
+| Ids | `uuid` (16 Byte), UUIDv7 (zeitlich sortiert), zentral über `Ids.Neu()` | `019a9e63-02c7-7544-…` |
+| Zeitpunkte (Erfassung, Protokoll, Fristen) | `timestamptz` in UTC, auf Millisekunden gekürzt | `2026-11-15 08:00:00.123+00` |
+| Kalendertage (Gültigkeit, Beschlussdatum) | `date`, offenes Ende `infinity` (im Programm `DateOnly.MaxValue`) | `2025-11-01` |
+| Termine mit Uhrzeit | `timestamptz` in UTC; je Termin mit dem an diesem Tag gültigen Versatz aus der Ortszeit umgerechnet | dienstags 19:00 → Winter 18:00 UTC, Sommer 17:00 UTC |
 
 Umrechnungen zwischen Ortszeit und UTC laufen zentral über `Ortszeit` (Zeitzone aus der Mandanten-Konfiguration, ersatzweise die
-Systemzeitzone). **Lesbare Views** für Prüfungen und externe Werkzeuge: `v_PersonNamen`, `v_PersonMerkmale`, `v_PersonRollen`,
-`v_Mitgliedschaften`, `v_Termine`, `v_Aenderungsvorgaenge`, `v_Protokoll` zeigen Ids als GUID-Text, Tage als `JJJJ-MM-TT` („offen“) und
-Zeitpunkte als UTC-Text; die Namensspalten tragen dort `COLLATE BINARY`, damit die Views auch ohne die Collation `DIN5007_2` lesbar sind
-(eine View, die eine Spalte mit unbekannter Collation durchreicht, scheitert sonst schon beim einfachen Lesen).
+Systemzeitzone). Weil die Spalten ihre eigenen Typen haben, sind sie mit jedem Werkzeug direkt lesbar; die früheren Sichten `v_…` (nötig
+für BLOB-Ids und Zahlen-Tage in SQLite) gibt es nicht mehr.
+
+**Volltextsuche im Wiki:** Tabelle `WikiSuche` (nicht im EF-Modell) mit berechnetem Suchvektor (`german`, Titel vor Text) und GIN-Index.
+
+**Geheime Abstimmung:** Stimmzettel haben eine zufällige Id (UUIDv4), keine Person, keinen Zeitpunkt. Jede Stimmabgabe schreibt alle Zettel
+der Abstimmung in derselben Transaktion neu und gemischt – danach tragen alle dieselbe Transaktionsnummer (`xmin`) und liegen in
+zufälliger Reihenfolge; die Reihenfolge der Abgabe ist so weder an Zeilenposition noch Transaktion ablesbar (früher SQLite `WITHOUT ROWID`).
 
 ### Keine Kopien
 
@@ -175,13 +173,13 @@ Klasse: `FraktionPerfekt.Domain.Vertretung.Abwesenheit`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | G | Schlüssel (Zeilen-Id) |
-| Bis | INTEGER | ja | Index | G |  |
-| ErfasstAm | INTEGER | ja |  | G |  |
-| Grund | TEXT(500) |  |  | G |  |
-| PersonId | BLOB | ja | → Personen, Index | G |  |
-| Von | INTEGER | ja | Index | G |  |
-| ZurueckgezogenAm | INTEGER |  |  | G |  |
+| Id | uuid | ja | PK | G | Schlüssel (Zeilen-Id) |
+| Bis | date | ja | Index | G |  |
+| ErfasstAm | timestamp with time zone | ja |  | G |  |
+| Grund | character varying(500)(500) |  |  | G |  |
+| PersonId | uuid | ja | → Personen, Index | G |  |
+| Von | date | ja | Index | G |  |
+| ZurueckgezogenAm | timestamp with time zone |  |  | G |  |
 
 Indizes: (PersonId, Von); (Von, Bis)
 
@@ -191,12 +189,12 @@ Klasse: `FraktionPerfekt.Domain.Gemeinsam.Erfassung`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | G | Schlüssel |
-| Am | INTEGER | ja | Index | G | Wissenszeit: erfasst am (für alle Versionen des Vorgangs) |
-| Art | TEXT(40) | ja |  | G | Ersterfassung, Änderung ab Datum, Korrektur, Beendet, Abgrenzung |
-| Grund | TEXT(500) | ja |  | G | Grund bzw. Nachweis |
-| ProtokollId | BLOB |  | Index | G | Eintrag im Audit-Protokoll desselben Speichervorgangs |
-| Von | TEXT(200) | ja |  | B | wer erfasst hat (Name und Rolle bzw. Automatik), eingefroren wie im Audit-Protokoll |
+| Id | uuid | ja | PK | G | Schlüssel |
+| Am | timestamp with time zone | ja | Index | G | Wissenszeit: erfasst am (für alle Versionen des Vorgangs) |
+| Art | character varying(40)(40) | ja |  | G | Ersterfassung, Änderung ab Datum, Korrektur, Beendet, Abgrenzung |
+| Grund | character varying(500)(500) | ja |  | G | Grund bzw. Nachweis |
+| ProtokollId | uuid |  | Index | G | Eintrag im Audit-Protokoll desselben Speichervorgangs |
+| Von | character varying(200)(200) | ja |  | B | wer erfasst hat (Name und Rolle bzw. Automatik), eingefroren wie im Audit-Protokoll |
 
 Indizes: (Am); (ProtokollId)
 
@@ -206,16 +204,16 @@ Klasse: `FraktionPerfekt.Domain.Antraege.Aenderungsvorschlag`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | G | Schlüssel (Zeilen-Id) |
-| Alt | TEXT | ja |  | G |  |
-| Am | INTEGER | ja |  | G |  |
-| AntragId | BLOB | ja | Index | G |  |
-| Begruendung | TEXT |  |  | G |  |
-| EntschiedenVonPersonId | BLOB |  |  | G |  |
-| Fassung | INTEGER | ja |  | G |  |
-| Neu | TEXT | ja |  | G |  |
-| PersonId | BLOB | ja |  | G |  |
-| Status | TEXT(40) | ja |  | G |  |
+| Id | uuid | ja | PK | G | Schlüssel (Zeilen-Id) |
+| Alt | text | ja |  | G |  |
+| Am | timestamp with time zone | ja |  | G |  |
+| AntragId | uuid | ja | Index | G |  |
+| Begruendung | text |  |  | G |  |
+| EntschiedenVonPersonId | uuid |  |  | G |  |
+| Fassung | integer | ja |  | G |  |
+| Neu | text | ja |  | G |  |
+| PersonId | uuid | ja |  | G |  |
+| Status | character varying(40)(40) | ja |  | G |  |
 
 Indizes: (AntragId)
 
@@ -225,15 +223,15 @@ Klasse: `FraktionPerfekt.Domain.Abstimmungen.Amtszeit`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | B | Schlüssel (Zeilen-Id) |
-| Amt | TEXT(40) | ja |  | B |  |
-| Bezeichnung | TEXT(200) |  |  | B |  |
-| Bis | INTEGER |  |  | B | letzter Tag; endet früher, wenn jemand anderes gewählt wird |
-| GremiumId | BLOB |  |  | B |  |
-| NeuwahlErinnertAm | INTEGER |  |  | G |  |
-| PersonId | BLOB | ja | Index | B | Amtsinhaber:in laut angenommener Wahl (Rolle und Funktion bitemporal an der Person) |
-| Von | INTEGER | ja |  | B |  |
-| WahlId | BLOB | ja | Index | B |  |
+| Id | uuid | ja | PK | B | Schlüssel (Zeilen-Id) |
+| Amt | character varying(40)(40) | ja |  | B |  |
+| Bezeichnung | character varying(200)(200) |  |  | B |  |
+| Bis | date |  |  | B | letzter Tag; endet früher, wenn jemand anderes gewählt wird |
+| GremiumId | uuid |  |  | B |  |
+| NeuwahlErinnertAm | timestamp with time zone |  |  | G |  |
+| PersonId | uuid | ja | Index | B | Amtsinhaber:in laut angenommener Wahl (Rolle und Funktion bitemporal an der Person) |
+| Von | date | ja |  | B |  |
+| WahlId | uuid | ja | Index | B |  |
 
 Indizes: (PersonId); (WahlId)
 
@@ -243,19 +241,19 @@ Klasse: `FraktionPerfekt.Domain.Politik.Anfrage`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | G | Schlüssel (Zeilen-Id) |
-| Antwort | TEXT |  |  | G |  |
-| AutorPersonId | BLOB | ja |  | G |  |
-| BeantwortetAm | INTEGER |  |  | G |  |
-| EingereichtAm | INTEGER |  |  | G |  |
-| ErinnertAm | INTEGER |  |  | G |  |
-| ErstelltAm | INTEGER | ja |  | G |  |
-| FristBis | INTEGER |  |  | G |  |
-| GremiumId | BLOB |  |  | G |  |
-| Status | TEXT(40) | ja | Index | G |  |
-| Text | TEXT | ja |  | G |  |
-| Thema | TEXT |  |  | G |  |
-| Titel | TEXT | ja |  | G |  |
+| Id | uuid | ja | PK | G | Schlüssel (Zeilen-Id) |
+| Antwort | text |  |  | G |  |
+| AutorPersonId | uuid | ja |  | G |  |
+| BeantwortetAm | date |  |  | G |  |
+| EingereichtAm | date |  |  | G |  |
+| ErinnertAm | timestamp with time zone |  |  | G |  |
+| ErstelltAm | timestamp with time zone | ja |  | G |  |
+| FristBis | date |  |  | G |  |
+| GremiumId | uuid |  |  | G |  |
+| Status | character varying(40)(40) | ja | Index | G |  |
+| Text | text | ja |  | G |  |
+| Thema | text |  |  | G |  |
+| Titel | text | ja |  | G |  |
 
 Indizes: (Status)
 
@@ -265,19 +263,19 @@ Klasse: `FraktionPerfekt.Domain.Antraege.Antrag`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | G | Schlüssel (Zeilen-Id) |
-| AbstimmungId | BLOB |  |  | G |  |
-| AutorPersonId | BLOB | ja |  | G |  |
-| EingereichtAm | INTEGER |  |  | G |  |
-| ErstelltAm | INTEGER | ja |  | G |  |
-| GeaendertAm | INTEGER | ja |  | G |  |
-| Nummer | TEXT |  | Index | G |  |
-| SitzungTerminId | BLOB |  |  | G |  |
-| Status | TEXT(40) | ja | Index | G |  |
-| Thema | TEXT |  |  | G |  |
-| Titel | TEXT | ja |  | G |  |
-| Vermerk | TEXT |  |  | G |  |
-| ZielGremiumId | BLOB |  |  | G |  |
+| Id | uuid | ja | PK | G | Schlüssel (Zeilen-Id) |
+| AbstimmungId | uuid |  |  | G |  |
+| AutorPersonId | uuid | ja |  | G |  |
+| EingereichtAm | timestamp with time zone |  |  | G |  |
+| ErstelltAm | timestamp with time zone | ja |  | G |  |
+| GeaendertAm | timestamp with time zone | ja |  | G |  |
+| Nummer | text |  | Index | G |  |
+| SitzungTerminId | uuid |  |  | G |  |
+| Status | character varying(40)(40) | ja | Index | G |  |
+| Thema | text |  |  | G |  |
+| Titel | text | ja |  | G |  |
+| Vermerk | text |  |  | G |  |
+| ZielGremiumId | uuid |  |  | G |  |
 
 Indizes: (Nummer); (Status)
 
@@ -287,13 +285,13 @@ Klasse: `FraktionPerfekt.Domain.Antraege.AntragFassung`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | G | Schlüssel (Zeilen-Id) |
-| Am | INTEGER | ja |  | G |  |
-| AntragId | BLOB | ja | eindeutig | G |  |
-| Notiz | TEXT |  |  | G |  |
-| Nummer | INTEGER | ja | eindeutig | G |  |
-| PersonId | BLOB | ja |  | G |  |
-| Text | TEXT | ja |  | G |  |
+| Id | uuid | ja | PK | G | Schlüssel (Zeilen-Id) |
+| Am | timestamp with time zone | ja |  | G |  |
+| AntragId | uuid | ja | eindeutig | G |  |
+| Notiz | text |  |  | G |  |
+| Nummer | integer | ja | eindeutig | G |  |
+| PersonId | uuid | ja |  | G |  |
+| Text | text | ja |  | G |  |
 
 Indizes: (AntragId, Nummer) eindeutig
 
@@ -303,16 +301,16 @@ Klasse: `FraktionPerfekt.Domain.Antraege.AntragKommentar`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | G | Schlüssel (Zeilen-Id) |
-| Am | INTEGER | ja |  | G |  |
-| AntragId | BLOB | ja | Index | G |  |
-| Erledigt | INTEGER | ja |  | G |  |
-| Fassung | INTEGER | ja |  | G |  |
-| Korrekturgrund | TEXT |  |  | G | Begründung des Zurückziehens (Korrekturregel) |
-| PersonId | BLOB | ja |  | G |  |
-| Text | TEXT | ja |  | G |  |
-| Zitat | TEXT |  |  | G |  |
-| ZurueckgezogenAm | INTEGER |  |  | G |  |
+| Id | uuid | ja | PK | G | Schlüssel (Zeilen-Id) |
+| Am | timestamp with time zone | ja |  | G |  |
+| AntragId | uuid | ja | Index | G |  |
+| Erledigt | boolean | ja |  | G |  |
+| Fassung | integer | ja |  | G |  |
+| Korrekturgrund | text |  |  | G | Begründung des Zurückziehens (Korrekturregel) |
+| PersonId | uuid | ja |  | G |  |
+| Text | text | ja |  | G |  |
+| Zitat | text |  |  | G |  |
+| ZurueckgezogenAm | timestamp with time zone |  |  | G |  |
 
 Indizes: (AntragId)
 
@@ -322,22 +320,22 @@ Klasse: `FraktionPerfekt.Domain.Aufgaben.Aufgabe`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | G | Schlüssel (Zeilen-Id) |
-| Anlass | TEXT(60) | ja | Index | G |  |
-| AnlassId | BLOB | ja | Index | G |  |
-| Beschreibung | TEXT(2000) |  |  | G |  |
-| ErinnertAm | INTEGER |  |  | G |  |
-| ErledigtAm | INTEGER |  |  | G |  |
-| ErledigtVonPersonId | BLOB |  |  | G | wer erledigt hat; leer = Automatik |
-| ErstelltAm | INTEGER | ja |  | G |  |
-| FaelligAm | INTEGER |  |  | G |  |
-| Status | TEXT(40) | ja | Index | G |  |
-| Thema | TEXT |  |  | G |  |
-| Titel | TEXT(300) | ja |  | G |  |
-| Vermerk | TEXT(2000) |  |  | G |  |
-| Ziel | TEXT(300) | ja |  | G |  |
-| ZugewiesenPersonId | BLOB |  |  | G |  |
-| Zustaendig | TEXT(40) |  | Index | G |  |
+| Id | uuid | ja | PK | G | Schlüssel (Zeilen-Id) |
+| Anlass | character varying(60)(60) | ja | Index | G |  |
+| AnlassId | uuid | ja | Index | G |  |
+| Beschreibung | character varying(2000)(2000) |  |  | G |  |
+| ErinnertAm | timestamp with time zone |  |  | G |  |
+| ErledigtAm | timestamp with time zone |  |  | G |  |
+| ErledigtVonPersonId | uuid |  |  | G | wer erledigt hat; leer = Automatik |
+| ErstelltAm | timestamp with time zone | ja |  | G |  |
+| FaelligAm | timestamp with time zone |  |  | G |  |
+| Status | character varying(40)(40) | ja | Index | G |  |
+| Thema | text |  |  | G |  |
+| Titel | character varying(300)(300) | ja |  | G |  |
+| Vermerk | character varying(2000)(2000) |  |  | G |  |
+| Ziel | character varying(300)(300) | ja |  | G |  |
+| ZugewiesenPersonId | uuid |  |  | G |  |
+| Zustaendig | character varying(40)(40) |  | Index | G |  |
 
 Indizes: (Anlass, AnlassId); (Status, Zustaendig)
 
@@ -347,21 +345,21 @@ Klasse: `FraktionPerfekt.Domain.Finanzen.Auslage` – Auslagenbeleg mit Datei (e
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | B | Schlüssel (Zeilen-Id) |
-| AusgezahltAm | INTEGER |  |  | B |  |
-| BelegName | TEXT |  |  | B | Dateiname des Belegs (kein Personenname) |
-| BelegSchluessel | TEXT |  |  | B |  |
-| BelegTyp | TEXT |  |  | B |  |
-| Betrag | TEXT | ja |  | B |  |
-| Datum | INTEGER | ja |  | B |  |
-| EingereichtAm | INTEGER | ja |  | B |  |
-| EntschiedenVonPersonId | BLOB |  |  | B |  |
-| Kasse | TEXT(40) | ja |  | B |  |
-| PersonId | BLOB | ja |  | B |  |
-| PostenId | BLOB |  |  | B |  |
-| Status | TEXT(40) | ja | Index | B |  |
-| Vermerk | TEXT |  |  | B |  |
-| Zweck | TEXT | ja |  | B |  |
+| Id | uuid | ja | PK | B | Schlüssel (Zeilen-Id) |
+| AusgezahltAm | timestamp with time zone |  |  | B |  |
+| BelegName | text |  |  | B | Dateiname des Belegs (kein Personenname) |
+| BelegSchluessel | text |  |  | B |  |
+| BelegTyp | text |  |  | B |  |
+| Betrag | numeric | ja |  | B |  |
+| Datum | date | ja |  | B |  |
+| EingereichtAm | timestamp with time zone | ja |  | B |  |
+| EntschiedenVonPersonId | uuid |  |  | B |  |
+| Kasse | character varying(40)(40) | ja |  | B |  |
+| PersonId | uuid | ja |  | B |  |
+| PostenId | uuid |  |  | B |  |
+| Status | character varying(40)(40) | ja | Index | B |  |
+| Vermerk | text |  |  | B |  |
+| Zweck | text | ja |  | B |  |
 
 Indizes: (Status)
 
@@ -371,13 +369,13 @@ Klasse: `FraktionPerfekt.Domain.Sitzungen.BeamerZugang`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | G | Schlüssel (Zeilen-Id) |
-| ErstelltAm | INTEGER | ja |  | G |  |
-| ErstelltVonPersonId | BLOB | ja |  | G |  |
-| GesperrtAm | INTEGER |  |  | G |  |
-| GueltigBis | INTEGER | ja |  | G |  |
-| SitzungId | BLOB | ja | Index | G |  |
-| TokenHash | TEXT(64) | ja | eindeutig | G | SHA-256 des Beamer-Tokens (das Token selbst wird nicht gespeichert) |
+| Id | uuid | ja | PK | G | Schlüssel (Zeilen-Id) |
+| ErstelltAm | timestamp with time zone | ja |  | G |  |
+| ErstelltVonPersonId | uuid | ja |  | G |  |
+| GesperrtAm | timestamp with time zone |  |  | G |  |
+| GueltigBis | timestamp with time zone | ja |  | G |  |
+| SitzungId | uuid | ja | Index | G |  |
+| TokenHash | character varying(64)(64) | ja | eindeutig | G | SHA-256 des Beamer-Tokens (das Token selbst wird nicht gespeichert) |
 
 Indizes: (SitzungId); (TokenHash) eindeutig
 
@@ -387,25 +385,25 @@ Klasse: `FraktionPerfekt.Domain.Sitzungen.Beschluss`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | G | Schlüssel (Zeilen-Id) |
-| AntragId | BLOB |  |  | G |  |
-| Datum | INTEGER | ja | Index | G |  |
-| Enthaltung | INTEGER | ja |  | G |  |
-| ErfasstAm | INTEGER |  |  | G |  |
-| ErfasstVonPersonId | BLOB |  |  | G |  |
-| Ergebnis | TEXT(40) | ja |  | G |  |
-| GremiumId | BLOB |  |  | G |  |
-| Ja | INTEGER | ja |  | G |  |
-| Korrekturgrund | TEXT |  |  | G | Begründung des Zurückziehens (Korrekturregel) |
-| Nein | INTEGER | ja |  | G |  |
-| Quelle | TEXT(40) | ja |  | G |  |
-| RisId | TEXT |  |  | G |  |
-| SitzungId | BLOB |  |  | G |  |
-| Text | TEXT | ja |  | G |  |
-| Titel | TEXT | ja |  | G |  |
-| TopId | BLOB |  |  | G |  |
-| UmfrageId | BLOB |  |  | G | Beschluss aus einer Abstimmung im Sitzungsmodus |
-| ZurueckgezogenAm | INTEGER |  |  | G |  |
+| Id | uuid | ja | PK | G | Schlüssel (Zeilen-Id) |
+| AntragId | uuid |  |  | G |  |
+| Datum | date | ja | Index | G |  |
+| Enthaltung | integer | ja |  | G |  |
+| ErfasstAm | timestamp with time zone |  |  | G |  |
+| ErfasstVonPersonId | uuid |  |  | G |  |
+| Ergebnis | character varying(40)(40) | ja |  | G |  |
+| GremiumId | uuid |  |  | G |  |
+| Ja | integer | ja |  | G |  |
+| Korrekturgrund | text |  |  | G | Begründung des Zurückziehens (Korrekturregel) |
+| Nein | integer | ja |  | G |  |
+| Quelle | character varying(40)(40) | ja |  | G |  |
+| RisId | text |  |  | G |  |
+| SitzungId | uuid |  |  | G |  |
+| Text | text | ja |  | G |  |
+| Titel | text | ja |  | G |  |
+| TopId | uuid |  |  | G |  |
+| UmfrageId | uuid |  |  | G | Beschluss aus einer Abstimmung im Sitzungsmodus |
+| ZurueckgezogenAm | timestamp with time zone |  |  | G |  |
 
 Indizes: (Datum)
 
@@ -415,17 +413,17 @@ Klasse: `FraktionPerfekt.Domain.Termine.Besetzungsanfrage`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | G | Schlüssel (Zeilen-Id) |
-| Bericht | TEXT |  |  | G |  |
-| BerichtAm | INTEGER |  |  | G |  |
-| BerichtVonPersonId | BLOB |  |  | G |  |
-| ErstelltAm | INTEGER | ja |  | G |  |
-| ErstelltVonPersonId | BLOB | ja |  | G |  |
-| Frist | INTEGER | ja |  | G |  |
-| Hinweis | TEXT |  |  | G |  |
-| Modus | TEXT(40) | ja |  | G |  |
-| Plaetze | INTEGER | ja |  | G |  |
-| TerminId | BLOB | ja | eindeutig | G |  |
+| Id | uuid | ja | PK | G | Schlüssel (Zeilen-Id) |
+| Bericht | text |  |  | G |  |
+| BerichtAm | timestamp with time zone |  |  | G |  |
+| BerichtVonPersonId | uuid |  |  | G |  |
+| ErstelltAm | timestamp with time zone | ja |  | G |  |
+| ErstelltVonPersonId | uuid | ja |  | G |  |
+| Frist | timestamp with time zone | ja |  | G |  |
+| Hinweis | text |  |  | G |  |
+| Modus | character varying(40)(40) | ja |  | G |  |
+| Plaetze | integer | ja |  | G |  |
+| TerminId | uuid | ja | eindeutig | G |  |
 
 Indizes: (TerminId) eindeutig
 
@@ -435,11 +433,11 @@ Klasse: `FraktionPerfekt.Domain.Termine.Besetzungsmeldung`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | G | Schlüssel (Zeilen-Id) |
-| Am | INTEGER | ja |  | G |  |
-| AnfrageId | BLOB | ja | eindeutig | G |  |
-| PersonId | BLOB | ja | eindeutig | G |  |
-| Status | TEXT(40) | ja |  | G |  |
+| Id | uuid | ja | PK | G | Schlüssel (Zeilen-Id) |
+| Am | timestamp with time zone | ja |  | G |  |
+| AnfrageId | uuid | ja | eindeutig | G |  |
+| PersonId | uuid | ja | eindeutig | G |  |
+| Status | character varying(40)(40) | ja |  | G |  |
 
 Indizes: (AnfrageId, PersonId) eindeutig
 
@@ -449,11 +447,11 @@ Klasse: `FraktionPerfekt.Domain.Wissen.BildVerwendung`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | G | Schlüssel (Zeilen-Id) |
-| Am | INTEGER | ja |  | G |  |
-| BezugArt | TEXT | ja | eindeutig | G |  |
-| BezugId | BLOB | ja | eindeutig | G |  |
-| BildId | BLOB | ja | eindeutig | G |  |
+| Id | uuid | ja | PK | G | Schlüssel (Zeilen-Id) |
+| Am | timestamp with time zone | ja |  | G |  |
+| BezugArt | text | ja | eindeutig | G |  |
+| BezugId | uuid | ja | eindeutig | G |  |
+| BildId | uuid | ja | eindeutig | G |  |
 
 Indizes: (BezugArt, BezugId); (BildId, BezugArt, BezugId) eindeutig
 
@@ -463,17 +461,17 @@ Klasse: `FraktionPerfekt.Domain.Wissen.Bild`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | G | Schlüssel (Zeilen-Id) |
-| Am | INTEGER | ja |  | G |  |
-| Breite | INTEGER | ja |  | G |  |
-| GeloeschtAm | INTEGER |  |  | G |  |
-| Groesse | INTEGER | ja |  | G |  |
-| HochgeladenVonPersonId | BLOB | ja |  | G |  |
-| Hoehe | INTEGER | ja |  | G |  |
-| OriginalName | TEXT | ja |  | G | ursprünglicher Dateiname (kein Personenname) |
-| Schluessel | TEXT | ja |  | G |  |
-| Sha256 | TEXT | ja | Index | G |  |
-| Typ | TEXT | ja |  | G |  |
+| Id | uuid | ja | PK | G | Schlüssel (Zeilen-Id) |
+| Am | timestamp with time zone | ja |  | G |  |
+| Breite | integer | ja |  | G |  |
+| GeloeschtAm | timestamp with time zone |  |  | G |  |
+| Groesse | bigint | ja |  | G |  |
+| HochgeladenVonPersonId | uuid | ja |  | G |  |
+| Hoehe | integer | ja |  | G |  |
+| OriginalName | text | ja |  | G | ursprünglicher Dateiname (kein Personenname) |
+| Schluessel | text | ja |  | G |  |
+| Sha256 | text | ja | Index | G |  |
+| Typ | text | ja |  | G |  |
 
 Indizes: (Sha256)
 
@@ -483,17 +481,17 @@ Klasse: `FraktionPerfekt.Domain.Ressourcen.Buchung`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | G | Schlüssel (Zeilen-Id) |
-| Bis | INTEGER | ja |  | G |  |
-| EntschiedenVonPersonId | BLOB |  |  | G |  |
-| ErstelltAm | INTEGER | ja |  | G |  |
-| PersonId | BLOB | ja |  | G |  |
-| RessourceId | BLOB | ja | Index | G |  |
-| Status | TEXT(40) | ja |  | G |  |
-| TerminId | BLOB |  |  | G |  |
-| Vermerk | TEXT |  |  | G |  |
-| Von | INTEGER | ja | Index | G |  |
-| Zweck | TEXT | ja |  | G |  |
+| Id | uuid | ja | PK | G | Schlüssel (Zeilen-Id) |
+| Bis | timestamp with time zone | ja |  | G |  |
+| EntschiedenVonPersonId | uuid |  |  | G |  |
+| ErstelltAm | timestamp with time zone | ja |  | G |  |
+| PersonId | uuid | ja |  | G |  |
+| RessourceId | uuid | ja | Index | G |  |
+| Status | character varying(40)(40) | ja |  | G |  |
+| TerminId | uuid |  |  | G |  |
+| Vermerk | text |  |  | G |  |
+| Von | timestamp with time zone | ja | Index | G |  |
+| Zweck | text | ja |  | G |  |
 
 Indizes: (RessourceId, Von)
 
@@ -503,19 +501,19 @@ Klasse: `FraktionPerfekt.Domain.Politik.Buergeranliegen`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | G | Schlüssel (Zeilen-Id) |
-| Anonymisiert | INTEGER | ja |  | G | Kennzeichen: personenbezogene Angaben nach Löschfrist entfernt |
-| Antwort | TEXT |  |  | G |  |
-| Betreff | TEXT | ja |  | G |  |
-| Eingang | INTEGER | ja |  | G |  |
-| ErledigtAm | INTEGER |  |  | G |  |
-| Kanal | TEXT(40) | ja |  | G |  |
-| Kontaktweg | TEXT |  |  | G |  |
-| Name | TEXT | ja |  | G | Name der Bürgerin bzw. des Bürgers (eigenes Datum des Anliegens, nach Frist anonymisiert) |
-| Status | TEXT(40) | ja | Index | G |  |
-| Text | TEXT | ja |  | G |  |
-| Thema | TEXT |  |  | G |  |
-| ZugewiesenPersonId | BLOB |  |  | G |  |
+| Id | uuid | ja | PK | G | Schlüssel (Zeilen-Id) |
+| Anonymisiert | boolean | ja |  | G | Kennzeichen: personenbezogene Angaben nach Löschfrist entfernt |
+| Antwort | text |  |  | G |  |
+| Betreff | text | ja |  | G |  |
+| Eingang | timestamp with time zone | ja |  | G |  |
+| ErledigtAm | timestamp with time zone |  |  | G |  |
+| Kanal | character varying(40)(40) | ja |  | G |  |
+| Kontaktweg | text |  |  | G |  |
+| Name | text | ja |  | G | Name der Bürgerin bzw. des Bürgers (eigenes Datum des Anliegens, nach Frist anonymisiert) |
+| Status | character varying(40)(40) | ja | Index | G |  |
+| Text | text | ja |  | G |  |
+| Thema | text |  |  | G |  |
+| ZugewiesenPersonId | uuid |  |  | G |  |
 
 Indizes: (Status)
 
@@ -525,20 +523,20 @@ Klasse: `FraktionPerfekt.Domain.Wissen.Datei`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | G | Schlüssel (Zeilen-Id) |
-| Am | INTEGER | ja |  | G |  |
-| BezugArt | TEXT |  | Index | G |  |
-| BezugId | BLOB |  | Index | G |  |
-| GeloeschtAm | INTEGER |  |  | G |  |
-| GremiumId | BLOB |  |  | G |  |
-| Groesse | INTEGER | ja |  | G |  |
-| HochgeladenVonPersonId | BLOB | ja |  | G |  |
-| Name | TEXT | ja |  | G | Dateiname (kein Personenname) |
-| Ordner | TEXT | ja | Index | G |  |
-| Schluessel | TEXT | ja |  | G |  |
-| Sha256 | TEXT | ja |  | G |  |
-| Typ | TEXT | ja |  | G |  |
-| Vertraulich | INTEGER | ja |  | G |  |
+| Id | uuid | ja | PK | G | Schlüssel (Zeilen-Id) |
+| Am | timestamp with time zone | ja |  | G |  |
+| BezugArt | text |  | Index | G |  |
+| BezugId | uuid |  | Index | G |  |
+| GeloeschtAm | timestamp with time zone |  |  | G |  |
+| GremiumId | uuid |  |  | G |  |
+| Groesse | bigint | ja |  | G |  |
+| HochgeladenVonPersonId | uuid | ja |  | G |  |
+| Name | text | ja |  | G | Dateiname (kein Personenname) |
+| Ordner | text | ja | Index | G |  |
+| Schluessel | text | ja |  | G |  |
+| Sha256 | text | ja |  | G |  |
+| Typ | text | ja |  | G |  |
+| Vertraulich | boolean | ja |  | G |  |
 
 Indizes: (Ordner); (BezugArt, BezugId)
 
@@ -548,17 +546,17 @@ Klasse: `FraktionPerfekt.Domain.Kampagnen.Gebiet`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | S | Schlüssel (Zeilen-Id) |
-| Art | TEXT(40) | ja |  | S |  |
-| Beschreibung | TEXT |  |  | S |  |
-| Breite | REAL |  |  | S |  |
-| ErledigtAm | INTEGER |  |  | S |  |
-| KampagneId | BLOB | ja | → Kampagnen, Index | S |  |
-| Laenge | REAL |  |  | S |  |
-| Name | TEXT | ja |  | S | Name des Plakatier-/Verteilgebiets |
-| Status | TEXT(40) | ja |  | S |  |
-| Vermerk | TEXT |  |  | S |  |
-| ZugeteiltPersonId | BLOB |  |  | S |  |
+| Id | uuid | ja | PK | S | Schlüssel (Zeilen-Id) |
+| Art | character varying(40)(40) | ja |  | S |  |
+| Beschreibung | text |  |  | S |  |
+| Breite | double precision |  |  | S |  |
+| ErledigtAm | timestamp with time zone |  |  | S |  |
+| KampagneId | uuid | ja | → Kampagnen, Index | S |  |
+| Laenge | double precision |  |  | S |  |
+| Name | text | ja |  | S | Name des Plakatier-/Verteilgebiets |
+| Status | character varying(40)(40) | ja |  | S |  |
+| Vermerk | text |  |  | S |  |
+| ZugeteiltPersonId | uuid |  |  | S |  |
 
 Indizes: (KampagneId)
 
@@ -568,10 +566,10 @@ Klasse: `FraktionPerfekt.Domain.Gremien.Gremium`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | S | Schlüssel (Zeilen-Id) |
-| Art | TEXT(40) | ja |  | S |  |
-| RisId | TEXT(200) |  | eindeutig | S |  |
-| Sortierung | INTEGER | ja |  | S |  |
+| Id | uuid | ja | PK | S | Schlüssel (Zeilen-Id) |
+| Art | character varying(40)(40) | ja |  | S |  |
+| RisId | character varying(200)(200) |  | eindeutig | S |  |
+| Sortierung | integer | ja |  | S |  |
 
 Indizes: (RisId) eindeutig
 
@@ -581,15 +579,15 @@ Klasse: `FraktionPerfekt.Domain.Gremien.GremiumVersion`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | V | Zeilen-Id = Version |
-| Aktiv | INTEGER | ja |  | V | Gremium aktiv |
-| ErsetztAm | INTEGER |  |  | V | Wissenszeit: ersetzt am, leer = aktuell |
-| GremiumId | BLOB | ja | → Gremien, Index | V |  |
-| GueltigBis | INTEGER | ja |  | V | Gültigkeit bis (ausschließlich), leer = offen |
-| GueltigVon | INTEGER | ja | Index | V | Gültigkeit von (einschließlich) |
-| Kurzname | TEXT(60) | ja |  | V | Kurzname laut RIS |
-| Name | TEXT(300) | ja |  | V | Name laut RIS |
-| VorgangId | BLOB | ja | → Aenderungsvorgaenge, Index | V | Änderungsvorgang (wann, wer, wie, warum), Tabelle Aenderungsvorgaenge |
+| Id | uuid | ja | PK | V | Zeilen-Id = Version |
+| Aktiv | boolean | ja |  | V | Gremium aktiv |
+| ErsetztAm | timestamp with time zone |  |  | V | Wissenszeit: ersetzt am, leer = aktuell |
+| GremiumId | uuid | ja | → Gremien, Index | V |  |
+| GueltigBis | date | ja |  | V | Gültigkeit bis (ausschließlich), leer = offen |
+| GueltigVon | date | ja | Index | V | Gültigkeit von (einschließlich) |
+| Kurzname | character varying(60)(60) | ja |  | V | Kurzname laut RIS |
+| Name | character varying(300)(300) | ja |  | V | Name laut RIS |
+| VorgangId | uuid | ja | → Aenderungsvorgaenge, Index | V | Änderungsvorgang (wann, wer, wie, warum), Tabelle Aenderungsvorgaenge |
 
 Indizes: (VorgangId); (GremiumId, GueltigVon)
 
@@ -599,11 +597,11 @@ Klasse: `FraktionPerfekt.Domain.Finanzen.Haushaltsposten`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | S | Schlüssel (Zeilen-Id) |
-| Ansatz | TEXT | ja |  | S |  |
-| Bezeichnung | TEXT | ja |  | S |  |
-| Jahr | INTEGER | ja | Index | S |  |
-| Kasse | TEXT(40) | ja | Index | S |  |
+| Id | uuid | ja | PK | S | Schlüssel (Zeilen-Id) |
+| Ansatz | numeric | ja |  | S |  |
+| Bezeichnung | text | ja |  | S |  |
+| Jahr | integer | ja | Index | S |  |
+| Kasse | character varying(40)(40) | ja | Index | S |  |
 
 Indizes: (Kasse, Jahr)
 
@@ -613,10 +611,10 @@ Klasse: `FraktionPerfekt.Domain.Dokumentation.Impressum`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | G | Schlüssel (genau ein Eintrag) |
-| GeaendertAm | INTEGER | ja |  | G |  |
-| GeaendertVonPersonId | BLOB |  |  | G | wer zuletzt geändert hat |
-| Text | TEXT(8000) |  |  | G | Impressum als Markdown; leer = Platzhalter |
+| Id | uuid | ja | PK | G | Schlüssel (genau ein Eintrag) |
+| GeaendertAm | timestamp with time zone | ja |  | G |  |
+| GeaendertVonPersonId | uuid |  |  | G | wer zuletzt geändert hat |
+| Text | character varying(8000)(8000) |  |  | G | Impressum als Markdown; leer = Platzhalter |
 
 ## KalenderAbos
 
@@ -624,12 +622,12 @@ Klasse: `FraktionPerfekt.Domain.Termine.KalenderAbo`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | S | Schlüssel (Zeilen-Id) |
-| ErstelltAm | INTEGER | ja |  | S |  |
-| PersonId | BLOB | ja | → Personen, Index | S |  |
-| TokenHash | TEXT(64) | ja | eindeutig | S |  |
-| WiderrufenAm | INTEGER |  |  | S |  |
-| ZuletztAbgerufenAm | INTEGER |  |  | S |  |
+| Id | uuid | ja | PK | S | Schlüssel (Zeilen-Id) |
+| ErstelltAm | timestamp with time zone | ja |  | S |  |
+| PersonId | uuid | ja | → Personen, Index | S |  |
+| TokenHash | character varying(64)(64) | ja | eindeutig | S |  |
+| WiderrufenAm | timestamp with time zone |  |  | S |  |
+| ZuletztAbgerufenAm | timestamp with time zone |  |  | S |  |
 
 Indizes: (PersonId); (TokenHash) eindeutig
 
@@ -639,15 +637,15 @@ Klasse: `FraktionPerfekt.Domain.Kampagnen.Kampagne`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | G | Schlüssel (Zeilen-Id) |
-| AngelegtAm | INTEGER | ja |  | G |  |
-| AngelegtVonPersonId | BLOB |  |  | G |  |
-| Beginn | INTEGER |  |  | G |  |
-| Beschreibung | TEXT |  |  | G |  |
-| Ende | INTEGER |  |  | G |  |
-| Name | TEXT(200) | ja |  | G | Name der Kampagne |
-| Status | TEXT(40) | ja | Index | G |  |
-| Wahltag | INTEGER |  |  | G |  |
+| Id | uuid | ja | PK | G | Schlüssel (Zeilen-Id) |
+| AngelegtAm | timestamp with time zone | ja |  | G |  |
+| AngelegtVonPersonId | uuid |  |  | G |  |
+| Beginn | date |  |  | G |  |
+| Beschreibung | text |  |  | G |  |
+| Ende | date |  |  | G |  |
+| Name | character varying(200)(200) | ja |  | G | Name der Kampagne |
+| Status | character varying(40)(40) | ja | Index | G |  |
+| Wahltag | date |  |  | G |  |
 
 Indizes: (Status)
 
@@ -657,12 +655,12 @@ Klasse: `FraktionPerfekt.Domain.Abstimmungen.Kandidatur`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | G | Schlüssel (Zeilen-Id) |
-| Am | INTEGER | ja |  | G |  |
-| PersonId | BLOB | ja | Index | G |  |
-| VorgeschlagenVonPersonId | BLOB | ja |  | G |  |
-| WahlId | BLOB | ja | Index | G |  |
-| ZurueckgezogenAm | INTEGER |  |  | G |  |
+| Id | uuid | ja | PK | G | Schlüssel (Zeilen-Id) |
+| Am | timestamp with time zone | ja |  | G |  |
+| PersonId | uuid | ja | Index | G |  |
+| VorgeschlagenVonPersonId | uuid | ja |  | G |  |
+| WahlId | uuid | ja | Index | G |  |
+| ZurueckgezogenAm | timestamp with time zone |  |  | G |  |
 
 Indizes: (WahlId, PersonId)
 
@@ -672,17 +670,17 @@ Klasse: `FraktionPerfekt.Domain.Finanzen.Kassenbuchung` – Kassenbuch: Buchunge
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | B | Schlüssel (Zeilen-Id) |
-| Betrag | TEXT | ja |  | B |  |
-| Datum | INTEGER | ja | Index | B |  |
-| Einnahme | INTEGER | ja |  | B |  |
-| ErfasstAm | INTEGER | ja |  | B |  |
-| ErfasstVonPersonId | BLOB | ja |  | B |  |
-| Kasse | TEXT(40) | ja | Index | B |  |
-| PostenId | BLOB |  |  | B |  |
-| Quelle | TEXT(40) | ja |  | B |  |
-| QuelleId | BLOB |  |  | B |  |
-| Text | TEXT | ja |  | B |  |
+| Id | uuid | ja | PK | B | Schlüssel (Zeilen-Id) |
+| Betrag | numeric | ja |  | B |  |
+| Datum | date | ja | Index | B |  |
+| Einnahme | boolean | ja |  | B |  |
+| ErfasstAm | timestamp with time zone | ja |  | B |  |
+| ErfasstVonPersonId | uuid | ja |  | B |  |
+| Kasse | character varying(40)(40) | ja | Index | B |  |
+| PostenId | uuid |  |  | B |  |
+| Quelle | character varying(40)(40) | ja |  | B |  |
+| QuelleId | uuid |  |  | B |  |
+| Text | text | ja |  | B |  |
 
 Indizes: (Kasse, Datum)
 
@@ -692,17 +690,17 @@ Klasse: `FraktionPerfekt.Domain.Dokumentation.Kommentar`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | G | Schlüssel (Zeilen-Id) |
-| Abschnitt | TEXT(200) | ja | Index | G | Anker der Überschrift |
-| AbschnittTitel | TEXT(300) | ja |  | B | Überschrift zum Zeitpunkt des Kommentars (kann sich im Dokument später ändern) |
-| Am | INTEGER | ja |  | G |  |
-| AntwortAuf | BLOB |  | Index | G |  |
-| Dokument | TEXT(200) | ja | Index | G |  |
-| Erledigt | INTEGER | ja |  | G |  |
-| ErledigtAm | INTEGER |  |  | G |  |
-| ErledigtVonPersonId | BLOB |  |  | G | wer als erledigt markiert hat |
-| Text | TEXT(4000) | ja |  | G |  |
-| VerfasstVonPersonId | BLOB |  |  | G | Verfasser; Name zur Laufzeit |
+| Id | uuid | ja | PK | G | Schlüssel (Zeilen-Id) |
+| Abschnitt | character varying(200)(200) | ja | Index | G | Anker der Überschrift |
+| AbschnittTitel | character varying(300)(300) | ja |  | B | Überschrift zum Zeitpunkt des Kommentars (kann sich im Dokument später ändern) |
+| Am | timestamp with time zone | ja |  | G |  |
+| AntwortAuf | uuid |  | Index | G |  |
+| Dokument | character varying(200)(200) | ja | Index | G |  |
+| Erledigt | boolean | ja |  | G |  |
+| ErledigtAm | timestamp with time zone |  |  | G |  |
+| ErledigtVonPersonId | uuid |  |  | G | wer als erledigt markiert hat |
+| Text | character varying(4000)(4000) | ja |  | G |  |
+| VerfasstVonPersonId | uuid |  |  | G | Verfasser; Name zur Laufzeit |
 
 Indizes: (AntwortAuf); (Dokument, Abschnitt)
 
@@ -712,17 +710,17 @@ Klasse: `FraktionPerfekt.Domain.Politik.Kontakt`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | S | Schlüssel (Zeilen-Id) |
-| AngelegtAm | INTEGER | ja |  | S |  |
-| AngelegtVonPersonId | BLOB | ja |  | S |  |
-| EMail | TEXT |  |  | S |  |
-| Funktion | TEXT |  |  | S |  |
-| GeaendertAm | INTEGER | ja |  | S |  |
-| Name | TEXT | ja | Index | S | Name des externen Kontakts (eigenes Datum) |
-| Notiz | TEXT |  |  | S |  |
-| Organisation | TEXT |  |  | S |  |
-| Telefon | TEXT |  |  | S |  |
-| Themen | TEXT |  |  | S |  |
+| Id | uuid | ja | PK | S | Schlüssel (Zeilen-Id) |
+| AngelegtAm | timestamp with time zone | ja |  | S |  |
+| AngelegtVonPersonId | uuid | ja |  | S |  |
+| EMail | text |  |  | S |  |
+| Funktion | text |  |  | S |  |
+| GeaendertAm | timestamp with time zone | ja |  | S |  |
+| Name | text | ja | Index | S | Name des externen Kontakts (eigenes Datum) |
+| Notiz | text |  |  | S |  |
+| Organisation | text |  |  | S |  |
+| Telefon | text |  |  | S |  |
+| Themen | text |  |  | S |  |
 
 Indizes: (Name)
 
@@ -732,10 +730,10 @@ Klasse: `FraktionPerfekt.Domain.Gremien.Mitgliedschaft`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | S | Schlüssel (Zeilen-Id) |
-| GremiumId | BLOB | ja | → Gremien, Index | S |  |
-| PersonId | BLOB | ja | → Personen, Index | S |  |
-| RisId | TEXT(200) |  | eindeutig | S |  |
+| Id | uuid | ja | PK | S | Schlüssel (Zeilen-Id) |
+| GremiumId | uuid | ja | → Gremien, Index | S |  |
+| PersonId | uuid | ja | → Personen, Index | S |  |
+| RisId | character varying(200)(200) |  | eindeutig | S |  |
 
 Indizes: (GremiumId); (PersonId); (RisId) eindeutig
 
@@ -745,16 +743,16 @@ Klasse: `FraktionPerfekt.Domain.Gremien.MitgliedschaftsVersion`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | V | Zeilen-Id = Version |
-| Amt | TEXT(40) | ja |  | V | Vorsitz oder Stellvertretung des Vorsitzes (RIS) |
-| ErsetztAm | INTEGER |  |  | V | Wissenszeit: ersetzt am, leer = aktuell |
-| Funktion | TEXT(40) | ja |  | V |  |
-| FunktionText | TEXT(200) |  |  | V | Funktionsbezeichnung wie im RIS |
-| GueltigBis | INTEGER | ja |  | V | Gültigkeit bis (ausschließlich), leer = offen |
-| GueltigVon | INTEGER | ja | Index | V | Gültigkeit von (einschließlich) |
-| MitgliedschaftId | BLOB | ja | → Mitgliedschaften, Index | V |  |
-| Rang | INTEGER |  |  | V |  |
-| VorgangId | BLOB | ja | → Aenderungsvorgaenge, Index | V | Änderungsvorgang (wann, wer, wie, warum), Tabelle Aenderungsvorgaenge |
+| Id | uuid | ja | PK | V | Zeilen-Id = Version |
+| Amt | character varying(40)(40) | ja |  | V | Vorsitz oder Stellvertretung des Vorsitzes (RIS) |
+| ErsetztAm | timestamp with time zone |  |  | V | Wissenszeit: ersetzt am, leer = aktuell |
+| Funktion | character varying(40)(40) | ja |  | V |  |
+| FunktionText | character varying(200)(200) |  |  | V | Funktionsbezeichnung wie im RIS |
+| GueltigBis | date | ja |  | V | Gültigkeit bis (ausschließlich), leer = offen |
+| GueltigVon | date | ja | Index | V | Gültigkeit von (einschließlich) |
+| MitgliedschaftId | uuid | ja | → Mitgliedschaften, Index | V |  |
+| Rang | integer |  |  | V |  |
+| VorgangId | uuid | ja | → Aenderungsvorgaenge, Index | V | Änderungsvorgang (wann, wer, wie, warum), Tabelle Aenderungsvorgaenge |
 
 Indizes: (VorgangId); (MitgliedschaftId, GueltigVon)
 
@@ -764,19 +762,19 @@ Klasse: `FraktionPerfekt.Domain.Personen.Postadresse`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | V | Zeilen-Id = Version |
-| AdressId | BLOB | ja | Index | V |  |
-| Bereich | TEXT(20) | ja |  | V |  |
-| Bevorzugt | INTEGER | ja |  | V |  |
-| ErsetztAm | INTEGER |  |  | V | Wissenszeit: ersetzt am, leer = aktuell |
-| GueltigBis | INTEGER | ja |  | V | Gültigkeit bis (ausschließlich), leer = offen |
-| GueltigVon | INTEGER | ja | Index | V | Gültigkeit von (einschließlich) |
-| Ort | TEXT(100) | ja |  | V |  |
-| PersonId | BLOB | ja | → Personen, Index | V |  |
-| Postleitzahl | TEXT(10) | ja |  | V |  |
-| Strasse | TEXT(200) | ja |  | V |  |
-| VorgangId | BLOB | ja | → Aenderungsvorgaenge, Index | V | Änderungsvorgang (wann, wer, wie, warum), Tabelle Aenderungsvorgaenge |
-| Zusatz | TEXT(200) |  |  | V |  |
+| Id | uuid | ja | PK | V | Zeilen-Id = Version |
+| AdressId | uuid | ja | Index | V |  |
+| Bereich | character varying(20)(20) | ja |  | V |  |
+| Bevorzugt | boolean | ja |  | V |  |
+| ErsetztAm | timestamp with time zone |  |  | V | Wissenszeit: ersetzt am, leer = aktuell |
+| GueltigBis | date | ja |  | V | Gültigkeit bis (ausschließlich), leer = offen |
+| GueltigVon | date | ja | Index | V | Gültigkeit von (einschließlich) |
+| Ort | character varying(100)(100) | ja |  | V |  |
+| PersonId | uuid | ja | → Personen, Index | V |  |
+| Postleitzahl | character varying(10)(10) | ja |  | V |  |
+| Strasse | character varying(200)(200) | ja |  | V |  |
+| VorgangId | uuid | ja | → Aenderungsvorgaenge, Index | V | Änderungsvorgang (wann, wer, wie, warum), Tabelle Aenderungsvorgaenge |
+| Zusatz | character varying(200)(200) |  |  | V |  |
 
 Indizes: (AdressId); (VorgangId); (PersonId, GueltigVon)
 
@@ -786,16 +784,16 @@ Klasse: `FraktionPerfekt.Domain.Personen.EMailAdresse`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | V | Zeilen-Id = Version |
-| AdressId | BLOB | ja | Index | V |  |
-| Adresse | TEXT(320) | ja |  | V |  |
-| Bereich | TEXT(20) | ja |  | V |  |
-| Bevorzugt | INTEGER | ja |  | V |  |
-| ErsetztAm | INTEGER |  |  | V | Wissenszeit: ersetzt am, leer = aktuell |
-| GueltigBis | INTEGER | ja |  | V | Gültigkeit bis (ausschließlich), leer = offen |
-| GueltigVon | INTEGER | ja | Index | V | Gültigkeit von (einschließlich) |
-| PersonId | BLOB | ja | → Personen, Index | V |  |
-| VorgangId | BLOB | ja | → Aenderungsvorgaenge, Index | V | Änderungsvorgang (wann, wer, wie, warum), Tabelle Aenderungsvorgaenge |
+| Id | uuid | ja | PK | V | Zeilen-Id = Version |
+| AdressId | uuid | ja | Index | V |  |
+| Adresse | character varying(320)(320) | ja |  | V |  |
+| Bereich | character varying(20)(20) | ja |  | V |  |
+| Bevorzugt | boolean | ja |  | V |  |
+| ErsetztAm | timestamp with time zone |  |  | V | Wissenszeit: ersetzt am, leer = aktuell |
+| GueltigBis | date | ja |  | V | Gültigkeit bis (ausschließlich), leer = offen |
+| GueltigVon | date | ja | Index | V | Gültigkeit von (einschließlich) |
+| PersonId | uuid | ja | → Personen, Index | V |  |
+| VorgangId | uuid | ja | → Aenderungsvorgaenge, Index | V | Änderungsvorgang (wann, wer, wie, warum), Tabelle Aenderungsvorgaenge |
 
 Indizes: (AdressId); (VorgangId); (PersonId, GueltigVon)
 
@@ -805,14 +803,14 @@ Klasse: `FraktionPerfekt.Domain.Personen.Einwilligung`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | V | Zeilen-Id = Version |
-| ErsetztAm | INTEGER |  |  | V | Wissenszeit: ersetzt am, leer = aktuell |
-| Erteilt | INTEGER | ja |  | V |  |
-| GueltigBis | INTEGER | ja |  | V | Gültigkeit bis (ausschließlich), leer = offen |
-| GueltigVon | INTEGER | ja | Index | V | Gültigkeit von (einschließlich) |
-| PersonId | BLOB | ja | → Personen, Index | V |  |
-| VorgangId | BLOB | ja | → Aenderungsvorgaenge, Index | V | Änderungsvorgang (wann, wer, wie, warum), Tabelle Aenderungsvorgaenge |
-| Zweck | TEXT(40) | ja |  | V |  |
+| Id | uuid | ja | PK | V | Zeilen-Id = Version |
+| ErsetztAm | timestamp with time zone |  |  | V | Wissenszeit: ersetzt am, leer = aktuell |
+| Erteilt | boolean | ja |  | V |  |
+| GueltigBis | date | ja |  | V | Gültigkeit bis (ausschließlich), leer = offen |
+| GueltigVon | date | ja | Index | V | Gültigkeit von (einschließlich) |
+| PersonId | uuid | ja | → Personen, Index | V |  |
+| VorgangId | uuid | ja | → Aenderungsvorgaenge, Index | V | Änderungsvorgang (wann, wer, wie, warum), Tabelle Aenderungsvorgaenge |
+| Zweck | character varying(40)(40) | ja |  | V |  |
 
 Indizes: (VorgangId); (PersonId, GueltigVon)
 
@@ -822,14 +820,14 @@ Klasse: `FraktionPerfekt.Domain.Personen.PersonMerkmal`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | V | Zeilen-Id = Version |
-| Art | TEXT(20) | ja |  | V |  |
-| ErsetztAm | INTEGER |  |  | V | Wissenszeit: ersetzt am, leer = aktuell |
-| GueltigBis | INTEGER | ja |  | V | Gültigkeit bis (ausschließlich), leer = offen |
-| GueltigVon | INTEGER | ja | Index | V | Gültigkeit von (einschließlich) |
-| Inhalt | TEXT(320) | ja |  | V |  |
-| PersonId | BLOB | ja | → Personen, Index | V |  |
-| VorgangId | BLOB | ja | → Aenderungsvorgaenge, Index | V | Änderungsvorgang (wann, wer, wie, warum), Tabelle Aenderungsvorgaenge |
+| Id | uuid | ja | PK | V | Zeilen-Id = Version |
+| Art | character varying(20)(20) | ja |  | V |  |
+| ErsetztAm | timestamp with time zone |  |  | V | Wissenszeit: ersetzt am, leer = aktuell |
+| GueltigBis | date | ja |  | V | Gültigkeit bis (ausschließlich), leer = offen |
+| GueltigVon | date | ja | Index | V | Gültigkeit von (einschließlich) |
+| Inhalt | character varying(320)(320) | ja |  | V |  |
+| PersonId | uuid | ja | → Personen, Index | V |  |
+| VorgangId | uuid | ja | → Aenderungsvorgaenge, Index | V | Änderungsvorgang (wann, wer, wie, warum), Tabelle Aenderungsvorgaenge |
 
 Indizes: (VorgangId); (PersonId, GueltigVon)
 
@@ -839,17 +837,17 @@ Klasse: `FraktionPerfekt.Domain.Personen.PersonName`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | V | Zeilen-Id = Version |
-| ErsetztAm | INTEGER |  |  | V | Wissenszeit: ersetzt am, leer = aktuell |
-| GueltigBis | INTEGER | ja |  | V | Gültigkeit bis (ausschließlich), leer = offen |
-| GueltigVon | INTEGER | ja | Index | V | Gültigkeit von (einschließlich) |
-| Nachname | TEXT(200) | ja | Index | V |  |
-| Namensvorsatz | TEXT(60) |  | Index | V | Namensvorsatz („von“, „van der“), Collation DIN5007_2; mehrteilige Nachnamen bleiben im Nachnamen |
-| Namenszusatz | TEXT(30) |  |  | V | Namenszusatz („jun.“) |
-| NurEinName | INTEGER | ja |  | V | laut Ausweis nur ein Name: Vorname bewusst leer |
-| PersonId | BLOB | ja | → Personen, Index | V |  |
-| VorgangId | BLOB | ja | → Aenderungsvorgaenge, Index | V | Änderungsvorgang (wann, wer, wie, warum), Tabelle Aenderungsvorgaenge |
-| Vorname | TEXT(200) | ja | Index | V |  |
+| Id | uuid | ja | PK | V | Zeilen-Id = Version |
+| ErsetztAm | timestamp with time zone |  |  | V | Wissenszeit: ersetzt am, leer = aktuell |
+| GueltigBis | date | ja |  | V | Gültigkeit bis (ausschließlich), leer = offen |
+| GueltigVon | date | ja | Index | V | Gültigkeit von (einschließlich) |
+| Nachname | character varying(200)(200) | ja | Index | V |  |
+| Namensvorsatz | character varying(60)(60) |  | Index | V | Namensvorsatz („von“, „van der“), Collation DIN5007_2; mehrteilige Nachnamen bleiben im Nachnamen |
+| Namenszusatz | character varying(30)(30) |  |  | V | Namenszusatz („jun.“) |
+| NurEinName | boolean | ja |  | V | laut Ausweis nur ein Name: Vorname bewusst leer |
+| PersonId | uuid | ja | → Personen, Index | V |  |
+| VorgangId | uuid | ja | → Aenderungsvorgaenge, Index | V | Änderungsvorgang (wann, wer, wie, warum), Tabelle Aenderungsvorgaenge |
+| Vorname | character varying(200)(200) | ja | Index | V |  |
 
 Indizes: (VorgangId); (PersonId, GueltigVon); (Nachname, Vorname, Namensvorsatz)
 
@@ -859,13 +857,13 @@ Klasse: `FraktionPerfekt.Domain.Personen.PersonRolle`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | V | Zeilen-Id = Version |
-| ErsetztAm | INTEGER |  |  | V | Wissenszeit: ersetzt am, leer = aktuell |
-| GueltigBis | INTEGER | ja |  | V | Gültigkeit bis (ausschließlich), leer = offen |
-| GueltigVon | INTEGER | ja | Index | V | Gültigkeit von (einschließlich) |
-| PersonId | BLOB | ja | → Personen, Index | V |  |
-| Rolle | TEXT(40) | ja |  | V | eine Rolle je Zeilenreihe (Gegenstand) |
-| VorgangId | BLOB | ja | → Aenderungsvorgaenge, Index | V | Änderungsvorgang (wann, wer, wie, warum), Tabelle Aenderungsvorgaenge |
+| Id | uuid | ja | PK | V | Zeilen-Id = Version |
+| ErsetztAm | timestamp with time zone |  |  | V | Wissenszeit: ersetzt am, leer = aktuell |
+| GueltigBis | date | ja |  | V | Gültigkeit bis (ausschließlich), leer = offen |
+| GueltigVon | date | ja | Index | V | Gültigkeit von (einschließlich) |
+| PersonId | uuid | ja | → Personen, Index | V |  |
+| Rolle | character varying(40)(40) | ja |  | V | eine Rolle je Zeilenreihe (Gegenstand) |
+| VorgangId | uuid | ja | → Aenderungsvorgaenge, Index | V | Änderungsvorgang (wann, wer, wie, warum), Tabelle Aenderungsvorgaenge |
 
 Indizes: (VorgangId); (PersonId, GueltigVon)
 
@@ -875,18 +873,18 @@ Klasse: `FraktionPerfekt.Domain.Personen.Rufnummer`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | V | Zeilen-Id = Version |
-| Art | TEXT(20) | ja |  | V |  |
-| Bevorzugt | INTEGER | ja |  | V |  |
-| Dienste | TEXT(40) | ja |  | V |  |
-| Einwilligung | INTEGER | ja |  | V |  |
-| ErsetztAm | INTEGER |  |  | V | Wissenszeit: ersetzt am, leer = aktuell |
-| GueltigBis | INTEGER | ja |  | V | Gültigkeit bis (ausschließlich), leer = offen |
-| GueltigVon | INTEGER | ja | Index | V | Gültigkeit von (einschließlich) |
-| Nummer | TEXT(40) | ja |  | V |  |
-| NummerId | BLOB | ja | Index | V |  |
-| PersonId | BLOB | ja | → Personen, Index | V |  |
-| VorgangId | BLOB | ja | → Aenderungsvorgaenge, Index | V | Änderungsvorgang (wann, wer, wie, warum), Tabelle Aenderungsvorgaenge |
+| Id | uuid | ja | PK | V | Zeilen-Id = Version |
+| Art | character varying(20)(20) | ja |  | V |  |
+| Bevorzugt | boolean | ja |  | V |  |
+| Dienste | character varying(40)(40) | ja |  | V |  |
+| Einwilligung | boolean | ja |  | V |  |
+| ErsetztAm | timestamp with time zone |  |  | V | Wissenszeit: ersetzt am, leer = aktuell |
+| GueltigBis | date | ja |  | V | Gültigkeit bis (ausschließlich), leer = offen |
+| GueltigVon | date | ja | Index | V | Gültigkeit von (einschließlich) |
+| Nummer | character varying(40)(40) | ja |  | V |  |
+| NummerId | uuid | ja | Index | V |  |
+| PersonId | uuid | ja | → Personen, Index | V |  |
+| VorgangId | uuid | ja | → Aenderungsvorgaenge, Index | V | Änderungsvorgang (wann, wer, wie, warum), Tabelle Aenderungsvorgaenge |
 
 Indizes: (NummerId); (VorgangId); (PersonId, GueltigVon)
 
@@ -896,10 +894,10 @@ Klasse: `FraktionPerfekt.Domain.Personen.Person`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | S | Schlüssel (Zeilen-Id) |
-| AngelegtAm | INTEGER | ja |  | S | Zeitpunkt der Anlage der Identität |
-| Benutzerkennung | TEXT(100) |  | eindeutig | S | Anmeldename (Konto) |
-| RisId | TEXT(200) |  | eindeutig | S | Kennung im Ratsinformationssystem |
+| Id | uuid | ja | PK | S | Schlüssel (Zeilen-Id) |
+| AngelegtAm | timestamp with time zone | ja |  | S | Zeitpunkt der Anlage der Identität |
+| Benutzerkennung | character varying(100)(100) |  | eindeutig | S | Anmeldename (Konto) |
+| RisId | character varying(200)(200) |  | eindeutig | S | Kennung im Ratsinformationssystem |
 
 Indizes: (Benutzerkennung) eindeutig; (RisId) eindeutig
 
@@ -909,20 +907,20 @@ Klasse: `FraktionPerfekt.Domain.Kampagnen.Plakat`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | G | Schlüssel (Zeilen-Id) |
-| Art | TEXT(40) | ja |  | G |  |
-| Breite | REAL | ja |  | G |  |
-| ErfasstAm | INTEGER | ja |  | G |  |
-| ErfasstVonPersonId | BLOB | ja |  | G |  |
-| FotoSchluessel | TEXT |  |  | G |  |
-| FotoTyp | TEXT |  |  | G |  |
-| GeaendertAm | INTEGER | ja |  | G |  |
-| GeaendertVonPersonId | BLOB | ja |  | G |  |
-| KampagneId | BLOB | ja | → Kampagnen, Index | G |  |
-| Laenge | REAL | ja |  | G |  |
-| Motiv | TEXT |  |  | G |  |
-| Standort | TEXT | ja |  | G |  |
-| Status | TEXT(40) | ja | Index | G |  |
+| Id | uuid | ja | PK | G | Schlüssel (Zeilen-Id) |
+| Art | character varying(40)(40) | ja |  | G |  |
+| Breite | double precision | ja |  | G |  |
+| ErfasstAm | timestamp with time zone | ja |  | G |  |
+| ErfasstVonPersonId | uuid | ja |  | G |  |
+| FotoSchluessel | text |  |  | G |  |
+| FotoTyp | text |  |  | G |  |
+| GeaendertAm | timestamp with time zone | ja |  | G |  |
+| GeaendertVonPersonId | uuid | ja |  | G |  |
+| KampagneId | uuid | ja | → Kampagnen, Index | G |  |
+| Laenge | double precision | ja |  | G |  |
+| Motiv | text |  |  | G |  |
+| Standort | text | ja |  | G |  |
+| Status | character varying(40)(40) | ja | Index | G |  |
 
 Indizes: (KampagneId, Status)
 
@@ -932,22 +930,22 @@ Klasse: `FraktionPerfekt.Application.Postausgang.AusgehendeNachricht` – Versan
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | B | Schlüssel (Zeilen-Id) |
-| Aktion | TEXT(100) |  |  | B |  |
-| AusgeloestVon | TEXT(200) | ja |  | B | wer den Versand ausgelöst hat, so wie beim Versand (eingefroren) |
-| Betreff | TEXT(300) | ja |  | B |  |
-| Empfaenger | TEXT(320) | ja |  | B | Adresse wie beim Versand (eingefroren) |
-| EmpfaengerAnzeige | TEXT(200) |  |  | B | Empfängername wie beim Versand (eingefroren) |
-| ErstelltAm | INTEGER | ja | Index | B |  |
-| Fehler | TEXT(2000) |  |  | B |  |
-| Inhalt | TEXT | ja |  | B |  |
-| Kanal | TEXT(40) | ja |  | B |  |
-| Link | TEXT(500) |  |  | B |  |
-| PersonId | BLOB |  |  | B |  |
-| Rueckmeldung | TEXT(500) |  |  | B |  |
-| Status | TEXT(40) | ja | Index | B |  |
-| Versuche | INTEGER | ja |  | B |  |
-| ZugestelltAm | INTEGER |  |  | B |  |
+| Id | uuid | ja | PK | B | Schlüssel (Zeilen-Id) |
+| Aktion | character varying(100)(100) |  |  | B |  |
+| AusgeloestVon | character varying(200)(200) | ja |  | B | wer den Versand ausgelöst hat, so wie beim Versand (eingefroren) |
+| Betreff | character varying(300)(300) | ja |  | B |  |
+| Empfaenger | character varying(320)(320) | ja |  | B | Adresse wie beim Versand (eingefroren) |
+| EmpfaengerAnzeige | character varying(200)(200) |  |  | B | Empfängername wie beim Versand (eingefroren) |
+| ErstelltAm | timestamp with time zone | ja | Index | B |  |
+| Fehler | character varying(2000)(2000) |  |  | B |  |
+| Inhalt | text | ja |  | B |  |
+| Kanal | character varying(40)(40) | ja |  | B |  |
+| Link | character varying(500)(500) |  |  | B |  |
+| PersonId | uuid |  |  | B |  |
+| Rueckmeldung | character varying(500)(500) |  |  | B |  |
+| Status | character varying(40)(40) | ja | Index | B |  |
+| Versuche | integer | ja |  | B |  |
+| ZugestelltAm | timestamp with time zone |  |  | B |  |
 
 Indizes: (Status, ErstelltAm)
 
@@ -957,16 +955,16 @@ Klasse: `FraktionPerfekt.Domain.Politik.Presseartikel`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | G | Schlüssel (Zeilen-Id) |
-| Datum | INTEGER | ja | Index | G |  |
-| ErfasstVonPersonId | BLOB | ja |  | G |  |
-| Link | TEXT |  |  | G |  |
-| Medium | TEXT | ja |  | G |  |
-| PressemitteilungId | BLOB |  |  | G |  |
-| Thema | TEXT |  |  | G |  |
-| Titel | TEXT | ja |  | G |  |
-| Tonlage | TEXT(40) | ja |  | G |  |
-| Zusammenfassung | TEXT |  |  | G |  |
+| Id | uuid | ja | PK | G | Schlüssel (Zeilen-Id) |
+| Datum | date | ja | Index | G |  |
+| ErfasstVonPersonId | uuid | ja |  | G |  |
+| Link | text |  |  | G |  |
+| Medium | text | ja |  | G |  |
+| PressemitteilungId | uuid |  |  | G |  |
+| Thema | text |  |  | G |  |
+| Titel | text | ja |  | G |  |
+| Tonlage | character varying(40)(40) | ja |  | G |  |
+| Zusammenfassung | text |  |  | G |  |
 
 Indizes: (Datum)
 
@@ -976,18 +974,18 @@ Klasse: `FraktionPerfekt.Domain.Politik.Pressemitteilung`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | G | Schlüssel (Zeilen-Id) |
-| AutorPersonId | BLOB | ja |  | G |  |
-| ErstelltAm | INTEGER | ja |  | G |  |
-| FreigegebenAm | INTEGER |  |  | G |  |
-| FreigegebenVonPersonId | BLOB |  |  | G |  |
-| GeaendertAm | INTEGER | ja |  | G |  |
-| GeplantAm | INTEGER |  |  | G |  |
-| Status | TEXT(40) | ja | Index | G |  |
-| Text | TEXT | ja |  | G |  |
-| Thema | TEXT |  |  | G |  |
-| Titel | TEXT | ja |  | G |  |
-| VeroeffentlichtAm | INTEGER |  |  | G |  |
+| Id | uuid | ja | PK | G | Schlüssel (Zeilen-Id) |
+| AutorPersonId | uuid | ja |  | G |  |
+| ErstelltAm | timestamp with time zone | ja |  | G |  |
+| FreigegebenAm | timestamp with time zone |  |  | G |  |
+| FreigegebenVonPersonId | uuid |  |  | G |  |
+| GeaendertAm | timestamp with time zone | ja |  | G |  |
+| GeplantAm | date |  |  | G |  |
+| Status | character varying(40)(40) | ja | Index | G |  |
+| Text | text | ja |  | G |  |
+| Thema | text |  |  | G |  |
+| Titel | text | ja |  | G |  |
+| VeroeffentlichtAm | timestamp with time zone |  |  | G |  |
 
 Indizes: (Status)
 
@@ -997,16 +995,16 @@ Klasse: `FraktionPerfekt.Application.Protokoll.AuditEintrag` – Audit-Protokoll
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | B | Schlüssel (Zeilen-Id) |
-| Aktion | TEXT(100) | ja |  | B |  |
-| Benutzer | TEXT(200) | ja |  | B | Name und Rolle zum Zeitpunkt der Handlung (eingefroren) |
-| BenutzerKennung | TEXT(100) | ja |  | B | Anmeldename zum Zeitpunkt der Handlung |
-| Beschreibung | TEXT(2000) | ja |  | B |  |
-| Erfolgreich | INTEGER | ja |  | B |  |
-| ObjektId | BLOB |  | Index | B |  |
-| ObjektTyp | TEXT(100) |  | Index | B |  |
-| Rolle | TEXT(60) |  |  | B |  |
-| Zeitpunkt | INTEGER | ja | Index | B |  |
+| Id | uuid | ja | PK | B | Schlüssel (Zeilen-Id) |
+| Aktion | character varying(100)(100) | ja |  | B |  |
+| Benutzer | character varying(200)(200) | ja |  | B | Name und Rolle zum Zeitpunkt der Handlung (eingefroren) |
+| BenutzerKennung | character varying(100)(100) | ja |  | B | Anmeldename zum Zeitpunkt der Handlung |
+| Beschreibung | character varying(2000)(2000) | ja |  | B |  |
+| Erfolgreich | boolean | ja |  | B |  |
+| ObjektId | uuid |  | Index | B |  |
+| ObjektTyp | character varying(100)(100) |  | Index | B |  |
+| Rolle | character varying(60)(60) |  |  | B |  |
+| Zeitpunkt | timestamp with time zone | ja | Index | B |  |
 
 Indizes: (Zeitpunkt); (ObjektTyp, ObjektId)
 
@@ -1016,14 +1014,14 @@ Klasse: `FraktionPerfekt.Domain.Postausgang.PushAbo`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | S | Schlüssel (Zeilen-Id) |
-| Auth | TEXT | ja |  | S |  |
-| Endpunkt | TEXT | ja | eindeutig | S |  |
-| ErstelltAm | INTEGER | ja |  | S |  |
-| Geraet | TEXT |  |  | S |  |
-| P256dh | TEXT | ja |  | S |  |
-| PersonId | BLOB | ja | Index | S |  |
-| ZuletztZugestelltAm | INTEGER |  |  | S |  |
+| Id | uuid | ja | PK | S | Schlüssel (Zeilen-Id) |
+| Auth | text | ja |  | S |  |
+| Endpunkt | text | ja | eindeutig | S |  |
+| ErstelltAm | timestamp with time zone | ja |  | S |  |
+| Geraet | text |  |  | S |  |
+| P256dh | text | ja |  | S |  |
+| PersonId | uuid | ja | Index | S |  |
+| ZuletztZugestelltAm | timestamp with time zone |  |  | S |  |
 
 Indizes: (Endpunkt) eindeutig; (PersonId)
 
@@ -1033,12 +1031,12 @@ Klasse: `FraktionPerfekt.Domain.Ressourcen.Ressource`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | S | Schlüssel (Zeilen-Id) |
-| Aktiv | INTEGER | ja |  | S |  |
-| Art | TEXT(40) | ja |  | S |  |
-| Beschreibung | TEXT |  |  | S |  |
-| FreigabeNoetig | INTEGER | ja |  | S |  |
-| Name | TEXT | ja |  | S | Name der Ressource |
+| Id | uuid | ja | PK | S | Schlüssel (Zeilen-Id) |
+| Aktiv | boolean | ja |  | S |  |
+| Art | character varying(40)(40) | ja |  | S |  |
+| Beschreibung | text |  |  | S |  |
+| FreigabeNoetig | boolean | ja |  | S |  |
+| Name | text | ja |  | S | Name der Ressource |
 
 ## Rundschreiben
 
@@ -1046,18 +1044,18 @@ Klasse: `FraktionPerfekt.Domain.Postausgang.Rundschreiben`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | G | Schlüssel (Zeilen-Id) |
-| Anredestil | TEXT(40) | ja |  | G |  |
-| Betreff | TEXT(300) | ja |  | G |  |
-| Empfaenger | INTEGER | ja |  | B | Zahl der Empfänger:innen beim Versand (eingefroren) |
-| ErstelltAm | INTEGER | ja | Index | G |  |
-| ErstelltVonPersonId | BLOB | ja |  | G |  |
-| Gestaltung | TEXT(40) | ja |  | G |  |
-| Kreis | TEXT(40) | ja |  | G |  |
-| Sammelanrede | TEXT(200) |  |  | G |  |
-| Text | TEXT(20000) | ja |  | G |  |
-| VersandtAm | INTEGER |  |  | G |  |
-| VorlageId | BLOB |  |  | G | Archiv-Rundschreiben, das als Vorlage diente |
+| Id | uuid | ja | PK | G | Schlüssel (Zeilen-Id) |
+| Anredestil | character varying(40)(40) | ja |  | G |  |
+| Betreff | character varying(300)(300) | ja |  | G |  |
+| Empfaenger | integer | ja |  | B | Zahl der Empfänger:innen beim Versand (eingefroren) |
+| ErstelltAm | timestamp with time zone | ja | Index | G |  |
+| ErstelltVonPersonId | uuid | ja |  | G |  |
+| Gestaltung | character varying(40)(40) | ja |  | G |  |
+| Kreis | character varying(40)(40) | ja |  | G |  |
+| Sammelanrede | character varying(200)(200) |  |  | G |  |
+| Text | character varying(20000)(20000) | ja |  | G |  |
+| VersandtAm | timestamp with time zone |  |  | G |  |
+| VorlageId | uuid |  |  | G | Archiv-Rundschreiben, das als Vorlage diente |
 
 Indizes: (ErstelltAm)
 
@@ -1067,20 +1065,20 @@ Klasse: `FraktionPerfekt.Domain.Sitzungen.Sitzung`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | G | Schlüssel (Zeilen-Id) |
-| AngelegtAm | INTEGER | ja |  | G |  |
-| Art | TEXT(40) | ja |  | G |  |
-| BeendetAm | INTEGER |  |  | G |  |
-| BegonnenAm | INTEGER |  |  | G |  |
-| EingeladenAm | INTEGER |  |  | G |  |
-| FreigegebenAm | INTEGER |  |  | G |  |
-| FreigegebenVonPersonId | BLOB |  |  | G |  |
-| LeitungPersonId | BLOB |  |  | G |  |
-| ProtokollPersonId | BLOB |  |  | G |  |
-| Status | TEXT(40) | ja |  | G |  |
-| TerminId | BLOB | ja | eindeutig | G |  |
-| TopAnmeldungBis | INTEGER |  |  | G |  |
-| Vorlage | TEXT | ja |  | G |  |
+| Id | uuid | ja | PK | G | Schlüssel (Zeilen-Id) |
+| AngelegtAm | timestamp with time zone | ja |  | G |  |
+| Art | character varying(40)(40) | ja |  | G |  |
+| BeendetAm | timestamp with time zone |  |  | G |  |
+| BegonnenAm | timestamp with time zone |  |  | G |  |
+| EingeladenAm | timestamp with time zone |  |  | G |  |
+| FreigegebenAm | timestamp with time zone |  |  | G |  |
+| FreigegebenVonPersonId | uuid |  |  | G |  |
+| LeitungPersonId | uuid |  |  | G |  |
+| ProtokollPersonId | uuid |  |  | G |  |
+| Status | character varying(40)(40) | ja |  | G |  |
+| TerminId | uuid | ja | eindeutig | G |  |
+| TopAnmeldungBis | timestamp with time zone |  |  | G |  |
+| Vorlage | text | ja |  | G |  |
 
 Indizes: (TerminId) eindeutig
 
@@ -1090,10 +1088,10 @@ Klasse: `FraktionPerfekt.Domain.Sitzungen.Sitzungsanwesenheit`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | G | Schlüssel (Zeilen-Id) |
-| PersonId | BLOB | ja | eindeutig | G |  |
-| SitzungId | BLOB | ja | eindeutig | G |  |
-| Status | TEXT(40) | ja |  | G |  |
+| Id | uuid | ja | PK | G | Schlüssel (Zeilen-Id) |
+| PersonId | uuid | ja | eindeutig | G |  |
+| SitzungId | uuid | ja | eindeutig | G |  |
+| Status | character varying(40)(40) | ja |  | G |  |
 
 Indizes: (SitzungId, PersonId) eindeutig
 
@@ -1103,15 +1101,15 @@ Klasse: `FraktionPerfekt.Domain.Finanzen.Spende` – Spendenbeleg: Spender und A
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | B | Schlüssel (Zeilen-Id) |
-| Anschrift | TEXT |  |  | B | Anschrift wie auf der Quittung (eingefroren, GoBD) |
-| Betrag | TEXT | ja |  | B |  |
-| Datum | INTEGER | ja |  | B |  |
-| ErfasstVonPersonId | BLOB | ja |  | B |  |
-| Kasse | TEXT(40) | ja |  | B |  |
-| QuittungAm | INTEGER |  |  | B |  |
-| Spender | TEXT |  |  | B | Spender wie auf der Quittung (eingefroren, GoBD) |
-| Zweck | TEXT | ja |  | B |  |
+| Id | uuid | ja | PK | B | Schlüssel (Zeilen-Id) |
+| Anschrift | text |  |  | B | Anschrift wie auf der Quittung (eingefroren, GoBD) |
+| Betrag | numeric | ja |  | B |  |
+| Datum | date | ja |  | B |  |
+| ErfasstVonPersonId | uuid | ja |  | B |  |
+| Kasse | character varying(40)(40) | ja |  | B |  |
+| QuittungAm | date |  |  | B |  |
+| Spender | text |  |  | B | Spender wie auf der Quittung (eingefroren, GoBD) |
+| Zweck | text | ja |  | B |  |
 
 ## Stimmberechtigungen
 
@@ -1119,9 +1117,9 @@ Klasse: `FraktionPerfekt.Domain.Abstimmungen.Stimmberechtigung`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | B | Schlüssel (Zeilen-Id) |
-| PersonId | BLOB | ja | eindeutig | B | stimmberechtigte Person, beim Start der Abstimmung festgelegt (Wählerverzeichnis, eingefroren) |
-| UmfrageId | BLOB | ja | eindeutig | B |  |
+| Id | uuid | ja | PK | B | Schlüssel (Zeilen-Id) |
+| PersonId | uuid | ja | eindeutig | B | stimmberechtigte Person, beim Start der Abstimmung festgelegt (Wählerverzeichnis, eingefroren) |
+| UmfrageId | uuid | ja | eindeutig | B |  |
 
 Indizes: (UmfrageId, PersonId) eindeutig
 
@@ -1131,11 +1129,11 @@ Klasse: `FraktionPerfekt.Domain.Abstimmungen.Stimme`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | G | Schlüssel (Zeilen-Id) |
-| Am | INTEGER | ja |  | G |  |
-| OptionId | BLOB | ja |  | G |  |
-| PersonId | BLOB | ja | Index | G |  |
-| UmfrageId | BLOB | ja | Index | G |  |
+| Id | uuid | ja | PK | G | Schlüssel (Zeilen-Id) |
+| Am | timestamp with time zone | ja |  | G |  |
+| OptionId | uuid | ja |  | G |  |
+| PersonId | uuid | ja | Index | G |  |
+| UmfrageId | uuid | ja | Index | G |  |
 
 Indizes: (UmfrageId, PersonId)
 
@@ -1145,22 +1143,22 @@ Klasse: `FraktionPerfekt.Domain.Abstimmungen.Stimmvermerk` – Geheime Abstimmun
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | G | Schlüssel (Zeilen-Id) |
-| Am | INTEGER | ja |  | G |  |
-| PersonId | BLOB | ja | eindeutig | G | hat abgestimmt (geheim: ohne Option, ohne Verweis auf den Stimmzettel) |
-| UmfrageId | BLOB | ja | eindeutig | G |  |
+| Id | uuid | ja | PK | G | Schlüssel (Zeilen-Id) |
+| Am | timestamp with time zone | ja |  | G |  |
+| PersonId | uuid | ja | eindeutig | G | hat abgestimmt (geheim: ohne Option, ohne Verweis auf den Stimmzettel) |
+| UmfrageId | uuid | ja | eindeutig | G |  |
 
 Indizes: (UmfrageId, PersonId) eindeutig
 
 ## Stimmzettel
 
-Klasse: `FraktionPerfekt.Domain.Abstimmungen.Stimmzettel` – Geheime Abstimmung: wie abgestimmt wurde – ohne Person, ohne Zeitpunkt, zufällige Id, Tabelle WITHOUT ROWID (Architekturtest)
+Klasse: `FraktionPerfekt.Domain.Abstimmungen.Stimmzettel` – Geheime Abstimmung: wie abgestimmt wurde – ohne Person, ohne Zeitpunkt, zufällige Id, bei jeder Abgabe gemischt neu geschrieben (Architekturtest)
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | G | zufällige Id (UUIDv4, nicht zeitlich sortierbar), Tabelle WITHOUT ROWID |
-| OptionId | BLOB | ja |  | G | gewählte Option – bewusst ohne Person und ohne Zeitpunkt |
-| UmfrageId | BLOB | ja | Index | G |  |
+| Id | uuid | ja | PK | G | zufällige Id (UUIDv4, nicht zeitlich sortierbar) |
+| OptionId | uuid | ja |  | G | gewählte Option – bewusst ohne Person und ohne Zeitpunkt |
+| UmfrageId | uuid | ja | Index | G |  |
 
 Indizes: (UmfrageId)
 
@@ -1170,12 +1168,12 @@ Klasse: `FraktionPerfekt.Domain.Termine.Teilnahme`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | G | Schlüssel (Zeilen-Id) |
-| GeantwortetAm | INTEGER | ja |  | G |  |
-| PersonId | BLOB | ja | → Personen, eindeutig | G |  |
-| Status | TEXT(40) | ja |  | G |  |
-| TerminId | BLOB | ja | → Termine, eindeutig | G |  |
-| VertrittPersonId | BLOB |  |  | G |  |
+| Id | uuid | ja | PK | G | Schlüssel (Zeilen-Id) |
+| GeantwortetAm | timestamp with time zone | ja |  | G |  |
+| PersonId | uuid | ja | → Personen, eindeutig | G |  |
+| Status | character varying(40)(40) | ja |  | G |  |
+| TerminId | uuid | ja | → Termine, eindeutig | G |  |
+| VertrittPersonId | uuid |  |  | G |  |
 
 Indizes: (PersonId); (TerminId, PersonId) eindeutig
 
@@ -1185,10 +1183,10 @@ Klasse: `FraktionPerfekt.Domain.Termine.TerminErinnerung`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | G | Schlüssel (Zeilen-Id) |
-| Am | INTEGER | ja |  | G |  |
-| PersonId | BLOB | ja | eindeutig | G |  |
-| TerminId | BLOB | ja | eindeutig | G |  |
+| Id | uuid | ja | PK | G | Schlüssel (Zeilen-Id) |
+| Am | timestamp with time zone | ja |  | G |  |
+| PersonId | uuid | ja | eindeutig | G |  |
+| TerminId | uuid | ja | eindeutig | G |  |
 
 Indizes: (TerminId, PersonId) eindeutig
 
@@ -1198,13 +1196,13 @@ Klasse: `FraktionPerfekt.Domain.Kampagnen.TerminTodo`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | G | Schlüssel (Zeilen-Id) |
-| ErledigtAm | INTEGER |  |  | G |  |
-| ErledigtVonPersonId | BLOB |  |  | G |  |
-| Position | INTEGER | ja | Index | G |  |
-| TerminId | BLOB | ja | → Termine, Index | G |  |
-| Text | TEXT | ja |  | G |  |
-| ZustaendigPersonId | BLOB |  |  | G |  |
+| Id | uuid | ja | PK | G | Schlüssel (Zeilen-Id) |
+| ErledigtAm | timestamp with time zone |  |  | G |  |
+| ErledigtVonPersonId | uuid |  |  | G |  |
+| Position | integer | ja | Index | G |  |
+| TerminId | uuid | ja | → Termine, Index | G |  |
+| Text | text | ja |  | G |  |
+| ZustaendigPersonId | uuid |  |  | G |  |
 
 Indizes: (TerminId, Position)
 
@@ -1214,20 +1212,20 @@ Klasse: `FraktionPerfekt.Domain.Termine.Termin`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | G | Schlüssel (Zeilen-Id) |
-| Abgesagt | INTEGER | ja |  | G |  |
-| AngelegtAm | INTEGER | ja |  | G |  |
-| AngelegtVonPersonId | BLOB |  |  | G | wer angelegt hat; leer = RIS-Abgleich bzw. Automatik |
-| Art | TEXT(40) | ja |  | G |  |
-| Beginn | INTEGER | ja | Index | G |  |
-| Beschreibung | TEXT(4000) |  |  | G |  |
-| Ende | INTEGER | ja |  | G |  |
-| GremiumId | BLOB |  | → Gremien, Index | G |  |
-| KampagneId | BLOB |  | → Kampagnen, Index | G |  |
-| Ort | TEXT(300) |  |  | G |  |
-| Plaetze | INTEGER |  |  | G |  |
-| RisId | TEXT(200) |  | eindeutig | G |  |
-| Titel | TEXT(300) | ja |  | G |  |
+| Id | uuid | ja | PK | G | Schlüssel (Zeilen-Id) |
+| Abgesagt | boolean | ja |  | G |  |
+| AngelegtAm | timestamp with time zone | ja |  | G |  |
+| AngelegtVonPersonId | uuid |  |  | G | wer angelegt hat; leer = RIS-Abgleich bzw. Automatik |
+| Art | character varying(40)(40) | ja |  | G |  |
+| Beginn | timestamp with time zone | ja | Index | G |  |
+| Beschreibung | character varying(4000)(4000) |  |  | G |  |
+| Ende | timestamp with time zone | ja |  | G |  |
+| GremiumId | uuid |  | → Gremien, Index | G |  |
+| KampagneId | uuid |  | → Kampagnen, Index | G |  |
+| Ort | character varying(300)(300) |  |  | G |  |
+| Plaetze | integer |  |  | G |  |
+| RisId | character varying(200)(200) |  | eindeutig | G |  |
+| Titel | character varying(300)(300) | ja |  | G |  |
 
 Indizes: (Beginn); (GremiumId); (KampagneId); (RisId) eindeutig
 
@@ -1237,10 +1235,10 @@ Klasse: `FraktionPerfekt.Domain.Aufgaben.Themenpate`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | S | Schlüssel (Zeilen-Id) |
-| PersonId | BLOB | ja |  | S |  |
-| Politikfeld | TEXT | ja |  | S |  |
-| VertretungPersonId | BLOB |  |  | S |  |
+| Id | uuid | ja | PK | S | Schlüssel (Zeilen-Id) |
+| PersonId | uuid | ja |  | S |  |
+| Politikfeld | text | ja |  | S |  |
+| VertretungPersonId | uuid |  |  | S |  |
 
 ## TicketKommentare
 
@@ -1248,11 +1246,11 @@ Klasse: `FraktionPerfekt.Domain.Kampagnen.TicketKommentar`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | G | Schlüssel (Zeilen-Id) |
-| Am | INTEGER | ja |  | G |  |
-| PersonId | BLOB | ja |  | G |  |
-| Text | TEXT | ja |  | G |  |
-| TicketId | BLOB | ja | → Tickets, Index | G |  |
+| Id | uuid | ja | PK | G | Schlüssel (Zeilen-Id) |
+| Am | timestamp with time zone | ja |  | G |  |
+| PersonId | uuid | ja |  | G |  |
+| Text | text | ja |  | G |  |
+| TicketId | uuid | ja | → Tickets, Index | G |  |
 
 Indizes: (TicketId)
 
@@ -1262,21 +1260,21 @@ Klasse: `FraktionPerfekt.Domain.Kampagnen.Ticket`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | G | Schlüssel (Zeilen-Id) |
-| Beschreibung | TEXT |  |  | G |  |
-| ErstelltAm | INTEGER | ja |  | G |  |
-| ErstelltVonPersonId | BLOB | ja |  | G |  |
-| Faellig | INTEGER |  |  | G |  |
-| GeaendertAm | INTEGER | ja |  | G |  |
-| GebietId | BLOB |  | → Gebiete, Index | G |  |
-| KampagneId | BLOB | ja | → Kampagnen, eindeutig | G |  |
-| Nummer | INTEGER | ja | eindeutig | G |  |
-| PlakatId | BLOB |  | → Plakate, Index | G |  |
-| Prioritaet | TEXT(40) | ja |  | G |  |
-| Status | TEXT(40) | ja |  | G |  |
-| TerminId | BLOB |  | → Termine, Index | G |  |
-| Titel | TEXT | ja |  | G |  |
-| ZustaendigPersonId | BLOB |  | Index | G |  |
+| Id | uuid | ja | PK | G | Schlüssel (Zeilen-Id) |
+| Beschreibung | text |  |  | G |  |
+| ErstelltAm | timestamp with time zone | ja |  | G |  |
+| ErstelltVonPersonId | uuid | ja |  | G |  |
+| Faellig | date |  |  | G |  |
+| GeaendertAm | timestamp with time zone | ja |  | G |  |
+| GebietId | uuid |  | → Gebiete, Index | G |  |
+| KampagneId | uuid | ja | → Kampagnen, eindeutig | G |  |
+| Nummer | integer | ja | eindeutig | G |  |
+| PlakatId | uuid |  | → Plakate, Index | G |  |
+| Prioritaet | character varying(40)(40) | ja |  | G |  |
+| Status | character varying(40)(40) | ja |  | G |  |
+| TerminId | uuid |  | → Termine, Index | G |  |
+| Titel | text | ja |  | G |  |
+| ZustaendigPersonId | uuid |  | Index | G |  |
 
 Indizes: (GebietId); (PlakatId); (TerminId); (ZustaendigPersonId); (KampagneId, Nummer) eindeutig
 
@@ -1286,8 +1284,8 @@ Klasse: `FraktionPerfekt.Domain.Kampagnen.TodoVorlage`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | S | Schlüssel (Zeilen-Id) |
-| Name | TEXT(200) | ja |  | S | Name der Vorlage |
+| Id | uuid | ja | PK | S | Schlüssel (Zeilen-Id) |
+| Name | character varying(200)(200) | ja |  | S | Name der Vorlage |
 
 ## TodoVorlagenPunkte
 
@@ -1295,10 +1293,10 @@ Klasse: `FraktionPerfekt.Domain.Kampagnen.TodoVorlagenPunkt`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | S | Schlüssel (Zeilen-Id) |
-| Position | INTEGER | ja | Index | S |  |
-| Text | TEXT | ja |  | S | Eintrag der Kopiervorlage (erzeugte ToDos sind eigenständig, keine Kopie im Sinne der Regeln) |
-| VorlageId | BLOB | ja | → TodoVorlagen, Index | S |  |
+| Id | uuid | ja | PK | S | Schlüssel (Zeilen-Id) |
+| Position | integer | ja | Index | S |  |
+| Text | text | ja |  | S | Eintrag der Kopiervorlage (erzeugte ToDos sind eigenständig, keine Kopie im Sinne der Regeln) |
+| VorlageId | uuid | ja | → TodoVorlagen, Index | S |  |
 
 Indizes: (VorlageId, Position)
 
@@ -1308,20 +1306,20 @@ Klasse: `FraktionPerfekt.Domain.Sitzungen.Top`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | G | Schlüssel (Zeilen-Id) |
-| AngelegtAm | INTEGER | ja |  | G |  |
-| AngemeldetVonPersonId | BLOB |  |  | G |  |
-| AntragId | BLOB |  |  | G |  |
-| Beschreibung | TEXT |  |  | G |  |
-| Fest | INTEGER | ja |  | G |  |
-| Notiz | TEXT |  |  | G |  |
-| Position | INTEGER | ja | Index | G |  |
-| SitzungId | BLOB | ja | Index | G |  |
-| Status | TEXT(40) | ja |  | G |  |
-| Titel | TEXT | ja |  | G |  |
-| UebernommenInSitzungId | BLOB |  |  | G |  |
-| VertagtAusTopId | BLOB |  |  | G |  |
-| ZusammengelegtMitTopId | BLOB |  |  | G |  |
+| Id | uuid | ja | PK | G | Schlüssel (Zeilen-Id) |
+| AngelegtAm | timestamp with time zone | ja |  | G |  |
+| AngemeldetVonPersonId | uuid |  |  | G |  |
+| AntragId | uuid |  |  | G |  |
+| Beschreibung | text |  |  | G |  |
+| Fest | boolean | ja |  | G |  |
+| Notiz | text |  |  | G |  |
+| Position | integer | ja | Index | G |  |
+| SitzungId | uuid | ja | Index | G |  |
+| Status | character varying(40)(40) | ja |  | G |  |
+| Titel | text | ja |  | G |  |
+| UebernommenInSitzungId | uuid |  |  | G |  |
+| VertagtAusTopId | uuid |  |  | G |  |
+| ZusammengelegtMitTopId | uuid |  |  | G |  |
 
 Indizes: (SitzungId, Position)
 
@@ -1331,12 +1329,12 @@ Klasse: `FraktionPerfekt.Domain.Abstimmungen.UmfrageOption`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | G | Schlüssel (Zeilen-Id) |
-| KandidatPersonId | BLOB |  |  | G | bei Wahlgängen: Person, für die diese Antwort steht |
-| Position | INTEGER | ja |  | G |  |
-| Text | TEXT | ja |  | G |  |
-| UmfrageId | BLOB | ja | Index | G |  |
-| Zeitpunkt | INTEGER |  |  | G |  |
+| Id | uuid | ja | PK | G | Schlüssel (Zeilen-Id) |
+| KandidatPersonId | uuid |  |  | G | bei Wahlgängen: Person, für die diese Antwort steht |
+| Position | integer | ja |  | G |  |
+| Text | text | ja |  | G |  |
+| UmfrageId | uuid | ja | Index | G |  |
+| Zeitpunkt | timestamp with time zone |  |  | G |  |
 
 Indizes: (UmfrageId)
 
@@ -1346,24 +1344,24 @@ Klasse: `FraktionPerfekt.Domain.Abstimmungen.Umfrage`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | G | Schlüssel (Zeilen-Id) |
-| AbgeschlossenAm | INTEGER |  |  | G |  |
-| AntragId | BLOB |  |  | G |  |
-| Art | TEXT(40) | ja |  | G |  |
-| Berechtigte | INTEGER | ja |  | B | Zahl der Stimmberechtigten beim Start, eingefroren als Grundlage des Quorums |
-| Beschreibung | TEXT |  |  | G |  |
-| Ergebnis | TEXT |  |  | B | festgestelltes Ergebnis beim Abschluss (eingefroren) |
-| ErstelltAm | INTEGER | ja |  | G |  |
-| ErstelltVonPersonId | BLOB | ja |  | G |  |
-| Frist | INTEGER | ja |  | G |  |
-| Geheim | INTEGER | ja |  | G | geheime Abstimmung: Stimmvermerk und Stimmzettel getrennt |
-| GewinnerOptionId | BLOB |  |  | G |  |
-| Mehrfachauswahl | INTEGER | ja |  | G |  |
-| QuorumProzent | INTEGER | ja |  | G |  |
-| Status | TEXT(40) | ja | Index | G |  |
-| Titel | TEXT | ja |  | G |  |
-| TopId | BLOB |  |  | G | Abstimmung im Sitzungsmodus zu diesem TOP |
-| WahlId | BLOB |  | Index | G | Wahlgang dieser Wahl |
+| Id | uuid | ja | PK | G | Schlüssel (Zeilen-Id) |
+| AbgeschlossenAm | timestamp with time zone |  |  | G |  |
+| AntragId | uuid |  |  | G |  |
+| Art | character varying(40)(40) | ja |  | G |  |
+| Berechtigte | integer | ja |  | B | Zahl der Stimmberechtigten beim Start, eingefroren als Grundlage des Quorums |
+| Beschreibung | text |  |  | G |  |
+| Ergebnis | text |  |  | B | festgestelltes Ergebnis beim Abschluss (eingefroren) |
+| ErstelltAm | timestamp with time zone | ja |  | G |  |
+| ErstelltVonPersonId | uuid | ja |  | G |  |
+| Frist | timestamp with time zone | ja |  | G |  |
+| Geheim | boolean | ja |  | G | geheime Abstimmung: Stimmvermerk und Stimmzettel getrennt |
+| GewinnerOptionId | uuid |  |  | G |  |
+| Mehrfachauswahl | boolean | ja |  | G |  |
+| QuorumProzent | integer | ja |  | G |  |
+| Status | character varying(40)(40) | ja | Index | G |  |
+| Titel | text | ja |  | G |  |
+| TopId | uuid |  |  | G | Abstimmung im Sitzungsmodus zu diesem TOP |
+| WahlId | uuid |  | Index | G | Wahlgang dieser Wahl |
 
 Indizes: (Status); (WahlId)
 
@@ -1373,14 +1371,14 @@ Klasse: `FraktionPerfekt.Domain.Vertretung.Vertretungsanfrage`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | G | Schlüssel (Zeilen-Id) |
-| BeantwortetAm | INTEGER |  |  | G |  |
-| FristBis | INTEGER | ja |  | G |  |
-| GestelltAm | INTEGER | ja |  | G |  |
-| PersonId | BLOB | ja | Index | G |  |
-| Reihenfolge | INTEGER | ja |  | G |  |
-| Status | TEXT(40) | ja | Index | G |  |
-| VertretungsfallId | BLOB | ja | → Vertretungsfaelle, Index | G |  |
+| Id | uuid | ja | PK | G | Schlüssel (Zeilen-Id) |
+| BeantwortetAm | timestamp with time zone |  |  | G |  |
+| FristBis | timestamp with time zone | ja |  | G |  |
+| GestelltAm | timestamp with time zone | ja |  | G |  |
+| PersonId | uuid | ja | Index | G |  |
+| Reihenfolge | integer | ja |  | G |  |
+| Status | character varying(40)(40) | ja | Index | G |  |
+| VertretungsfallId | uuid | ja | → Vertretungsfaelle, Index | G |  |
 
 Indizes: (VertretungsfallId); (PersonId, Status)
 
@@ -1390,15 +1388,15 @@ Klasse: `FraktionPerfekt.Domain.Vertretung.Vertretungsfall`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | G | Schlüssel (Zeilen-Id) |
-| AbgeschlossenAm | INTEGER |  |  | G |  |
-| AbwesenheitId | BLOB |  | Index | G |  |
-| ErstelltAm | INTEGER | ja |  | G |  |
-| GremiumId | BLOB | ja |  | G |  |
-| Status | TEXT(40) | ja | Index | G |  |
-| TerminId | BLOB | ja | → Termine, Index | G |  |
-| VertretenePersonId | BLOB | ja |  | G |  |
-| VertreterPersonId | BLOB |  |  | G |  |
+| Id | uuid | ja | PK | G | Schlüssel (Zeilen-Id) |
+| AbgeschlossenAm | timestamp with time zone |  |  | G |  |
+| AbwesenheitId | uuid |  | Index | G |  |
+| ErstelltAm | timestamp with time zone | ja |  | G |  |
+| GremiumId | uuid | ja |  | G |  |
+| Status | character varying(40)(40) | ja | Index | G |  |
+| TerminId | uuid | ja | → Termine, Index | G |  |
+| VertretenePersonId | uuid | ja |  | G |  |
+| VertreterPersonId | uuid |  |  | G |  |
 
 Indizes: (AbwesenheitId); (Status); (TerminId)
 
@@ -1408,10 +1406,10 @@ Klasse: `FraktionPerfekt.Domain.Vertretung.Vertretungskandidat`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | G | Schlüssel |
-| PersonId | BLOB | ja | → Personen, Index | G |  |
-| Position | INTEGER | ja | eindeutig | G | Rangfolge beim Start (1 = zuerst gefragt) |
-| VertretungsfallId | BLOB | ja | → Vertretungsfaelle, eindeutig | G |  |
+| Id | uuid | ja | PK | G | Schlüssel |
+| PersonId | uuid | ja | → Personen, Index | G |  |
+| Position | integer | ja | eindeutig | G | Rangfolge beim Start (1 = zuerst gefragt) |
+| VertretungsfallId | uuid | ja | → Vertretungsfaelle, eindeutig | G |  |
 
 Indizes: (PersonId); (VertretungsfallId, Position) eindeutig
 
@@ -1421,20 +1419,20 @@ Klasse: `FraktionPerfekt.Domain.Abstimmungen.Wahl`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | G | Schlüssel (Zeilen-Id) |
-| Amt | TEXT(40) | ja |  | G |  |
-| AmtAb | INTEGER | ja |  | G |  |
-| AmtBis | INTEGER |  |  | G |  |
-| AngenommenAm | INTEGER |  |  | G |  |
-| Bezeichnung | TEXT(200) |  |  | G |  |
-| Ergebnis | TEXT(2000) |  |  | B | festgestelltes Wahlergebnis (eingefroren, Wahlprotokoll) |
-| ErstelltAm | INTEGER | ja |  | G |  |
-| ErstelltVonPersonId | BLOB | ja |  | G |  |
-| Geheim | INTEGER | ja |  | G |  |
-| GewaehltPersonId | BLOB |  |  | G |  |
-| GremiumId | BLOB |  |  | G |  |
-| Status | TEXT(40) | ja | Index | G |  |
-| Titel | TEXT(300) | ja |  | G |  |
+| Id | uuid | ja | PK | G | Schlüssel (Zeilen-Id) |
+| Amt | character varying(40)(40) | ja |  | G |  |
+| AmtAb | date | ja |  | G |  |
+| AmtBis | date |  |  | G |  |
+| AngenommenAm | timestamp with time zone |  |  | G |  |
+| Bezeichnung | character varying(200)(200) |  |  | G |  |
+| Ergebnis | character varying(2000)(2000) |  |  | B | festgestelltes Wahlergebnis (eingefroren, Wahlprotokoll) |
+| ErstelltAm | timestamp with time zone | ja |  | G |  |
+| ErstelltVonPersonId | uuid | ja |  | G |  |
+| Geheim | boolean | ja |  | G |  |
+| GewaehltPersonId | uuid |  |  | G |  |
+| GremiumId | uuid |  |  | G |  |
+| Status | character varying(40)(40) | ja | Index | G |  |
+| Titel | character varying(300)(300) | ja |  | G |  |
 
 Indizes: (Status)
 
@@ -1444,13 +1442,13 @@ Klasse: `FraktionPerfekt.Domain.Wissen.WikiSeite`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | G | Schlüssel (Zeilen-Id) |
-| Archiviert | INTEGER | ja |  | G |  |
-| Bereich | TEXT | ja |  | G |  |
-| ErstelltAm | INTEGER | ja |  | G |  |
-| GremiumId | BLOB |  |  | G |  |
-| Titel | TEXT | ja | eindeutig | G |  |
-| Vertraulich | INTEGER | ja |  | G |  |
+| Id | uuid | ja | PK | G | Schlüssel (Zeilen-Id) |
+| Archiviert | boolean | ja |  | G |  |
+| Bereich | text | ja |  | G |  |
+| ErstelltAm | timestamp with time zone | ja |  | G |  |
+| GremiumId | uuid |  |  | G |  |
+| Titel | text | ja | eindeutig | G |  |
+| Vertraulich | boolean | ja |  | G |  |
 
 Indizes: (Titel) eindeutig
 
@@ -1460,14 +1458,14 @@ Klasse: `FraktionPerfekt.Domain.Wissen.WikiVersion`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | G | Schlüssel (Zeilen-Id) |
-| Am | INTEGER | ja |  | G |  |
-| Kommentar | TEXT |  |  | G |  |
-| Nummer | INTEGER | ja | eindeutig | G |  |
-| PersonId | BLOB |  |  | G |  |
-| SeiteId | BLOB | ja | eindeutig | G |  |
-| Text | TEXT | ja |  | G |  |
-| VorschlagId | BLOB |  |  | G |  |
+| Id | uuid | ja | PK | G | Schlüssel (Zeilen-Id) |
+| Am | timestamp with time zone | ja |  | G |  |
+| Kommentar | text |  |  | G |  |
+| Nummer | integer | ja | eindeutig | G |  |
+| PersonId | uuid |  |  | G |  |
+| SeiteId | uuid | ja | eindeutig | G |  |
+| Text | text | ja |  | G |  |
+| VorschlagId | uuid |  |  | G |  |
 
 Indizes: (SeiteId, Nummer) eindeutig
 
@@ -1477,17 +1475,17 @@ Klasse: `FraktionPerfekt.Domain.Wissen.WikiVorschlag`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|
-| Id | BLOB | ja | PK | G | Schlüssel (Zeilen-Id) |
-| Am | INTEGER | ja |  | G |  |
-| Art | TEXT(20) | ja |  | G |  |
-| BasisVersion | INTEGER | ja |  | G |  |
-| Begruendung | TEXT | ja |  | G |  |
-| EntschiedenAm | INTEGER |  |  | G |  |
-| EntschiedenVonPersonId | BLOB |  |  | G |  |
-| Nachher | TEXT |  |  | G |  |
-| Quelle | TEXT | ja |  | G | Name des KI-Systems (keine Person) |
-| SeiteId | BLOB | ja | Index | G |  |
-| Status | TEXT(20) | ja | Index | G |  |
-| Vorher | TEXT | ja |  | G |  |
+| Id | uuid | ja | PK | G | Schlüssel (Zeilen-Id) |
+| Am | timestamp with time zone | ja |  | G |  |
+| Art | character varying(20)(20) | ja |  | G |  |
+| BasisVersion | integer | ja |  | G |  |
+| Begruendung | text | ja |  | G |  |
+| EntschiedenAm | timestamp with time zone |  |  | G |  |
+| EntschiedenVonPersonId | uuid |  |  | G |  |
+| Nachher | text |  |  | G |  |
+| Quelle | text | ja |  | G | Name des KI-Systems (keine Person) |
+| SeiteId | uuid | ja | Index | G |  |
+| Status | character varying(20)(20) | ja | Index | G |  |
+| Vorher | text | ja |  | G |  |
 
 Indizes: (SeiteId, Status)

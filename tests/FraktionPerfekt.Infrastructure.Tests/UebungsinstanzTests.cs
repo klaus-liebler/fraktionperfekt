@@ -2,6 +2,7 @@ using FraktionPerfekt.Adapters.Mocks.Testdaten;
 using FraktionPerfekt.Application;
 using FraktionPerfekt.Application.Gemeinsam;
 using FraktionPerfekt.Infrastructure.Betrieb;
+using FraktionPerfekt.Tests.Gemeinsam;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FraktionPerfekt.Infrastructure.Tests;
@@ -13,8 +14,8 @@ public sealed class UebungsinstanzTests
     public async Task Zuruecksetzen_ersetzt_nur_die_Uebungsdatenbank()
     {
         await using var u = await TestUmgebung.ErzeugenAsync();
-        var datei = Path.Combine(Path.GetDirectoryName(u.Datenbankdatei)!, "uebung.db");
-        var uebung = new MandantOptionen { Kennung = "uebung", Uebung = true, Datenbank = $"Data Source={datei};Pooling=False" };
+        var name = Wegwerfdatenbanken.Name("fp_uebung");
+        var uebung = new MandantOptionen { Kennung = "uebung", Uebung = true, Datenbank = name };   // bloßer Name: gleicher Server, eigene Datenbank
         async Task<int> PersonenAsync(MandantOptionen? m) => await u.InAsync(async d =>
         {
             if (m is not null)
@@ -44,5 +45,6 @@ public sealed class UebungsinstanzTests
         (await PersonenAsync(null)).ShouldBe(echtVorher);
 
         await Should.ThrowAsync<InvalidOperationException>(() => Uebungsinstanz.NeuAufbauenAsync(u.Dienste, new MandantOptionen(), _ => Task.CompletedTask));
+        await Wegwerfdatenbanken.LoeschenAsync(Wegwerfdatenbanken.Mit(name));
     }
 }

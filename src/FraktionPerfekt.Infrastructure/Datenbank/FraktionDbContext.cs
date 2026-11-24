@@ -42,19 +42,18 @@ public sealed partial class FraktionDbContext(DbContextOptions<FraktionDbContext
     {
         ArgumentNullException.ThrowIfNull(configurationBuilder);
 
-        // SQLite kennt keinen Zeitstempel mit Offset; als sortierbare Zahl (UTC-Ticks) speichern.
-        // Datenbank-Regel 5: Zeitpunkte UTC in ms seit 1970, Kalendertage als JJJJMMTT, Ortszeiten (Termine) als UTC-ms
-        configurationBuilder.Properties<DateTimeOffset>().HaveConversion<ZeitpunktZuMillisekunden>();
-        configurationBuilder.Properties<DateOnly>().HaveConversion<TagZuZahl>();
-        configurationBuilder.Properties<DateTime>().HaveConversion<OrtszeitZuMillisekunden>();
-        // Datenbank-Regel 4: Ids binär (16 Byte, Big-Endian) statt als Text
-        configurationBuilder.Properties<Guid>().HaveConversion<GuidZuBlob>();
+        // Datenbank-Regel 5 (PostgreSQL): Zeitpunkte timestamptz in UTC (ms), Kalendertage date, Ortszeiten (Termine) als UTC-Zeitpunkt.
+        // Datenbank-Regel 4: Ids als uuid (nativ, 16 Byte; UUIDv7 sortiert zeitlich).
+        configurationBuilder.Properties<DateTimeOffset>().HaveConversion<ZeitpunktInUtc>();
+        configurationBuilder.Properties<DateTime>().HaveConversion<OrtszeitInUtc>();
         configurationBuilder.Properties<Enum>().HaveConversion<string>().HaveMaxLength(40);
     }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         ArgumentNullException.ThrowIfNull(modelBuilder);
+
+        modelBuilder.HasCollation(Din5007Kollation.Name, locale: Din5007Kollation.Locale, provider: "icu", deterministic: true);
 
         modelBuilder.Entity<Erfassung>(b =>
         {
@@ -329,17 +328,47 @@ public sealed partial class FraktionDbContext(DbContextOptions<FraktionDbContext
     }
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
-    {
-        NurAnfuegenPruefen();
-        VorgaengeMitProtokollVerbinden();
-        return base.SaveChanges(acceptAllChangesOnSuccess);
-    }
+        => SaveChangesAsync(acceptAllChangesOnSuccess).GetAwaiter().GetResult();
 
-    public override Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
+    public override async Task<int> SaveChangesAsync(bool acceptAllChangesOnSuccess, CancellationToken cancellationToken = default)
     {
         NurAnfuegenPruefen();
         VorgaengeMitProtokollVerbinden();
-        return base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        var geheim = ChangeTracker.Entries<Domain.Abstimmungen.Stimmzettel>().Where(e => e.State == EntityState.Added).Select(e => e.Entity.UmfrageId)
+            .Distinct().ToList();
+        if (geheim.Count == 0)
+        {
+            return await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+        }
+
+        // Geheime Abstimmung: PostgreSQL legt neue Zeilen hinten an und vermerkt die Transaktion (xmin) – beides verriete die Reihenfolge der
+        // Stimmabgabe. Daher in derselben Transaktion alle Stimmzettel der Abstimmung neu und in zufälliger Reihenfolge schreiben: danach
+        // tragen alle dieselbe Transaktion, und die physische Reihenfolge ist zufällig (früher SQLite „WITHOUT ROWID“).
+        var eigene = Database.CurrentTransaction is null ? await Database.BeginTransactionAsync(cancellationToken) : null;
+        try
+        {
+            var anzahl = await base.SaveChangesAsync(acceptAllChangesOnSuccess, cancellationToken);
+            foreach (var umfrage in geheim)
+            {
+                await Database.ExecuteSqlAsync(
+                    $"""WITH z AS (DELETE FROM "Stimmzettel" WHERE "UmfrageId" = {umfrage} RETURNING "Id", "UmfrageId", "OptionId") INSERT INTO "Stimmzettel" ("Id", "UmfrageId", "OptionId") SELECT "Id", "UmfrageId", "OptionId" FROM z ORDER BY random()""",
+                    cancellationToken);
+            }
+
+            if (eigene is not null)
+            {
+                await eigene.CommitAsync(cancellationToken);
+            }
+
+            return anzahl;
+        }
+        finally
+        {
+            if (eigene is not null)
+            {
+                await eigene.DisposeAsync();
+            }
+        }
     }
 
     /// <summary>Abbildung eines einfachen Fachobjekts: Tabelle, Schlüssel „Id“ (vom Objekt vergeben).</summary>

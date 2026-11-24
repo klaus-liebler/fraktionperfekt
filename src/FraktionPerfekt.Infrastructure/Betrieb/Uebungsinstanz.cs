@@ -1,15 +1,16 @@
 using FraktionPerfekt.Application.Gemeinsam;
 using FraktionPerfekt.Infrastructure.Datenbank;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
 
 namespace FraktionPerfekt.Infrastructure.Betrieb;
 
 /// <summary>
-/// Übungsinstanz zurücksetzen (aus SchoolCraft „instanzen.ps1“ übertragen): eine frische Datenbank in einer temporären Datei aufbauen (Migrationen,
-/// dann <paramref name="befuellen"/> – in der Anwendung die Demodaten, mit Datum relativ zu heute) und sie per SQLite-Online-Sicherung über die
-/// Datenbank der Übungsinstanz kopieren. Die laufende Anwendung bleibt dabei an; die Datenbank des Echtbetriebs wird nie berührt.
+/// Übungsinstanz zurücksetzen (aus SchoolCraft „instanzen.ps1“ übertragen): eine frische Datenbank unter einem Zwischennamen aufbauen
+/// (Migrationen, dann <paramref name="befuellen"/> – in der Anwendung die Demodaten, mit Datum relativ zu heute) und sie danach gegen die
+/// Datenbank der Übungsinstanz tauschen (umbenennen, Sekundenbruchteile). Die laufende Anwendung bleibt dabei an; die Datenbank des
+/// Echtbetriebs wird nie berührt.
 /// </summary>
 public static class Uebungsinstanz
 {
@@ -23,18 +24,19 @@ public static class Uebungsinstanz
             throw new InvalidOperationException("Zurücksetzen gibt es nur für Übungsinstanzen.");
         }
 
-        string ziel;
+        NpgsqlConnectionStringBuilder ziel;
         await using (var bereich = dienste.CreateAsyncScope())
         {
             bereich.ServiceProvider.GetRequiredService<MandantAuswahl>().Festlegen(uebung);
-            ziel = bereich.ServiceProvider.GetRequiredService<FraktionDbContext>().Database.GetConnectionString()!;
+            ziel = new NpgsqlConnectionStringBuilder(bereich.ServiceProvider.GetRequiredService<FraktionDbContext>().Database.GetConnectionString());
         }
 
-        var temp = Path.Combine(Path.GetTempPath(), $"fraktionperfekt-uebung-{Guid.NewGuid():N}.db");
+        var zwischen = $"{ziel.Database}_neu_{Guid.NewGuid():N}"[..Math.Min(63, ziel.Database!.Length + 13)];
         var tempMandant = new MandantOptionen
         {
             Kennung = uebung.Kennung, Name = uebung.Name, Zusatz = uebung.Zusatz, Region = uebung.Region, Logo = uebung.Logo, Absender = uebung.Absender,
-            Zeitzone = uebung.Zeitzone, Hosts = uebung.Hosts, Uebung = true, Datenbank = $"Data Source={temp};Pooling=False",
+            Zeitzone = uebung.Zeitzone, Hosts = uebung.Hosts, Uebung = true,
+            Datenbank = new NpgsqlConnectionStringBuilder(ziel.ConnectionString) { Database = zwischen, Pooling = false }.ConnectionString,
         };
         try
         {
@@ -45,29 +47,12 @@ public static class Uebungsinstanz
                 await befuellen(bereich.ServiceProvider);
             }
 
-            SqliteConnection.ClearAllPools();
-            await using (var quelle = new SqliteConnection(new SqliteConnectionStringBuilder { DataSource = temp, Mode = SqliteOpenMode.ReadOnly, Pooling = false }.ToString()))
-            await using (var kopie = new SqliteConnection(new SqliteConnectionStringBuilder(ziel) { Pooling = false }.ToString()))
-            {
-                await quelle.OpenAsync(abbruch);
-                await kopie.OpenAsync(abbruch);
-                quelle.BackupDatabase(kopie);
-            }
-
-            SqliteConnection.ClearAllPools();
+            await Datenbankverwaltung.LoeschenAsync(ziel, ziel.Database!, abbruch);
+            await Datenbankverwaltung.UmbenennenAsync(ziel, zwischen, ziel.Database!, abbruch);
         }
         finally
         {
-            try
-            {
-                File.Delete(temp);
-                File.Delete(temp + "-wal");
-                File.Delete(temp + "-shm");
-            }
-            catch (IOException)
-            {
-                // Temporäre Datei; Aufräumen ist nicht kritisch.
-            }
+            await Datenbankverwaltung.LoeschenAsync(ziel, zwischen, CancellationToken.None);
         }
     }
 }

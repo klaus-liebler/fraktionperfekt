@@ -2,17 +2,19 @@ using System.Diagnostics;
 using System.Net;
 using System.Net.Sockets;
 using System.Text.RegularExpressions;
+using FraktionPerfekt.Tests.Gemeinsam;
 
 namespace FraktionPerfekt.Web.Tests;
 
 /// <summary>
-/// Startet die gebaute Anwendung als eigenen Prozess (Entwicklungsumgebung mit Demodaten, eigene SQLite-Datei, freier Port)
+/// Startet die gebaute Anwendung als eigenen Prozess (Entwicklungsumgebung mit Demodaten, eigene PostgreSQL-Datenbank, freier Port)
 /// und prüft per HTTP: Anmeldeseite, Testanmeldung, Startseiten, Handy-Antwort per Formular und Kalender-Abo.
 /// </summary>
 public sealed partial class AppStartTests : IAsyncLifetime
 {
     private Process? _app;
     private string _ordner = string.Empty;
+    private string _datenbank = string.Empty;
     private Uri _adresse = null!;
 
     public async ValueTask InitializeAsync()
@@ -30,7 +32,9 @@ public sealed partial class AppStartTests : IAsyncLifetime
             UseShellExecute = false,
         };
         start.Environment["ASPNETCORE_ENVIRONMENT"] = "Development";
-        start.Environment["ConnectionStrings__FraktionPerfekt"] = $"Data Source={Path.Combine(_ordner, "web.db")}";
+        // Die Anwendung legt ihre Datenbank selbst an (Migrationen beim Start); gelöscht wird sie in DisposeAsync.
+        _datenbank = Wegwerfdatenbanken.Mit(Wegwerfdatenbanken.Name("fp_web"));
+        start.Environment["ConnectionStrings__FraktionPerfekt"] = _datenbank;
         start.Environment["Speicher__Schluessel"] = Path.Combine(_ordner, "schluessel");
         start.Environment["Speicher__Logs"] = Path.Combine(_ordner, "logs");
         start.Environment["Hintergrundjobs__Aktiv"] = "false";
@@ -67,7 +71,7 @@ public sealed partial class AppStartTests : IAsyncLifetime
         throw new TimeoutException("Die Anwendung ist nicht rechtzeitig gestartet.");
     }
 
-    public ValueTask DisposeAsync()
+    public async ValueTask DisposeAsync()
     {
         if (_app is { HasExited: false })
         {
@@ -89,7 +93,10 @@ public sealed partial class AppStartTests : IAsyncLifetime
             // Temporärer Ordner.
         }
 
-        return ValueTask.CompletedTask;
+        if (_datenbank.Length > 0)
+        {
+            await Wegwerfdatenbanken.LoeschenAsync(_datenbank);
+        }
     }
 
     [Fact]

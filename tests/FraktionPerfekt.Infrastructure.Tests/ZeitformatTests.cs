@@ -1,13 +1,12 @@
 using FraktionPerfekt.Application;
 using FraktionPerfekt.Domain.Termine;
 using FraktionPerfekt.Infrastructure.Datenbank;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FraktionPerfekt.Infrastructure.Tests;
 
-/// <summary>Datenbank-Regel 5: Zeitpunkte UTC-ms, Kalendertage JJJJMMTT (offen 99991231), Termine je Termin von Ortszeit nach UTC.</summary>
+/// <summary>Datenbank-Regel 5: Zeitpunkte timestamptz in UTC (ms), Kalendertage date (offenes Ende „infinity“), Termine je Termin von Ortszeit nach UTC.</summary>
 public sealed class ZeitformatTests
 {
     [Fact]
@@ -32,23 +31,22 @@ public sealed class ZeitformatTests
         var gespeichert = await u.InAsync(async d =>
         {
             var db = d.GetRequiredService<FraktionDbContext>();
-            var c = (SqliteConnection)db.Database.GetDbConnection();
+            var c = (Npgsql.NpgsqlConnection)db.Database.GetDbConnection();
             await db.Database.OpenConnectionAsync();
-            var ergebnis = new List<(long Ms, string Typ)>();
+            var ergebnis = new List<(DateTime Utc, string Typ)>();
             foreach (var id in ids)
             {
-                await using var cmd = c.CreateCommand();
-                cmd.CommandText = "SELECT Beginn, typeof(Beginn) FROM Termine WHERE Id = $id";
-                cmd.Parameters.AddWithValue("$id", id.ToByteArray(true));
+                await using var cmd = new Npgsql.NpgsqlCommand("""SELECT "Beginn", pg_typeof("Beginn")::text FROM "Termine" WHERE "Id" = @id""", c);
+                cmd.Parameters.AddWithValue("id", id);
                 await using var r = await cmd.ExecuteReaderAsync();
                 await r.ReadAsync();
-                ergebnis.Add((r.GetInt64(0), r.GetString(1)));
+                ergebnis.Add((r.GetDateTime(0), r.GetString(1)));
             }
 
             return ergebnis;
         });
-        gespeichert.ShouldAllBe(x => x.Typ == "integer");
-        gespeichert.Select(x => DateTimeOffset.FromUnixTimeMilliseconds(x.Ms).UtcDateTime.Hour).ShouldBe([18, 17, 17, 18]);   // UTC: Winter 18, Sommer 17
+        gespeichert.ShouldAllBe(x => x.Typ == "timestamp with time zone");
+        gespeichert.Select(x => x.Utc.Hour).ShouldBe([18, 17, 17, 18]);   // UTC: Winter 18, Sommer 17
 
         var geladen = await u.InAsync(async d => (await d.GetRequiredService<FraktionDbContext>().Termine.AsNoTracking().Where(t => ids.Contains(t.Id)).ToListAsync())
             .OrderBy(t => t.Beginn).Select(t => t.Beginn).ToList());
@@ -56,23 +54,23 @@ public sealed class ZeitformatTests
     }
 
     [Fact]
-    public async Task Tage_als_JJJJMMTT_offenes_Ende_99991231_Zeitpunkte_als_Millisekunden()
+    public async Task Tage_als_date_offenes_Ende_infinity_Zeitpunkte_als_timestamptz()
     {
         await using var u = await TestUmgebung.ErzeugenAsync();
         var (von, bis, typVon, erfasst) = await u.InAsync(async d =>
         {
             var db = d.GetRequiredService<FraktionDbContext>();
-            var c = (SqliteConnection)db.Database.GetDbConnection();
+            var c = db.Database.GetDbConnection();
             await db.Database.OpenConnectionAsync();
             await using var cmd = c.CreateCommand();
-            cmd.CommandText = "SELECT n.GueltigVon, n.GueltigBis, typeof(n.GueltigVon), v.Am FROM PersonNamen n JOIN Aenderungsvorgaenge v ON v.Id = n.VorgangId LIMIT 1";
+            cmd.CommandText = """SELECT n."GueltigVon"::text, n."GueltigBis"::text, pg_typeof(n."GueltigVon")::text, v."Am" FROM "PersonNamen" n JOIN "Aenderungsvorgaenge" v ON v."Id" = n."VorgangId" ORDER BY n."Id" LIMIT 1""";
             await using var r = await cmd.ExecuteReaderAsync();
             await r.ReadAsync();
-            return (r.GetInt64(0), r.GetInt64(1), r.GetString(2), r.GetInt64(3));
+            return (r.GetString(0), r.GetString(1), r.GetString(2), r.GetFieldValue<DateTimeOffset>(3));
         });
-        typVon.ShouldBe("integer");
-        von.ShouldBe(20261115L);   // Testpersonen gelten ab dem Tag der Anlage
-        bis.ShouldBe(99991231L);
-        DateTimeOffset.FromUnixTimeMilliseconds(erfasst).ShouldBe(new DateTimeOffset(2026, 11, 15, 8, 0, 0, TimeSpan.Zero), TimeSpan.FromMinutes(5));
+        typVon.ShouldBe("date");
+        von.ShouldBe("2026-11-15");   // Testpersonen gelten ab dem Tag der Anlage
+        bis.ShouldBe("infinity");   // DateOnly.MaxValue; vergleicht größer als jeder Tag (GueltigBis > tag)
+        erfasst.ShouldBe(new DateTimeOffset(2026, 11, 15, 8, 0, 0, TimeSpan.Zero), TimeSpan.FromMinutes(5));
     }
 }

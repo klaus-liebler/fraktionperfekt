@@ -76,15 +76,15 @@ public sealed class MessungTests
         await Messen("Ermittlung: Offene Vertretungen", d => d.GetRequiredService<VertretungDienst>().OffeneVertretungenAsync());
         await Messen("Ermittlung: Kalender-Abo (ICS) einer Person", d => d.GetRequiredService<KalenderDienst>().AboKalenderAsync(token));
 
-        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
-        var groesse = new FileInfo(u.Datenbankdatei).Length + (File.Exists(u.Datenbankdatei + "-wal") ? new FileInfo(u.Datenbankdatei + "-wal").Length : 0);
+        var groesse = await u.InAsync(d => d.GetRequiredService<FraktionDbContext>().Database
+            .SqlQueryRaw<long>("SELECT pg_database_size(current_database()) AS \"Value\"").SingleAsync());
         var anzahl = await u.InAsync(async d =>
         {
             var db = d.GetRequiredService<FraktionDbContext>();
             return (await db.Personen.CountAsync(), await db.Termine.CountAsync(), await db.Mitgliedschaften.CountAsync());
         });
         var zeilen = string.Join("\n", ergebnisse.Select(e => $"| {e.Name} | {e.Median:0.0} ms |"));
-        var bericht = $"MESSUNG Faktor {faktor}: {anzahl.Item1} Personen, {anzahl.Item2} Termine, {anzahl.Item3} Mitgliedschaften, Datei {groesse / 1024} KB (Aufbau {aufbau.Elapsed.TotalSeconds:0} s)\n{zeilen}";
+        var bericht = $"MESSUNG Faktor {faktor}: {anzahl.Item1} Personen, {anzahl.Item2} Termine, {anzahl.Item3} Mitgliedschaften, Datenbank {groesse / 1024} KB (Aufbau {aufbau.Elapsed.TotalSeconds:0} s)\n{zeilen}";
         await File.WriteAllTextAsync(Path.Combine(Path.GetTempPath(), $"fraktionperfekt-messung-{faktor}.txt"), bericht, TestContext.Current.CancellationToken);
         TestContext.Current.SendDiagnosticMessage(bericht);
     }
@@ -145,10 +145,10 @@ public sealed class MessungTests
         await Messen("Namensliste sortiert (SQL, Collation DIN5007_2, Index)", d => d.GetRequiredService<FraktionSpeicher>().NamenslisteAsync(heute));
         await Messen("Erste Seite (50 Namen, SQL)", d => d.GetRequiredService<FraktionSpeicher>().NamenslisteAsync(heute, hoechstens: 50));
         await Messen("Alle Personen laden (alle Versionen, Stand heute, sortiert)", d => d.GetRequiredService<FraktionPerfekt.Application.IStammdatenSpeicher>().PersonenAsync());
-        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
-        var groesse = new FileInfo(u.Datenbankdatei).Length + (File.Exists(u.Datenbankdatei + "-wal") ? new FileInfo(u.Datenbankdatei + "-wal").Length : 0);
+        var groesse = await u.InAsync(d => d.GetRequiredService<FraktionDbContext>().Database
+            .SqlQueryRaw<long>("SELECT pg_database_size(current_database()) AS \"Value\"").SingleAsync());
         var zeilen = string.Join("\n", ergebnisse.Select(e => $"| {e.Name} | {e.Median:0.0} ms |"));
-        var bericht = $"MESSUNG {anzahl} Personen, Datei {groesse / 1024} KB (Aufbau {aufbau.Elapsed.TotalSeconds:0} s)\n{zeilen}";
+        var bericht = $"MESSUNG {anzahl} Personen, Datenbank {groesse / 1024} KB (Aufbau {aufbau.Elapsed.TotalSeconds:0} s)\n{zeilen}";
         await File.WriteAllTextAsync(Path.Combine(Path.GetTempPath(), $"fraktionperfekt-messung-personen-{anzahl}.txt"), bericht, TestContext.Current.CancellationToken);
         TestContext.Current.SendDiagnosticMessage(bericht);
     }

@@ -240,7 +240,7 @@ public sealed class Stimmvermerk
 /// <summary>
 /// Geheime Abstimmung: der Stimmzettel – <em>wie</em> abgestimmt wurde, ohne Person und ohne Zeitpunkt. Die Id ist zufällig (UUIDv4, nicht
 /// <see cref="Ids.Neu"/>), weil eine zeitlich sortierbare Id über den Zeitpunkt des Stimmvermerks die Person verraten würde; die Tabelle ist
-/// in SQLite <c>WITHOUT ROWID</c> mit dieser Id als Schlüssel, damit auch die Reihenfolge in der Datei nichts verrät.
+/// wird bei jeder Abgabe gemischt neu geschrieben (FraktionDbContext), damit weder Zeilenfolge noch Transaktion die Reihenfolge verraten.
 /// </summary>
 public sealed class Stimmzettel
 {

@@ -59,7 +59,7 @@ public sealed class PersonName : BitemporaleVersion<PersonName>
     public static string Sortierschluessel(string? vorname, string? vorsatz, string nachname)
         => $"{Normalisieren(nachname)} {Normalisieren(vorname)} {Normalisieren(vorsatz)}".TrimEnd();
 
-    /// <summary>Normalform nach DIN 5007-2 (dieselbe Regel wie die SQLite-Collation „DIN5007_2“): klein, ä = ae, ö = oe, ü = ue, ß = ss.</summary>
+    /// <summary>Normalform nach DIN 5007-2 (dieselbe Regel wie die ICU-Collation „DIN5007_2“ der Datenbank): klein, ä = ae, ö = oe, ü = ue, ß = ss.</summary>
     public static string Normalisieren(string? t) => (t ?? string.Empty).ToLowerInvariant()
         .Replace("ä", "ae", StringComparison.Ordinal).Replace("ö", "oe", StringComparison.Ordinal).Replace("ü", "ue", StringComparison.Ordinal)
         .Replace("ß", "ss", StringComparison.Ordinal);

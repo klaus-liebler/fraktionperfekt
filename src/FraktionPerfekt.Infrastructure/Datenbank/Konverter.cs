@@ -2,21 +2,30 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace FraktionPerfekt.Infrastructure.Datenbank;
 
-/// <summary>Ids als 16-Byte-BLOB in Big-Endian-Reihenfolge (RFC 9562): die BLOB-Sortierung folgt bei UUIDv7 der Zeit (Datenbank-Regel 4).</summary>
-public sealed class GuidZuBlob() : ValueConverter<Guid, byte[]>(g => g.ToByteArray(true), b => new Guid(b, true));
+/// <summary>
+/// Speicherformate in PostgreSQL (Datenbank-Regeln 4 und 5, seit 25.11.2026; vorher SQLite mit Zahlen und BLOBs): Ids als <c>uuid</c>
+/// (UUIDv7, zeitlich sortiert), Kalendertage als <c>date</c> (offenes Ende 9999-12-31), Zeitpunkte als <c>timestamptz</c> in UTC, auf
+/// Millisekunden gekürzt (gleiche Werte nach dem Lesen, egal ob aus Datenbank oder Arbeitsspeicher). Termine sind Wanduhrzeiten des
+/// Mandanten; gespeichert wird der eindeutige UTC-Zeitpunkt – je Wert mit dem an diesem Tag gültigen Versatz.
+/// </summary>
+public static class Speicherformate
+{
+    public static DateTimeOffset Utc(DateTimeOffset z)
+    {
+        var ticks = z.UtcTicks - (z.UtcTicks % TimeSpan.TicksPerMillisecond);
+        return new DateTimeOffset(ticks, TimeSpan.Zero);
+    }
 
-/// <summary>Zeitpunkte nur in UTC als int64 Millisekunden seit 1970 (Datenbank-Regel 5).</summary>
-public sealed class ZeitpunktZuMillisekunden() : ValueConverter<DateTimeOffset, long>(
-    v => v.ToUnixTimeMilliseconds(), v => DateTimeOffset.FromUnixTimeMilliseconds(v));
+    public static DateTimeOffset TerminNachUtc(DateTime ortszeit) => Utc(Application.Gemeinsam.Ortszeit.Zeitpunkt(ortszeit));
 
-/// <summary>Kalendertage ohne Uhrzeit als int JJJJMMTT (Datenbank-Regel 5); offenes Ende ist 99991231 (<see cref="DateOnly.MaxValue"/>).</summary>
-public sealed class TagZuZahl() : ValueConverter<DateOnly, int>(
-    d => (d.Year * 10000) + (d.Month * 100) + d.Day, z => new DateOnly(z / 10000, z / 100 % 100, z % 100));
+    public static DateTime TerminAusUtc(DateTimeOffset utc) => Application.Gemeinsam.Ortszeit.AlsOrtszeit(utc);
+}
+
+/// <summary>Zeitpunkte nur in UTC, auf Millisekunden gekürzt (Datenbank-Regel 5).</summary>
+public sealed class ZeitpunktInUtc() : ValueConverter<DateTimeOffset, DateTimeOffset>(z => Speicherformate.Utc(z), z => z);
 
 /// <summary>
-/// Termine mit Uhrzeit: im Programm Wanduhrzeit (Ortszeit des Mandanten), gespeichert als UTC in Millisekunden – je Wert einzeln mit dem
+/// Termine mit Uhrzeit: im Programm Wanduhrzeit (Ortszeit des Mandanten), gespeichert als UTC-Zeitpunkt – je Wert einzeln mit dem
 /// an diesem Tag gültigen Versatz umgerechnet (Serientermine bleiben über die Zeitumstellung auf derselben Ortszeit).
 /// </summary>
-public sealed class OrtszeitZuMillisekunden() : ValueConverter<DateTime, long>(
-    d => Application.Gemeinsam.Ortszeit.Zeitpunkt(d).ToUnixTimeMilliseconds(),
-    v => Application.Gemeinsam.Ortszeit.AlsOrtszeit(DateTimeOffset.FromUnixTimeMilliseconds(v)));
+public sealed class OrtszeitInUtc() : ValueConverter<DateTime, DateTimeOffset>(d => Speicherformate.TerminNachUtc(d), u => Speicherformate.TerminAusUtc(u));

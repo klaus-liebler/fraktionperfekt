@@ -1,6 +1,6 @@
 # Laufzeitmessungen
 
-Messung mit `MessungTests` (Infrastruktur-Tests, nur auf Anforderung: `FP_MESSUNG=1` bzw. `=10`). SQLite-Datei wie im Betrieb (WAL),
+Messung mit `MessungTests` (Infrastruktur-Tests, nur auf Anforderung: `FP_MESSUNG=1` bzw. `=10`). Bis 24.11.2026 mit SQLite (Werte unten); seit 25.11.2026 PostgreSQL in einer Wegwerf-Datenbank (neu messen mit denselben Schaltern),
 Demodaten; bei Faktor 10 werden Personen (mit Rollen und Mandaten) und Termine neunmal zusätzlich angelegt. Je Messpunkt 8 Läufe, der
 erste zum Aufwärmen; angegeben ist der **Median** der übrigen 7. Jeder Lauf in eigenem Bereich (eigener DbContext) wie eine Anfrage, mit
 der strengen Abfrageprüfung der Tests. Entwicklungsrechner (Windows 11).

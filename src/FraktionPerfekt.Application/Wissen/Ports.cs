@@ -17,7 +17,7 @@ public interface IDateiablage
     Task LoeschenAsync(string schluessel, CancellationToken abbruch = default);
 }
 
-/// <summary>Volltextsuche über Wiki-Seiten (SQLite FTS5).</summary>
+/// <summary>Volltextsuche über Wiki-Seiten (PostgreSQL-Volltextsuche).</summary>
 public interface IWikiSuche
 {
     Task AktualisierenAsync(Guid seiteId, string titel, string text, CancellationToken abbruch = default);

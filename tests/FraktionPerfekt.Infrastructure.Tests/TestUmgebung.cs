@@ -6,6 +6,7 @@ using FraktionPerfekt.Application.Sicherheit;
 using FraktionPerfekt.Domain.Gemeinsam;
 using FraktionPerfekt.Domain.Personen;
 using FraktionPerfekt.Infrastructure.Datenbank;
+using FraktionPerfekt.Tests.Gemeinsam;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
@@ -23,23 +24,25 @@ internal sealed class TestBenutzer : IAktuellerBenutzer
 }
 
 /// <summary>
-/// Echte Dienste mit SQLite-Datei (je Test frisch, strenge Abfrageprüfung), steuerbarer Uhr, Mock-RIS und Mock-Kanälen.
+/// Echte Dienste mit eigener PostgreSQL-Wegwerfdatenbank (je Test eine Kopie der migrierten Vorlage, strenge Abfrageprüfung), steuerbarer Uhr,
+/// Mock-RIS und Mock-Kanälen.
 /// Hintergrundjobs laufen nicht; Tests rufen die Routinen direkt auf.
 /// </summary>
 internal sealed class TestUmgebung : IAsyncDisposable
 {
     private readonly string _ordner;
 
-    private TestUmgebung(ServiceProvider dienste, string ordner)
+    private TestUmgebung(ServiceProvider dienste, string ordner, string verbindung)
     {
         Dienste = dienste;
         _ordner = ordner;
+        Verbindung = verbindung;
     }
 
     public ServiceProvider Dienste { get; }
 
-    /// <summary>Datei der Testdatenbank (für Messungen der Dateigröße).</summary>
-    public string Datenbankdatei => Path.Combine(_ordner, "test.db");
+    /// <summary>Verbindung zur Wegwerfdatenbank dieses Tests.</summary>
+    public string Verbindung { get; }
 
     public FakeTimeProvider Uhr => (FakeTimeProvider)Dienste.GetRequiredService<TimeProvider>();
 
@@ -50,8 +53,14 @@ internal sealed class TestUmgebung : IAsyncDisposable
     {
         var ordner = Path.Combine(Path.GetTempPath(), "fraktionperfekt-test-" + Guid.NewGuid().ToString("N"));
         Directory.CreateDirectory(ordner);
+        var verbindung = await Wegwerfdatenbanken.NeuAsync();
         var konfiguration = new ConfigurationBuilder()
-            .AddInMemoryCollection(new Dictionary<string, string?> { ["ConnectionStrings:FraktionPerfekt"] = $"Data Source={Path.Combine(ordner, "test.db")};Pooling=False" })
+            .AddInMemoryCollection(new Dictionary<string, string?>
+            {
+                ["ConnectionStrings:FraktionPerfekt"] = verbindung,
+                ["Sicherung:Ordner"] = Path.Combine(ordner, "sicherung"),
+                ["Sicherung:Werkzeug"] = "docker",
+            })
             .Build();
         var dienste = new ServiceCollection()
             .AddLogging(l => l.SetMinimumLevel(LogLevel.Warning))
@@ -63,7 +72,7 @@ internal sealed class TestUmgebung : IAsyncDisposable
             .AddFraktionInfrastruktur(konfiguration, ordner, strengeAbfragepruefung: true, hintergrundjobs: false)
             .AddFraktionMocks(konfiguration)
             .BuildServiceProvider();
-        var umgebung = new TestUmgebung(dienste, ordner);
+        var umgebung = new TestUmgebung(dienste, ordner, verbindung);
         await DatenbankInitialisierung.InitialisierenAsync(dienste);
         if (mitDemodaten)
         {
@@ -116,7 +125,7 @@ internal sealed class TestUmgebung : IAsyncDisposable
     public async ValueTask DisposeAsync()
     {
         await Dienste.DisposeAsync();
-        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+        await Wegwerfdatenbanken.LoeschenAsync(Verbindung);
         try
         {
             Directory.Delete(_ordner, recursive: true);

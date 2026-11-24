@@ -122,11 +122,11 @@ var app = builder.Build();
 if (args.Contains("--datenbankstand"))
 {
     // Vorabprüfung beim Ausrollen (ausrollen.sh): Was würde DIESE Version mit den Datenbanken tun? Liest nur.
-    // Eine Zeile je Mandant „DATENBANKSTAND|Mandant|Datei|Stand|eingespielt|offen|Hinweis“, Exitcode siehe Datenbankstand.Exitcode.
+    // Eine Zeile je Mandant „DATENBANKSTAND|Mandant|Datenbank|Stand|eingespielt|offen|Hinweis“, Exitcode siehe Datenbankstand.Exitcode.
     var zustaende = await Datenbankstand.PruefenAsync(app.Services);
     foreach (var z in zustaende)
     {
-        Console.WriteLine($"DATENBANKSTAND|{z.Mandant}|{z.Datei}|{z.Stand}|{z.Eingespielt}|{z.Offen.Count}|{z.Hinweis.ReplaceLineEndings(" ")}");
+        Console.WriteLine($"DATENBANKSTAND|{z.Mandant}|{z.Datenbank}|{z.Stand}|{z.Eingespielt}|{z.Offen.Count}|{z.Hinweis.ReplaceLineEndings(" ")}");
     }
 
     return Datenbankstand.Exitcode(zustaende);

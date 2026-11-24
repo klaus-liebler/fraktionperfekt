@@ -4,7 +4,7 @@
 # Geheimnisse und bewusste Schalter (Demodaten, Testanmeldung) stehen nur in /etc/@DIENST@/@DIENST@.env (root:@DIENST@, 0640).
 [Unit]
 Description=FraktionPerfekt (Testsystem)
-After=network-online.target
+After=network-online.target snap.docker.dockerd.service
 Wants=network-online.target
 
 [Service]
@@ -27,8 +27,10 @@ Environment=ReverseProxy__Aktiv=true
 Environment=ReverseProxy__Host=@HOST@
 Environment=Fraktion__OeffentlicheAdresse=https://@HOST@@PFAD@/
 Environment=Mandant__Hosts__0=@HOST@
-# Daten außerhalb des Programmordners: Ausrollen ersetzt nur /opt/@DIENST@, nie die Daten
-Environment="ConnectionStrings__FraktionPerfekt=Data Source=/var/lib/@DIENST@/fraktionperfekt.db"
+# Daten außerhalb des Programmordners: Ausrollen ersetzt nur /opt/@DIENST@, nie die Daten.
+# Datenbank: PostgreSQL im Container @DIENST@-db (Schritt 02); die Verbindung mit Passwort steht nur in /etc/@DIENST@/@DIENST@.env.
+Environment=Sicherung__PgBin=/usr/lib/postgresql/17/bin
+Environment=Sicherung__Ordner=/var/backups/@DIENST@/anwendung
 Environment=Dateiablage__Pfad=/var/lib/@DIENST@/dateien
 Environment=Speicher__Schluessel=/var/lib/@DIENST@/schluessel
 Environment=Speicher__Logs=/var/log/@DIENST@
@@ -48,7 +50,7 @@ ProtectKernelModules=true
 ProtectControlGroups=true
 RestrictSUIDSGID=true
 LockPersonality=true
-ReadWritePaths=/var/lib/@DIENST@ /var/log/@DIENST@
+ReadWritePaths=/var/lib/@DIENST@ /var/log/@DIENST@ /var/backups/@DIENST@
 
 [Install]
 WantedBy=multi-user.target

@@ -32,7 +32,8 @@ dotnet run --project src\FraktionPerfekt.Web --launch-profile http
 Dann <http://localhost:5290> öffnen und bei der **Testanmeldung** ein Konto wählen. Wer mehrere Rollen hat, wechselt die
 aktive Rolle oben rechts. Die schlanke Handy-Ansicht liegt unter <http://localhost:5290/handy>.
 
-Beim ersten Start wird `src/FraktionPerfekt.Web/data/fraktionperfekt.db` angelegt (SQLite, WAL, Migrationen automatisch).
+Vorher einmal die Datenbank starten: `docker compose -f deploy/docker-compose.yml up -d` (PostgreSQL 17 auf 127.0.0.1:5442, seit
+25.11.2026; vorher SQLite). Beim ersten Start legt die Anwendung die Datenbank `fraktionperfekt` an (Migrationen automatisch).
 
 > **Regel seit dem ersten Ausrollen auf den Server (17.11.2026):** Die Migration „Initial“ wird nicht mehr neu erzeugt oder geändert.
 > Schemaänderungen nur als **zusätzliche** Migrationen – die Datenbank auf dem Testsystem muss erhalten bleiben (siehe `docs/deploy.md`).
@@ -82,7 +83,8 @@ dotnet test --solution FraktionPerfekt.slnx
 ```
 
 Tests laufen mit xUnit v3 auf Microsoft.Testing.Platform (`global.json`). Die Infrastrukturtests arbeiten gegen echte
-SQLite-Dateien mit Migrationen und einer Testuhr, die bei jedem Abruf weiterläuft. Der Webtest startet die gebaute
+PostgreSQL-Datenbanken (je Test eine Kopie einer migrierten Vorlage, `tests/Gemeinsam/Wegwerfdatenbanken.cs`; der Container muss laufen)
+und eine Testuhr, die bei jedem Abruf weiterläuft. Der Webtest startet die gebaute
 Anwendung als eigenen Prozess und prüft Anmeldung, alle Seiten und die Ein-Tipp-Antwort auf dem Handy per HTTP.
 
 Abfragen mit `Skip`/`Take` oder `First` ohne Filter müssen eindeutig sortiert sein; in Entwicklung und Tests bricht eine
@@ -94,7 +96,7 @@ solche Abfrage ab (`Abfragewarnungen.Konfigurieren`), im Betrieb wird sie protok
 |---|---|
 | `src/FraktionPerfekt.Domain` | Fachkern ohne Abhängigkeiten: bitemporale Versionen (`BitemporaleVersion`, `ZeitlicheHistorie`), `Person` mit versionierten Rollen, `Gremium`, `Mitgliedschaft` (Funktion + Rang bitemporal), `Termin`, `Teilnahme`, `KalenderAbo`, `Abwesenheit`, `Vertretungsfall` (Ablauf in Rangfolge), `Aufgabe` |
 | `src/FraktionPerfekt.Application` | Anwendungsfälle und Ports: `Freigabe`/`Rechte`, `NaechsterSchritt`, Postausgang (Mail + Push), Protokoll, `StammdatenDienst`, `RisAbgleich` + Port `IRisSchnittstelle` (OParl), `KalenderDienst` (inkl. ICS-Abo), `VertretungDienst`, `AufgabenDienst`, `HeuteDienst` |
-| `src/FraktionPerfekt.Infrastructure` | EF Core + SQLite (WAL), Migrationen, Speicher, Quartz-Jobs (Postausgang alle 15 s, Vertretungsfristen alle 5 min, RIS-Abgleich nachts) |
+| `src/FraktionPerfekt.Infrastructure` | EF Core + PostgreSQL (Npgsql), Migrationen, Speicher, Quartz-Jobs (Postausgang alle 15 s, Vertretungsfristen alle 5 min, RIS-Abgleich nachts) |
 | `src/FraktionPerfekt.Adapters.Mocks` | Testanmeldung, simulierte Mail-/Push-Kanäle, RIS-Mock mit Grevener Gremien, Demodaten |
 | `src/FraktionPerfekt.Web` | Blazor Web App (Interactive Server, Radzen), deutsche Oberfläche; Handy-Seiten statisch gerendert; PWA-Manifest |
 | `tests/*` | xUnit v3 + Shouldly |
@@ -124,7 +126,7 @@ solche Abfrage ab (`Abfragewarnungen.Konfigurieren`), im Betrieb wird sie protok
 
 - **Sicherheitsheader** mit strenger CSP (Skripte nur eigene Dateien plus Hash der Import-Map), `no-store` für Seiten mit
   Personendaten, **Rate-Limits** auf Anmeldung und Kalender-Abo (`docs/sicherheit.md`).
-- **Tägliche Sicherung** (SQLite-Online-Backup) mit SHA-256 und automatischem **Wiederherstellungstest**, Seite
+- **Tägliche Sicherung** (`pg_dump`) mit SHA-256 und automatischem **Wiederherstellungstest**, Seite
   `/betrieb` (Administration), Notfallablauf in `docs/betrieb.md`.
 - **LAN-Profil** mit selbst erzeugtem Zertifikat für den Handy-Test über HTTPS (`docs/handy-test.md`).
 - **Abnahme-Drehbuch** mit Think-aloud, Richtzeiten und Nachgespräch (`docs/abnahme-1.md`).
@@ -322,7 +324,7 @@ vor dem Echtbetrieb ausschalten oder überarbeiten (`docs/konzept.md`, „Vor de
   - Jede Änderung ist eine **Version** (wer, wann, Kommentar); Vergleich jeder Version mit dem aktuellen Stand.
   - **Verlinkung** mit `[[Titel]]`, Rückverweise, „fehlende Seiten“ mit Anlegen-Link; Dubletten beim Anlegen werden
     abgewiesen (Titelvergleich ohne Groß-/Kleinschreibung und Satzzeichen).
-  - **Volltextsuche** mit SQLite FTS5 (Präfixsuche, Ausschnitt mit Markierung).
+  - **Volltextsuche** mit der PostgreSQL-Volltextsuche (deutsche Stammformen, Präfixsuche, Ausschnitt mit Markierung).
   - Rechte: vertrauliche Seiten nur für Vorstand, Geschäftsführung und das zugeordnete Gremium.
 - **KI-Schnittstelle** (Port `IKiAssistent`, vorerst regelbasierter Mock):
   - Eigenes Konto „ki“, sieht **nur nicht vertrauliche** Seiten, ändert **nie direkt**.
@@ -358,7 +360,7 @@ Die EPS-Dateien kann der Browser nicht darstellen; sie bleiben als Quelle im Pro
 
 ## Bibliotheken
 
-Erlaubt: Radzen.Blazor, EF Core + SQLite, Serilog, Quartz.NET, xUnit, Shouldly, Bogus, Verify.
+Erlaubt: Radzen.Blazor, EF Core + PostgreSQL (Npgsql), Serilog, Quartz.NET, xUnit, Shouldly, Bogus, Verify.
 Nicht verwenden: QuestPDF, Nager.Date, MediatR, AutoMapper, FluentAssertions. Versionen zentral in `Directory.Packages.props`.
 
 ## Offen / nächste Schritte

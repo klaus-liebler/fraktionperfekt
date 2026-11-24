@@ -46,14 +46,29 @@ systemd-Dienst nur auf `127.0.0.1`, nginx davor mit Zugangspasswort, jeder root-
 
 ## Erstinstallation
 
-Voraussetzung: Das VibeVHS-Kit ist eingerichtet (nginx, Zertifikat, Firewall, Pakete `sqlite3`, `apache2-utils`, `libicu`).
+Voraussetzung: Das VibeVHS-Kit ist eingerichtet (nginx, Zertifikat, Firewall, Docker, Pakete `sqlite3`, `apache2-utils`, `libicu`).
 
 ```powershell
 .\deploy\server\deploy.ps1 -NurKit                                             # Kit nach /tmp/fraktionperfekt-kit
 ssh -t liebler "sudo bash /tmp/fraktionperfekt-kit/schritte/01-einrichten.sh"   # Benutzer, Verzeichnisse, Unit, nginx, Passwort
+ssh -t liebler "sudo bash /tmp/fraktionperfekt-kit/schritte/02-postgresql.sh"   # PostgreSQL-Container, Verbindung, pg_dump 17
 ssh -t liebler "sudo nano /etc/fraktionperfekt/fraktionperfekt.env"             # Entscheidungen eintragen (siehe oben)
 .\deploy\server\deploy.ps1                                                     # bauen, hochladen, einspielen
 ```
+
+### Umstellung von SQLite auf PostgreSQL (25.11.2026, einmalig)
+
+Auf dem Testsystem lagen nur Testdaten; sie werden **nicht übernommen**. Umstellen:
+
+```powershell
+.\deploy\server\deploy.ps1 -NurKit
+ssh -t liebler "sudo bash /tmp/fraktionperfekt-kit/schritte/02-postgresql.sh"   # Container fraktionperfekt-db (127.0.0.1:5442), Verbindung, Unit
+.\deploy\server\deploy.ps1                                                     # Prüflauf zeigt „Neu“, der Start legt die Datenbank an
+```
+
+Ob die neue Datenbank Demodaten bekommt, entscheidet wie bisher `Demodaten__Anlegen` in der Umgebungsdatei. Die alte Datei
+`/var/lib/fraktionperfekt/fraktionperfekt.db` bleibt liegen (Rückweg) und kann später weg. Ganz zurück: `02-zurueck.sh` (Container
+anhalten, Unit und Umgebung von vorher), dann `ausrollen.sh --zurueck`.
 
 Prüfen: `https://liebler.iui.hs-osnabrueck.de/fraktionperfekt/` fragt nach dem Zugangspasswort, danach die Testanmeldung.
 Auf dem Server: `curl http://127.0.0.1:5081/fraktionperfekt/gesund` → `ok`, Logs `journalctl -u fraktionperfekt -f` und `/var/log/fraktionperfekt/`.
@@ -66,8 +81,8 @@ Auf dem Server: `curl http://127.0.0.1:5081/fraktionperfekt/gesund` → `ok`, Lo
 
 Gebaut wird in `deploy/ausgabe` (eigener Artefakt-Ordner; die lokal laufende Instanz bleibt unberührt). Übertragen wird **nur** die
 Ausgabe von `dotnet publish` – keine Datenbank, keine Dateien, keine Schlüssel. Bau und Server prüfen das zusätzlich und brechen ab,
-falls doch `*.db` oder `data/` im Archiv landen. Auf dem Server: Datenbank sichern (`sqlite3 .backup` nach
-`/var/backups/fraktionperfekt/vor-update-<Zeit>.db`), `/opt/fraktionperfekt` durch die neue Version ersetzen (die alte bleibt als
+falls doch `*.db` oder `data/` im Archiv landen. Auf dem Server: Datenbank sichern (`pg_dump` nach
+`/var/backups/fraktionperfekt/vor-update-<Zeit>.dump`), `/opt/fraktionperfekt` durch die neue Version ersetzen (die alte bleibt als
 `.vorher`), starten – die Migrationen laufen beim Start –, `/gesund` abwarten. Antwortet die neue Version nicht, kommt die vorige
 automatisch zurück.
 
@@ -83,11 +98,12 @@ automatisch zurück.
 3. **Log deuten:** Bekannte Meldungen (Migration passt nicht, Datenbank gesperrt, Rechte, Port belegt, Runtime fehlt,
    Testanmeldung nicht erlaubt, Speicher, Absturz) werden mit Ursache und nächstem Schritt genannt.
 4. **Datenbank zurück:** Scheitert der Start, nachdem Migrationen anstanden, kommt vor der vorigen Version auch die Datenbank aus der
-   Sicherung von eben zurück (die teilweise migrierte bleibt als `*.defekt-<Zeit>` liegen) – sonst passte sie nicht mehr zur vorigen Version.
+   Sicherung von eben zurück (`pg_restore`; die teilweise migrierte bleibt als `fraktionperfekt_defekt_<Zeit>` liegen) – sonst passte
+   sie nicht mehr zur vorigen Version.
 5. Läuft die neue Version, nennt das Skript trotzdem Fehlermeldungen (ERR/FTL) aus dem Start.
 
-**Regel seit dem ersten Ausrollen (17.11.2026): Die Migration „Initial“ (`20261117075645_Initial`) wird nicht mehr neu erzeugt
-oder verändert.** Jede Schemaänderung kommt als **zusätzliche** Migration
+**Regel seit dem ersten Ausrollen (17.11.2026; mit dem Wechsel auf PostgreSQL am 25.11.2026 einmalig neu: `20261124231606_Initial`):
+Die Migration „Initial“ wird nicht mehr neu erzeugt oder verändert.** Jede Schemaänderung kommt als **zusätzliche** Migration
 (`dotnet ef migrations add <Name> --project src/FraktionPerfekt.Infrastructure --startup-project src/FraktionPerfekt.Infrastructure
 --output-dir Datenbank/Migrationen`), damit die Datenbank auf dem Server beim Start nur ergänzt wird und erhalten bleibt. Daten, die
 eine Änderung umformt, gehören in dieselbe Migration (SQL in `Up`), getestet gegen eine Kopie einer Server-Sicherung.
@@ -106,11 +122,15 @@ sudo bash /tmp/fraktionperfekt-kit/schritte/ausrollen.sh /tmp/fraktionperfekt.ta
 
 ## Sicherung und Rücksicherung
 
-- Täglich 01:45 Uhr (`fraktionperfekt-sicherung.timer`) und vor jedem Update: `sqlite3 .backup` (konsistent im laufenden Betrieb),
-  Plausibilitätsprüfung, Aufbewahrung 14 Tage (vor Updates 30 Tage). Anhänge in `/var/lib/fraktionperfekt/dateien` sichert das
+- Täglich 01:45 Uhr (`fraktionperfekt-sicherung.timer`) und vor jedem Update: `pg_dump` im Archivformat (konsistent im laufenden
+  Betrieb), Plausibilitätsprüfung mit `pg_restore --list`, Aufbewahrung 14 Tage (vor Updates 30 Tage). Dazu die Sicherung der Anwendung
+  (Seite `/betrieb`) mit echtem Wiederherstellungstest in `/var/backups/fraktionperfekt/anwendung`. Anhänge in `/var/lib/fraktionperfekt/dateien` sichert das
   Skript nicht – bei Bedarf in die Serversicherung aufnehmen.
-- Rücksicherung: `sudo systemctl stop fraktionperfekt` → gewünschte Sicherung als `/var/lib/fraktionperfekt/fraktionperfekt.db`
-  einsetzen (vorher `-wal`/`-shm` beiseitelegen, Besitzer `fraktionperfekt`, Rechte 0640) → `sudo systemctl start fraktionperfekt`.
+- Rücksicherung: `sudo systemctl stop fraktionperfekt` →
+  `sudo docker exec fraktionperfekt-db psql -U fraktionperfekt -d postgres -c 'ALTER DATABASE fraktionperfekt RENAME TO fraktionperfekt_defekt'` →
+  `sudo docker exec fraktionperfekt-db createdb -U fraktionperfekt fraktionperfekt` →
+  `sudo docker exec -i fraktionperfekt-db pg_restore -U fraktionperfekt -d fraktionperfekt --no-owner < /var/backups/fraktionperfekt/<sicherung>.dump` →
+  `sudo systemctl start fraktionperfekt`.
 - Programm zurück: `ssh -t liebler "sudo bash /tmp/fraktionperfekt-kit/schritte/ausrollen.sh --zurueck"`.
 - Alles aus (Daten bleiben): `sudo bash /tmp/fraktionperfekt-kit/schritte/01-zurueck.sh`.
 
@@ -126,9 +146,8 @@ sudo bash /tmp/fraktionperfekt-kit/schritte/ausrollen.sh /tmp/fraktionperfekt.ta
   Serverzeitzone ist egal, die Uhr muss stimmen (`timedatectl`, Schritt 01 warnt sonst).
 - **Mandanten:** vorbereitet über den Hostnamen (`Mandant__Hosts__0` aus der Unit; weitere Mandanten als `Mandanten__N__…` in der
   Umgebungsdatei, jeweils mit eigener Datenbank).
-- **sqlite3 von Hand:** Die Namensspalten nutzen die Collation `DIN5007_2`, die nur die Anwendung registriert. Die Kommandozeile kann
-  sichern und lesen; Sortieren/Vergleichen nach Namen oder `PRAGMA integrity_check` melden dort „no such collation“. Zum Lesen die
-  Sichten `v_…` nehmen (z. B. `sqlite3 -readonly /var/lib/fraktionperfekt/fraktionperfekt.db "SELECT * FROM v_PersonNamen LIMIT 5"`).
+- **Datenbank von Hand:** `sudo docker exec -it fraktionperfekt-db psql -U fraktionperfekt` – alle Spalten haben lesbare Typen (uuid,
+  date, timestamptz), die Collation `DIN5007_2` ist eine ICU-Collation des Servers und funktioniert auch dort.
 
 ## Übungsinstanz (seit 24.11.2026)
 
@@ -139,7 +158,7 @@ Eine Übungsinstanz ist ein zweiter Mandant im selben Prozess mit eigener Datenb
 "Mandanten": [
   { "Kennung": "greven", "Name": "CDU-Fraktion Greven", "Zusatz": "im Rat der Stadt Greven", "Hosts": [ "fraktion.example.de" ] },
   { "Kennung": "uebung", "Name": "CDU-Fraktion Greven (Übung)", "Uebung": true,
-    "Datenbank": "Data Source=/var/lib/fraktionperfekt/uebung.db", "Hosts": [ "uebung.example.de" ] }
+    "Datenbank": "fraktionperfekt_uebung", "Hosts": [ "uebung.example.de" ] }
 ]
 ```
 

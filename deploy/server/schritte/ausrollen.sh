@@ -5,7 +5,7 @@
 # Aufruf: sudo bash /tmp/fraktionperfekt-kit/schritte/ausrollen.sh [--nur-pruefen] /tmp/fraktionperfekt.tar.gz
 # Rückweg von Hand: sudo bash /tmp/fraktionperfekt-kit/schritte/ausrollen.sh --zurueck
 #
-# Ablauf (seit 25.11.2026 „mitdenkend“, Muster wie VibeVHS):
+# Ablauf (seit 25.11.2026 „mitdenkend“, Muster wie VibeVHS; Datenbank PostgreSQL im Container fraktionperfekt-db, Schritt 02):
 #   1. Prüflauf: Die NEUE Version liest als Dienstbenutzer mit der Umgebung des Dienstes die Migrationstabelle jeder Datenbank
 #      (FraktionPerfekt.Web --datenbankstand, schreibgeschützt) und meldet Aktuell / Neu / Migrierbar (welche) / Fremd / NichtLesbar –
 #      solange die alte Version noch läuft. „Fremd“ (die Datenbank kennt Migrationen, die die neue Version nicht hat: ältere Version
@@ -19,7 +19,8 @@ source "$(dirname "$0")/gemeinsam.sh"
 source "$(dirname "$0")/liebler-dotnet.sh"
 als_root
 
-DB_DATEI="$DATEN/fraktionperfekt.db"
+CONTAINER="$DIENST-db"                   # PostgreSQL (Schritt 02)
+psql_admin() { docker exec "$CONTAINER" psql -U "$DIENST" -d postgres -v ON_ERROR_STOP=1 -tAc "$1"; }
 dienst() { systemctl show "$DIENST" -p "$1" --value; }
 
 # Prüflauf der Version in $1 als Dienstbenutzer, mit Umgebung und Umgebungsdatei des Dienstes; liest nur.
@@ -35,9 +36,11 @@ deuten() {
     local -a hinweise=()
     [[ "$log" =~ (__EFMigrationsHistory|already\ exists|duplicate\ column|no\ such\ (table|column)) ]] \
         && hinweise+=("Migration passt nicht zur Datenbank → Migrationen prüfen; „Initial“ nie neu erzeugen (docs/deploy.md), gegen Kopie einer Server-Sicherung testen")
-    [[ "$log" =~ (database\ is\ locked|SQLITE_BUSY) ]] && hinweise+=("Datenbank gesperrt → läuft noch ein zweiter Prozess? sudo lsof $DB_DATEI")
-    [[ "$log" =~ (unable\ to\ open\ database|Access\ to\ the\ path|Permission\ denied|UnauthorizedAccess|readonly\ database) ]] \
-        && hinweise+=("Rechte → $DATEN und $DB_DATEI* müssen $DIENST gehören (Schritt 01)")
+    [[ "$log" =~ (Failed\ to\ connect\ to\ 127\.0\.0\.1|Connection\ refused) ]] && hinweise+=("PostgreSQL nicht erreichbar → sudo docker ps -a | grep $CONTAINER; sudo docker start $CONTAINER (Schritt 02)")
+    [[ "$log" == *"password authentication failed"* ]] && hinweise+=("Anmeldung an PostgreSQL abgelehnt → ConnectionStrings__FraktionPerfekt in $UMGEBUNG (Schritt 02 setzt sie)")
+    [[ "$log" == *"ConnectionStrings:FraktionPerfekt"* ]] && hinweise+=("Verbindung fehlt oder ist unvollständig → $UMGEBUNG (Schritt 02)")
+    [[ "$log" =~ (Access\ to\ the\ path|Permission\ denied|UnauthorizedAccess) ]] \
+        && hinweise+=("Rechte → $DATEN, $LOGS und $SICHERUNGEN müssen $DIENST gehören (Schritt 01/02)")
     [[ "$log" =~ (address\ already\ in\ use|Failed\ to\ bind) ]] && hinweise+=("Port $PORT belegt → sudo ss -ltnp | grep $PORT")
     [[ "$log" =~ (You\ must\ install|framework\ was\ not\ found|Microsoft\.AspNetCore\.App) ]] \
         && hinweise+=("ASP.NET-Core-Runtime fehlt oder passt nicht → deploy.ps1 -MitRuntime oder Runtime einrichten (liebler-dotnet.sh)")
@@ -96,6 +99,9 @@ id "$DIENST" >/dev/null 2>&1 && [[ -f "/etc/systemd/system/$DIENST.service" && -
 zugangsschutz_aktiv || fehler "Zugangspasswort nicht aktiv ($HTPASSWD, include in $NGINX_SITE) – Schritt 01 ausführen. Nichts geändert."
 grep -qE '^\s*Anmeldung__TestanmeldungErlaubt=true' "$UMGEBUNG" \
     || fehler "In $UMGEBUNG fehlt die bewusste Entscheidung Anmeldung__TestanmeldungErlaubt=true (siehe docs/deploy.md). Nichts geändert."
+# PostgreSQL (seit 25.11.2026): Container und Verbindung aus Schritt 02
+grep -qE '^ConnectionStrings__FraktionPerfekt=Host=' "$UMGEBUNG" && docker exec "$CONTAINER" pg_isready -U "$DIENST" >/dev/null 2>&1 \
+    || fehler "Schritt 02 fehlt oder Container $CONTAINER läuft nicht (PostgreSQL) – sudo docker start $CONTAINER bzw. Schritt 02, dann erneut ausrollen. Nichts geändert."
 
 archiv="${1:?Pfad zum Archiv fehlt}"
 [[ -f "$archiv" ]] || fehler "Archiv $archiv fehlt"
@@ -127,7 +133,8 @@ while IFS='|' read -r _ mandant datei zustand eingespielt offen hinweis; do
     printf '   %-12s %-12s %s\n' "$mandant" "$zustand" "$hinweis"
 done <<<"$zeilen"
 case "$code" in
-    0) if (( migrationen )); then ok "Datenbanken passen – der Start spielt neue Migrationen ein (Sicherung kommt vorher)"; else ok "Datenbanken passen zur neuen Version"; fi ;;
+    0) if (( migrationen )); then ok "Datenbanken passen – der Start spielt neue Migrationen ein (Sicherung kommt vorher)"
+       else ok "Datenbanken passen zur neuen Version"; fi ;;
     3) fehler "Die Datenbank kennt Migrationen, die die neue Version nicht hat (siehe oben) – ältere Version oder neu erzeugte Initial-Migration? Nichts geändert." ;;
     5) fehler "Die neue Version kann die Datenbank nicht lesen (siehe Hinweis oben; Rechte, Pfad). Nichts geändert." ;;
     *) [[ -z "$zeilen" ]] && tail -n 20 <<<"$stand" | sed 's/^/   /'
@@ -139,10 +146,14 @@ if (( nur_pruefen )); then
     exit 0
 fi
 
-# 2. Datenbank vor dem Update sichern (Migrationen laufen beim Start)
+# 2. Datenbank vor dem Update sichern (Migrationen laufen beim Start): pg_dump
 sicherung=""
-if [[ -f "$DB_DATEI" ]]; then
-    if sicherung=$("/usr/local/sbin/$DIENST-sicherung.sh" vor-update); then ok "Datenbank gesichert: $sicherung"; else fehler "Sicherung fehlgeschlagen – nichts geändert."; fi
+if sicherung=$("/usr/local/sbin/$DIENST-sicherung.sh" vor-update) && [[ -f "$sicherung" ]]; then
+    ok "Datenbank gesichert: $sicherung"
+elif [[ -n "$sicherung" && ! -f "$sicherung" ]]; then
+    info "$sicherung"; sicherung=""
+else
+    fehler "Sicherung fehlgeschlagen – nichts geändert."
 fi
 
 systemctl stop "$DIENST" 2>/dev/null || true
@@ -168,11 +179,15 @@ else
     tail -n 25 <<<"$startlog" | cut -c1-220 | sed 's/^/   /'
     deuten <<<"$startlog"
     systemctl stop "$DIENST"
-    if (( migrationen )) && [[ -n "$sicherung" && -f "$sicherung" ]]; then
-        ts=$(date +%Y%m%d-%H%M%S)
-        for f in "$DB_DATEI" "$DB_DATEI-wal" "$DB_DATEI-shm"; do [[ -f "$f" ]] && mv "$f" "$f.defekt-$ts"; done
-        install -o "$DIENST" -g "$DIENST" -m 0640 "$sicherung" "$DB_DATEI"
-        ok "Datenbank aus der Sicherung zurückgelegt (Stand vor den Migrationen; die teilweise migrierte liegt als *.defekt-$ts daneben)"
+    ts=$(date +%Y%m%d_%H%M%S)
+    if (( migrationen )) && [[ "$sicherung" == *.dump && -f "$sicherung" ]]; then
+        # Migrationen gelaufen: Datenbank aus der Sicherung von eben zurück (die teilweise migrierte bleibt beiseitegelegt)
+        psql_admin "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = '$DIENST'" >/dev/null || true
+        psql_admin "ALTER DATABASE \"$DIENST\" RENAME TO \"${DIENST}_defekt_$ts\"" >/dev/null
+        psql_admin "CREATE DATABASE \"$DIENST\"" >/dev/null
+        docker exec -i "$CONTAINER" pg_restore -U "$DIENST" -d "$DIENST" --no-owner --exit-on-error < "$sicherung" \
+            && ok "Datenbank aus der Sicherung zurückgelegt (Stand vor den Migrationen; die teilweise migrierte heißt ${DIENST}_defekt_$ts)" \
+            || warn "Zurückspielen gescheitert – Sicherung liegt in $sicherung, teilweise migrierte Datenbank ${DIENST}_defekt_$ts"
     fi
     bash "$0" --zurueck || true
     fehler "Ausrollen fehlgeschlagen (vorige Version läuft wieder; Datenbank-Sicherung in $SICHERUNGEN)."

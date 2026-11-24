@@ -54,31 +54,29 @@ Im Code übernimmt das `ZeitlicheHistorie.AlsStichtag(gueltigAm, bekanntAm)`; `P
 
 Namenslisten sortieren nach DIN 5007-2 (ä = ae, ö = oe, ü = ue, ß = ss, ohne Groß-/Kleinschreibung; Nachname ohne Vorsatz, dann Vorname,
 dann Namensvorsatz – „von Berg“ steht unter B; mehrteilige Nachnamen wie „Schulze Höping Pellengahr“ sind kein Vorsatz). Es gibt **keinen
-gespeicherten Sortierschlüssel**: `PersonNamen.Nachname`, `Vorname` und `Namensvorsatz` tragen die eigene SQLite-Collation `DIN5007_2`,
-der Index `IX_PersonNamen_DIN5007` (Nachname, Vorname, Namensvorsatz) bedient `ORDER BY … LIMIT` direkt (geprüft per `EXPLAIN QUERY PLAN`).
-Die Collation wird bei jedem Öffnen einer Verbindung registriert (`Din5007Kollation`, zentral für alle DbContexte, Tests, Migrationen und
-den Wiederherstellungstest der Sicherung).
+gespeicherten Sortierschlüssel**: `PersonNamen.Nachname`, `Vorname` und `Namensvorsatz` tragen die Collation `DIN5007_2`, eine
+ICU-Collation des PostgreSQL-Servers (`de-DE-u-co-phonebk`, Telefonbuch-Sortierung; angelegt per Migration). Der Index
+`IX_PersonNamen_DIN5007` (Nachname, Vorname, Namensvorsatz) bedient `ORDER BY … LIMIT` direkt (geprüft per `EXPLAIN` in `Din5007Tests`).
+Anders als früher die SQLite-Collation kennt jedes Werkzeug (psql, pg_dump, DBeaver) sie – Lesen, Sortieren und Schreiben gehen auch dort.
 
-**Haken für externe Werkzeuge** (DB Browser for SQLite, `sqlite3`), die die Collation nicht kennen (getestet in `Din5007Tests`):
-Lesen (`SELECT *`, Zählen) und Ändern anderer Spalten geht; **Sortieren oder Vergleichen** über die Namensspalten und **jedes Einfügen**
-in `PersonNamen` sowie das Ändern der Namensspalten scheitert mit „no such collation sequence: DIN5007_2“. Für Auswertungen von außen die
-lesbaren Views verwenden bzw. nur lesen; Änderungen nur über die Anwendung. Auch `PRAGMA integrity_check` braucht die Collation – mit einer
-falsch nachgebauten Vergleichsregel meldet es fehlende Indexeinträge, obwohl die Datei in Ordnung ist.
-
-### Speicherformen (Datenbank-Regeln 4 und 5)
+### Speicherformen (Datenbank-Regeln 4 und 5, PostgreSQL seit 25.11.2026)
 
 | Art | Speicherform | Beispiel |
 |---|---|---|
-| Ids | 16-Byte-BLOB, Big-Endian, UUIDv7 (zeitlich sortiert), zentral über `Ids.Neu()` | `X'01A1E6302C7B7544…'` |
-| Zeitpunkte (Erfassung, Protokoll, Fristen) | INTEGER, UTC in Millisekunden seit 1970 | `1794859314079` |
-| Kalendertage (Gültigkeit, Beschlussdatum) | INTEGER `JJJJMMTT`, offenes Ende `99991231` | `20251101` |
-| Termine mit Uhrzeit | INTEGER, UTC-Millisekunden; je Termin mit dem an diesem Tag gültigen Versatz aus der Ortszeit umgerechnet | dienstags 19:00 → Winter 18:00 UTC, Sommer 17:00 UTC |
+| Ids | `uuid` (16 Byte), UUIDv7 (zeitlich sortiert), zentral über `Ids.Neu()` | `019a9e63-02c7-7544-…` |
+| Zeitpunkte (Erfassung, Protokoll, Fristen) | `timestamptz` in UTC, auf Millisekunden gekürzt | `2026-11-15 08:00:00.123+00` |
+| Kalendertage (Gültigkeit, Beschlussdatum) | `date`, offenes Ende `infinity` (im Programm `DateOnly.MaxValue`) | `2025-11-01` |
+| Termine mit Uhrzeit | `timestamptz` in UTC; je Termin mit dem an diesem Tag gültigen Versatz aus der Ortszeit umgerechnet | dienstags 19:00 → Winter 18:00 UTC, Sommer 17:00 UTC |
 
 Umrechnungen zwischen Ortszeit und UTC laufen zentral über `Ortszeit` (Zeitzone aus der Mandanten-Konfiguration, ersatzweise die
-Systemzeitzone). **Lesbare Views** für Prüfungen und externe Werkzeuge: `v_PersonNamen`, `v_PersonMerkmale`, `v_PersonRollen`,
-`v_Mitgliedschaften`, `v_Termine`, `v_Aenderungsvorgaenge`, `v_Protokoll` zeigen Ids als GUID-Text, Tage als `JJJJ-MM-TT` („offen“) und
-Zeitpunkte als UTC-Text; die Namensspalten tragen dort `COLLATE BINARY`, damit die Views auch ohne die Collation `DIN5007_2` lesbar sind
-(eine View, die eine Spalte mit unbekannter Collation durchreicht, scheitert sonst schon beim einfachen Lesen).
+Systemzeitzone). Weil die Spalten ihre eigenen Typen haben, sind sie mit jedem Werkzeug direkt lesbar; die früheren Sichten `v_…` (nötig
+für BLOB-Ids und Zahlen-Tage in SQLite) gibt es nicht mehr.
+
+**Volltextsuche im Wiki:** Tabelle `WikiSuche` (nicht im EF-Modell) mit berechnetem Suchvektor (`german`, Titel vor Text) und GIN-Index.
+
+**Geheime Abstimmung:** Stimmzettel haben eine zufällige Id (UUIDv4), keine Person, keinen Zeitpunkt. Jede Stimmabgabe schreibt alle Zettel
+der Abstimmung in derselben Transaktion neu und gemischt – danach tragen alle dieselbe Transaktionsnummer (`xmin`) und liegen in
+zufälliger Reihenfolge; die Reihenfolge der Abgabe ist so weder an Zeilenposition noch Transaktion ablesbar (früher SQLite `WITHOUT ROWID`).
 
 ### Keine Kopien
 

@@ -1,12 +1,11 @@
 using FraktionPerfekt.Domain.Gemeinsam;
 using FraktionPerfekt.Infrastructure.Datenbank;
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace FraktionPerfekt.Infrastructure.Tests;
 
-/// <summary>Datenbank-Regel 4: UUIDv7 aus einem zentralen Erzeuger (in Tests deterministisch), binär als 16-Byte-BLOB in Big-Endian.</summary>
+/// <summary>Datenbank-Regel 4: UUIDv7 aus einem zentralen Erzeuger (in Tests deterministisch), in PostgreSQL als uuid (16 Byte, Big-Endian).</summary>
 public sealed class IdTests
 {
     [Fact]
@@ -27,21 +26,21 @@ public sealed class IdTests
     }
 
     [Fact]
-    public async Task Ids_liegen_als_16_Byte_BLOB_und_sortieren_nach_der_Zeit()
+    public async Task Ids_liegen_als_uuid_und_sortieren_nach_der_Zeit()
     {
         await using var u = await TestUmgebung.ErzeugenAsync();
         var (typ, laenge, hex) = await u.InAsync(async d =>
         {
             var db = d.GetRequiredService<FraktionDbContext>();
-            var c = (SqliteConnection)db.Database.GetDbConnection();
+            var c = db.Database.GetDbConnection();
             await db.Database.OpenConnectionAsync();
             await using var cmd = c.CreateCommand();
-            cmd.CommandText = "SELECT typeof(Id), length(Id), hex(Id) FROM Personen ORDER BY Id LIMIT 1";
+            cmd.CommandText = """SELECT pg_typeof("Id")::text, length(uuid_send("Id")), encode(uuid_send("Id"), 'hex') FROM "Personen" ORDER BY "Id" LIMIT 1""";
             await using var r = await cmd.ExecuteReaderAsync();
             await r.ReadAsync();
-            return (r.GetString(0), r.GetInt64(1), r.GetString(2));
+            return (r.GetString(0), r.GetInt32(1), r.GetString(2));
         });
-        (typ, laenge).ShouldBe(("blob", 16L));
+        (typ, laenge).ShouldBe(("uuid", 16));
         hex[12].ShouldBe('7');   // Versions-Nibble an Byte 6 (Big-Endian)
     }
 }

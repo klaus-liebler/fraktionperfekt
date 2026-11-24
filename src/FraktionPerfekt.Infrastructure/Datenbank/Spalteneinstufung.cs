@@ -634,7 +634,7 @@ public static class Spalteneinstufung
             },
             ["Stimmzettel"] = new Dictionary<string, (Spaltenart, string?)>(StringComparer.Ordinal)
             {
-                ["Id"] = (Spaltenart.Vorgang, "zufällige Id (UUIDv4, nicht zeitlich sortierbar), Tabelle WITHOUT ROWID"),
+                ["Id"] = (Spaltenart.Vorgang, "zufällige Id (UUIDv4, nicht zeitlich sortierbar)"),
                 ["OptionId"] = (Spaltenart.Vorgang, "gewählte Option – bewusst ohne Person und ohne Zeitpunkt"),
                 ["UmfrageId"] = (Spaltenart.Vorgang, null),
             },
@@ -933,7 +933,7 @@ public static class Spalteneinstufung
         ["Spenden"] = "Spendenbeleg: Spender und Anschrift wie auf der Quittung (eingefroren, GoBD)",
         ["Kassenbuchungen"] = "Kassenbuch: Buchungen (eingefroren, GoBD)",
         ["Auslagen"] = "Auslagenbeleg mit Datei (eingefroren nach Auszahlung)",
-        ["Stimmzettel"] = "Geheime Abstimmung: wie abgestimmt wurde – ohne Person, ohne Zeitpunkt, zufällige Id, Tabelle WITHOUT ROWID (Architekturtest)",
+        ["Stimmzettel"] = "Geheime Abstimmung: wie abgestimmt wurde – ohne Person, ohne Zeitpunkt, zufällige Id, bei jeder Abgabe gemischt neu geschrieben (Architekturtest)",
         ["Stimmvermerke"] = "Geheime Abstimmung: dass eine Person abgestimmt hat – ohne Option",
     };
 }

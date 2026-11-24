@@ -124,19 +124,31 @@ internal sealed class WebDavDateiablage(HttpClient http, WebDavOptionen optionen
     }
 }
 
-/// <summary>Volltextsuche über Wiki-Seiten mit SQLite FTS5 (virtuelle Tabelle „WikiSuche“, beim Start angelegt).</summary>
+/// <summary>
+/// Volltextsuche über Wiki-Seiten mit der PostgreSQL-Volltextsuche (Tabelle „WikiSuche“ mit berechnetem Suchvektor und GIN-Index, angelegt
+/// per Migration; früher SQLite FTS5). Deutsche Stammformen, Wortanfänge (Präfixsuche), Titel zählt mehr als Text, Ausschnitt mit **Markierung**.
+/// </summary>
 internal sealed class WikiSuche(FraktionDbContext db) : IWikiSuche
 {
-    public const string Anlegen = "CREATE VIRTUAL TABLE IF NOT EXISTS WikiSuche USING fts5(SeiteId UNINDEXED, Titel, Text, tokenize = 'unicode61 remove_diacritics 2')";
+    /// <summary>Tabelle und Index (Migration „Initial“); nicht im EF-Modell, gelesen und geschrieben wird nur hier.</summary>
+    public const string Anlegen = """
+        CREATE TABLE IF NOT EXISTS "WikiSuche" (
+            "SeiteId" uuid NOT NULL PRIMARY KEY,
+            "Titel" text NOT NULL,
+            "Text" text NOT NULL,
+            "Suchvektor" tsvector GENERATED ALWAYS AS (
+                setweight(to_tsvector('german', coalesce("Titel", '')), 'A') || setweight(to_tsvector('german', coalesce("Text", '')), 'B')) STORED
+        );
+        CREATE INDEX IF NOT EXISTS "IX_WikiSuche_Suchvektor" ON "WikiSuche" USING gin ("Suchvektor");
+        """;
 
     public async Task AktualisierenAsync(Guid seiteId, string titel, string text, CancellationToken abbruch = default)
-    {
-        await EntfernenAsync(seiteId, abbruch);
-        await db.Database.ExecuteSqlAsync($"INSERT INTO WikiSuche (SeiteId, Titel, Text) VALUES ({seiteId.ToString("D")}, {titel}, {text})", abbruch);
-    }
+        => await db.Database.ExecuteSqlAsync(
+            $"""INSERT INTO "WikiSuche" ("SeiteId", "Titel", "Text") VALUES ({seiteId}, {titel}, {text}) ON CONFLICT ("SeiteId") DO UPDATE SET "Titel" = EXCLUDED."Titel", "Text" = EXCLUDED."Text" """,
+            abbruch);
 
     public async Task EntfernenAsync(Guid seiteId, CancellationToken abbruch = default)
-        => await db.Database.ExecuteSqlAsync($"DELETE FROM WikiSuche WHERE SeiteId = {seiteId.ToString("D")}", abbruch);
+        => await db.Database.ExecuteSqlAsync($"""DELETE FROM "WikiSuche" WHERE "SeiteId" = {seiteId}""", abbruch);
 
     public async Task<IReadOnlyList<(Guid SeiteId, string Ausschnitt)>> SuchenAsync(string anfrage, int maximal, CancellationToken abbruch = default)
     {
@@ -147,7 +159,8 @@ internal sealed class WikiSuche(FraktionDbContext db) : IWikiSuche
             return [];
         }
 
-        var ausdruck = string.Join(" OR ", woerter.Select(w => $"\"{w}\"*"));
+        // Jedes Wort als Wortanfang (Stammform:*), verknüpft mit ODER – wie früher in FTS5 ("wort"*)
+        var ausdruck = string.Join(" | ", woerter.Select(w => w + ":*"));
         var verbindung = db.Database.GetDbConnection();
         var offen = verbindung.State == System.Data.ConnectionState.Open;
         if (!offen)
@@ -158,14 +171,20 @@ internal sealed class WikiSuche(FraktionDbContext db) : IWikiSuche
         try
         {
             await using var cmd = verbindung.CreateCommand();
-            cmd.CommandText = "SELECT SeiteId, snippet(WikiSuche, 2, '**', '**', '…', 14) FROM WikiSuche WHERE WikiSuche MATCH $q ORDER BY rank LIMIT $n";
-            Parameter(cmd, "$q", ausdruck);
-            Parameter(cmd, "$n", maximal);
+            cmd.CommandText = """
+                SELECT "SeiteId", ts_headline('german', "Text", q, 'StartSel=**, StopSel=**, MaxWords=14, MinWords=5, MaxFragments=1, FragmentDelimiter=…')
+                FROM "WikiSuche", to_tsquery('german', @q) AS q
+                WHERE "Suchvektor" @@ q
+                ORDER BY ts_rank("Suchvektor", q) DESC, "SeiteId"
+                LIMIT @n
+                """;
+            Parameter(cmd, "q", ausdruck);
+            Parameter(cmd, "n", maximal);
             var treffer = new List<(Guid, string)>();
             await using var leser = await cmd.ExecuteReaderAsync(abbruch);
             while (await leser.ReadAsync(abbruch))
             {
-                treffer.Add((Guid.Parse(leser.GetString(0)), leser.GetString(1)));
+                treffer.Add((leser.GetGuid(0), leser.GetString(1)));
             }
 
             return treffer;

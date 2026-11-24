@@ -1,43 +1,27 @@
-using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using Npgsql;
 
 namespace FraktionPerfekt.Infrastructure.Datenbank;
 
 public static class DatenbankInitialisierung
 {
-    /// <summary>
-    /// Legt das Datenverzeichnis an, spielt Migrationen ein und schaltet SQLite in den WAL-Modus
-    /// (paralleles Lesen während geschrieben wird; die Einstellung bleibt in der Datei gespeichert).
-    /// </summary>
+    /// <summary>Spielt je Mandant die Migrationen ein; PostgreSQL legt eine fehlende Datenbank dabei an.</summary>
     public static async Task InitialisierenAsync(IServiceProvider dienste, CancellationToken abbruch = default)
     {
         // Jede Mandanten-Datenbank migrieren (Datenbank-Regel 6: je Mandant eine eigene Datenbank)
         foreach (var mandant in dienste.GetRequiredService<IReadOnlyList<Application.Gemeinsam.MandantOptionen>>())
         {
-            await MandantInitialisierenAsync(dienste, mandant, abbruch);
+            await using var scope = dienste.CreateAsyncScope();
+            scope.ServiceProvider.GetRequiredService<Application.Gemeinsam.MandantAuswahl>().Festlegen(mandant);
+            var db = scope.ServiceProvider.GetRequiredService<FraktionDbContext>();
+            var log = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(DatenbankInitialisierung));
+            var neu = !(await db.Database.GetAppliedMigrationsAsync(abbruch)).Any();
+            await db.Database.MigrateAsync(abbruch);
+            log.LogInformation("Datenbank {Datenbank} (Mandant {Mandant}) bereit{Neu}", new NpgsqlConnectionStringBuilder(db.Database.GetConnectionString()).Database,
+                mandant.Kennung, neu ? ", neu angelegt" : "");
         }
-    }
-
-    private static async Task MandantInitialisierenAsync(IServiceProvider dienste, Application.Gemeinsam.MandantOptionen mandant, CancellationToken abbruch)
-    {
-        await using var scope = dienste.CreateAsyncScope();
-        scope.ServiceProvider.GetRequiredService<Application.Gemeinsam.MandantAuswahl>().Festlegen(mandant);
-        var db = scope.ServiceProvider.GetRequiredService<FraktionDbContext>();
-        var log = scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger(typeof(DatenbankInitialisierung));
-
-        var verbindung = new SqliteConnectionStringBuilder(db.Database.GetConnectionString());
-        var datei = Path.GetFullPath(verbindung.DataSource);
-        var verzeichnis = Path.GetDirectoryName(datei);
-        if (!string.IsNullOrEmpty(verzeichnis))
-        {
-            Directory.CreateDirectory(verzeichnis);
-        }
-
-        await db.Database.MigrateAsync(abbruch);
-        var modus = await db.Database.SqlQueryRaw<string>("PRAGMA journal_mode=WAL").ToListAsync(abbruch);
-        log.LogInformation("Datenbank {Datei} bereit, Journal-Modus {Modus}", datei, modus.FirstOrDefault());
     }
 }
 
@@ -45,5 +29,5 @@ public static class DatenbankInitialisierung
 internal sealed class DesignZeitFabrik : Microsoft.EntityFrameworkCore.Design.IDesignTimeDbContextFactory<FraktionDbContext>
 {
     public FraktionDbContext CreateDbContext(string[] args)
-        => new(new DbContextOptionsBuilder<FraktionDbContext>().UseSqlite("Data Source=designzeit.db").Konfigurieren(false).Options);
+        => new(new DbContextOptionsBuilder<FraktionDbContext>().UseNpgsql(Registrierung.Entwicklungsverbindung).Konfigurieren(false).Options);
 }
