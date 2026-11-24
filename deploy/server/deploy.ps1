@@ -6,6 +6,8 @@
 .EXAMPLE
     .\deploy\server\deploy.ps1                # bauen + hochladen + einspielen (fragt nach dem sudo-Passwort)
 .EXAMPLE
+    .\deploy\server\deploy.ps1 -Pruefen       # bauen + hochladen, dann nur prüfen, was der Start mit der Datenbank täte (Migrationen; ändert nichts)
+.EXAMPLE
     .\deploy\server\deploy.ps1 -NurKit        # nur das Kit nach /tmp/fraktionperfekt-kit hochladen (für Schritt 01)
 .EXAMPLE
     .\deploy\server\deploy.ps1 -NurBauen      # nur bauen (deploy\ausgabe\fraktionperfekt.tar.gz), keine Verbindung
@@ -15,6 +17,8 @@ param(
     [string] $Schluessel = "$env:USERPROFILE\.ssh\id_ed25519_liebler_iui_hs_osnabrueck",
     [switch] $NurKit,
     [switch] $NurBauen,
+    # Nur den Prüflauf der neuen Version auf dem Server zeigen (Datenbankstand, anstehende Migrationen), nichts einspielen
+    [switch] $Pruefen,
     # Paket mit eigener .NET-Runtime (self-contained, ~70 statt ~20 MB) – nur, falls die gemeinsame Runtime fehlt
     [switch] $MitRuntime
 )
@@ -67,6 +71,14 @@ if ($NurBauen) { return }
 Kit-Hochladen
 Write-Host "» Archiv hochladen" -ForegroundColor Cyan
 scp @sshArgs $archiv "${Ziel}:/tmp/fraktionperfekt.tar.gz"
+if ($Pruefen) {
+    Write-Host "» nur prüfen (sudo fragt nach dem Passwort von srvadmin)" -ForegroundColor Cyan
+    ssh @sshArgs -t $Ziel "sudo bash /tmp/fraktionperfekt-kit/schritte/ausrollen.sh --nur-pruefen /tmp/fraktionperfekt.tar.gz"
+    if ($LASTEXITCODE -eq 0) { Write-Host "✓ Die neue Version passt – ausrollen mit: .\deploy\server\deploy.ps1" -ForegroundColor Green }
+    else { Write-Host "✗ Prüflauf meldet ein Problem – Meldung oben, nichts geändert." -ForegroundColor Red }
+    return
+}
+
 Write-Host "» einspielen (sudo fragt nach dem Passwort von srvadmin)" -ForegroundColor Cyan
 ssh @sshArgs -t $Ziel "sudo bash /tmp/fraktionperfekt-kit/schritte/ausrollen.sh /tmp/fraktionperfekt.tar.gz"
 if ($LASTEXITCODE -ne 0) { throw "Einspielen fehlgeschlagen – Meldung oben (eine vorhandene Version läuft unverändert weiter)." }

@@ -71,6 +71,21 @@ falls doch `*.db` oder `data/` im Archiv landen. Auf dem Server: Datenbank siche
 `.vorher`), starten – die Migrationen laufen beim Start –, `/gesund` abwarten. Antwortet die neue Version nicht, kommt die vorige
 automatisch zurück.
 
+**Mitdenkendes Ausrollen (seit 25.11.2026, Muster wie VibeVHS):**
+
+1. **Prüflauf vor jeder Änderung:** Die neue Version liest als Dienstbenutzer mit der Umgebung des Dienstes die Migrationstabelle
+   jeder Mandanten-Datenbank (`FraktionPerfekt.Web --datenbankstand`, schreibgeschützt) und meldet *Aktuell*, *Neu*, *Migrierbar*
+   (mit den Namen der neuen Migrationen), *Fremd* oder *NichtLesbar*. **Fremd** heißt: Die Datenbank kennt Migrationen, die die neue
+   Version nicht hat – eine ältere Version oder eine neu erzeugte „Initial“. Dann endet das Ausrollen, bevor etwas geändert ist.
+   Nur prüfen: `.\deploy\server\deploy.ps1 -Pruefen`.
+2. **Warten mit Blick auf den Prozess:** Beendet sich der Dienst oder startet systemd ihn neu, wird sofort abgebrochen; alle 10 s
+   erscheint die letzte Logzeile.
+3. **Log deuten:** Bekannte Meldungen (Migration passt nicht, Datenbank gesperrt, Rechte, Port belegt, Runtime fehlt,
+   Testanmeldung nicht erlaubt, Speicher, Absturz) werden mit Ursache und nächstem Schritt genannt.
+4. **Datenbank zurück:** Scheitert der Start, nachdem Migrationen anstanden, kommt vor der vorigen Version auch die Datenbank aus der
+   Sicherung von eben zurück (die teilweise migrierte bleibt als `*.defekt-<Zeit>` liegen) – sonst passte sie nicht mehr zur vorigen Version.
+5. Läuft die neue Version, nennt das Skript trotzdem Fehlermeldungen (ERR/FTL) aus dem Start.
+
 **Regel seit dem ersten Ausrollen (17.11.2026): Die Migration „Initial“ (`20261117075645_Initial`) wird nicht mehr neu erzeugt
 oder verändert.** Jede Schemaänderung kommt als **zusätzliche** Migration
 (`dotnet ef migrations add <Name> --project src/FraktionPerfekt.Infrastructure --startup-project src/FraktionPerfekt.Infrastructure

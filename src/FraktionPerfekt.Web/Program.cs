@@ -119,6 +119,19 @@ if (!builder.Environment.IsDevelopment() && !builder.Configuration.GetValue("Anm
 
 var app = builder.Build();
 
+if (args.Contains("--datenbankstand"))
+{
+    // Vorabprüfung beim Ausrollen (ausrollen.sh): Was würde DIESE Version mit den Datenbanken tun? Liest nur.
+    // Eine Zeile je Mandant „DATENBANKSTAND|Mandant|Datei|Stand|eingespielt|offen|Hinweis“, Exitcode siehe Datenbankstand.Exitcode.
+    var zustaende = await Datenbankstand.PruefenAsync(app.Services);
+    foreach (var z in zustaende)
+    {
+        Console.WriteLine($"DATENBANKSTAND|{z.Mandant}|{z.Datei}|{z.Stand}|{z.Eingespielt}|{z.Offen.Count}|{z.Hinweis.ReplaceLineEndings(" ")}");
+    }
+
+    return Datenbankstand.Exitcode(zustaende);
+}
+
 await DatenbankInitialisierung.InitialisierenAsync(app.Services);
 
 if (app.Configuration.GetValue("Demodaten:Anlegen", false))
@@ -235,6 +248,7 @@ app.MapGet("/dokumentation/kommentare.md", async (FraktionPerfekt.Application.Do
 app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
 
 await app.RunAsync();
+return 0;
 
 /// <summary>Für Tests mit dem echten Host.</summary>
 public partial class Program;
