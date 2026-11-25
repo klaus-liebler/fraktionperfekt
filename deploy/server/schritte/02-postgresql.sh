@@ -9,7 +9,7 @@
 #   Eigener Container statt Mitbenutzung von „vibevhs-db“: die Anwendungen bleiben unabhängig (Version, Sicherung, Rückweg).
 # - Zufälliges Passwort, nur in /etc/fraktionperfekt/postgres.env (root, 0600) und als Verbindung in der Umgebungsdatei (root:fraktionperfekt, 0640).
 # - pg_dump/pg_restore 17 für die Sicherung der Anwendung (läuft als Dienstbenutzer ohne Docker-Rechte): Paket postgresql-client-17
-#   (aus apt.postgresql.org; VibeVHS-Schritt 09 richtet es ebenfalls ein).
+#   (aus apt.postgresql.org; VibeVHS-Schritt 10 richtet es ebenfalls ein, auf liebler am 24.11.2026 schon geschehen).
 source "$(dirname "$0")/gemeinsam.sh"
 als_root
 
