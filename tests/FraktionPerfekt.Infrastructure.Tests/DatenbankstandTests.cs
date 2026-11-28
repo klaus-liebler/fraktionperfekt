@@ -34,7 +34,7 @@ public sealed class DatenbankstandTests
         var fremd = await Stand();
         fremd.Stand.ShouldBe(Standart.Fremd);
         fremd.Unbekannt.ShouldBe(["29991231000000_Zukunft"]);
-        Datenbankstand.Exitcode([fremd]).ShouldBe(3);
+        Datenbankstand.Exitcode([fremd]).ShouldBe(4);
 
         // Tabellen ohne Migrationsverlauf (z. B. von Hand angelegt): ein Start würde scheitern → ebenfalls fremd
         await Sql("DELETE FROM \"__EFMigrationsHistory\"");

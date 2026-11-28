@@ -36,10 +36,13 @@ public sealed record Datenbankzustand(string Mandant, string Datenbank, Standart
 /// </summary>
 public static class Datenbankstand
 {
-    /// <summary>Exitcodes für Skripte: 0 = startbereit (auch mit Migrationen), 3 = fremde Migrationen, 5 = keine Verbindung.</summary>
+    /// <summary>
+    /// Exitcodes nach dem Vertrag des Deploy-Kits (deploy/server/README.md): 0 = startbereit (auch neu oder mit Migrationen),
+    /// 4 = fremde Migrationen (nicht startbar, -DbNeu hilft nicht – Rückweg), 5 = keine Verbindung.
+    /// </summary>
     public static int Exitcode(IReadOnlyList<Datenbankzustand> zustaende) =>
         zustaende.Any(z => z.Stand == Standart.NichtLesbar) ? 5
-        : zustaende.Any(z => z.Stand == Standart.Fremd) ? 3
+        : zustaende.Any(z => z.Stand == Standart.Fremd) ? 4
         : 0;
 
     public static async Task<IReadOnlyList<Datenbankzustand>> PruefenAsync(IServiceProvider dienste, CancellationToken abbruch = default)

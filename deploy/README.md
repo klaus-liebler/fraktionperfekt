@@ -1,15 +1,13 @@
 # Bereitstellung
 
-Testsystem auf **https://liebler.iui.hs-osnabrueck.de/fraktionperfekt** – derselbe Server wie VibeVHS (nginx als Reverse Proxy,
-Hochschulzertifikat, Firewall aus dem VibeVHS-Kit). Gleiches Muster wie `C:\repos\vibevhs\deploy`:
+Testsystem auf **https://liebler.iui.hs-osnabrueck.de/fraktionperfekt** – derselbe Server wie VibeVHS, ProfOMat und Podium.
 
-- `server/deploy.ps1` – bauen (linux-x64, framework-abhängig; `-MitRuntime` = self-contained), Kit und Archiv hochladen, auf dem Server einspielen
-- `server/schritte/01-einrichten.sh` (Rückweg `01-zurueck.sh`) – einmalig: Dienstbenutzer, Verzeichnisse, Unit, Sicherung, nginx mit Zugangspasswort
-- `server/schritte/ausrollen.sh` – Update mit Datenbank-Sicherung, Gesundheitsprüfung und automatischem Rückweg
-- `server/konfiguration.env` – Host, Pfad, Port, Dienstname (eine Quelle für Skripte, Unit und nginx-Vorlagen)
-- `server/systemd/`, `server/nginx/`, `server/werkzeuge/` – Vorlagen
+- `server/` – **gemeinsames Deploy-Kit** der vier Systeme (ProfOMat, FraktionPerfekt, VibeVHS, SchulPerfekt), beschrieben in
+  [`server/README.md`](server/README.md); FraktionPerfekt-eigen sind `konfiguration.env`, `umgebung.kit`, `umgebung.beispiel`,
+  `nginx/locations.conf`. Kit-Dateien nie hier allein ändern: `server/kit-abgleich.ps1`.
+- `test/` – Simulation des Kits ohne Server (echtes PostgreSQL im Wegwerf-Container)
+- `docker-compose.yml` – PostgreSQL 17 für Entwicklung und Tests (`127.0.0.1:5442`)
 
-Ausführlich (Voraussetzungen, Sicherheitsstand, Erstinstallation, Update, Sicherung, Rückweg): [`docs/deploy.md`](../docs/deploy.md).
-
-Die Datenbank wird **nie** übertragen: Sie liegt nur auf dem Server unter `/var/lib/fraktionperfekt`. Geheimnisse und bewusste
-Schalter stehen nur auf dem Server (`/etc/fraktionperfekt/fraktionperfekt.env`, `/etc/nginx/fraktionperfekt.htpasswd`).
+Ausführlich (Sicherheitsstand, erster Zugang, Umstellung auf das Kit, Übungsinstanz): [`docs/deploy.md`](../docs/deploy.md).
+Datenbank und Schlüssel werden **nie** übertragen; Geheimnisse und Schalter stehen nur auf dem Server
+(`/etc/fraktionperfekt/fraktionperfekt.env`, `/etc/nginx/fraktionperfekt.htpasswd`).

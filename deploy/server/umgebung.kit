@@ -1,0 +1,14 @@
+# FraktionPerfekt – feste Umgebung der Anwendung (SCHLÜSSEL=WERT, Vorsilbe nativ:/docker:). Platzhalter @HOST@ @PFAD@ @DIENST@ …
+# Geheimnisse und Schalter NICHT hier, sondern in /etc/@DIENST@/@DIENST@.env (Vorlage: umgebung.beispiel).
+ASPNETCORE_ENVIRONMENT=Testsystem
+PathBase=@PFAD@
+ReverseProxy__Aktiv=true
+ReverseProxy__Host=@HOST@
+docker:ReverseProxy__VertrauteNetze__0=172.16.0.0/12
+Fraktion__OeffentlicheAdresse=https://@HOST@@PFAD@/
+Mandant__Hosts__0=@HOST@
+nativ:Sicherung__PgBin=/usr/lib/postgresql/17/bin
+Sicherung__Ordner=/var/backups/@DIENST@/anwendung
+Dateiablage__Pfad=/var/lib/@DIENST@/dateien
+Speicher__Schluessel=/var/lib/@DIENST@/schluessel
+Speicher__Logs=/var/log/@DIENST@

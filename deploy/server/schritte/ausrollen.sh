@@ -1,194 +1,316 @@
 #!/usr/bin/env bash
-# Neue FraktionPerfekt-Version einspielen (von deploy.ps1 aufgerufen). Die Datenbank wird NIE übertragen oder ersetzt: Sie liegt in
-# /var/lib/fraktionperfekt, ausgetauscht wird nur /opt/fraktionperfekt. Vorher Sicherung der Datenbank, danach Gesundheitsprüfung;
-# antwortet die neue Version nicht, kommt die vorige automatisch zurück. Migrationen laufen beim Start der Anwendung.
-# Aufruf: sudo bash /tmp/fraktionperfekt-kit/schritte/ausrollen.sh [--nur-pruefen] /tmp/fraktionperfekt.tar.gz
-# Rückweg von Hand: sudo bash /tmp/fraktionperfekt-kit/schritte/ausrollen.sh --zurueck
+# Deploy-Kit (KIT-DATEI): neue Version einspielen (von deploy.ps1 aufgerufen). Übertragen wird NUR das Programm – Datenbank
+# (PostgreSQL-Container <dienst>-db), Schlüssel und Logs bleiben auf dem Server.
 #
-# Ablauf (seit 25.11.2026 „mitdenkend“, Muster wie VibeVHS; Datenbank PostgreSQL im Container fraktionperfekt-db, Schritt 02):
-#   1. Prüflauf: Die NEUE Version liest als Dienstbenutzer mit der Umgebung des Dienstes die Migrationstabelle jeder Datenbank
-#      (FraktionPerfekt.Web --datenbankstand, schreibgeschützt) und meldet Aktuell / Neu / Migrierbar (welche) / Fremd / NichtLesbar –
-#      solange die alte Version noch läuft. „Fremd“ (die Datenbank kennt Migrationen, die die neue Version nicht hat: ältere Version
-#      oder neu erzeugte Initial-Migration) und „NichtLesbar“ brechen ab, bevor etwas geändert ist.
-#   2. Sicherung, Austausch, Start (Migrationen laufen beim Start).
-#   3. Warten auf /gesund mit Blick auf den Prozess (endet er oder startet systemd ihn neu, wird nicht weiter gewartet; Fortschritt alle 10 s).
-#   4. Scheitert der Start: Log deuten (bekannte Meldungen → Ursache), Datenbank aus der Sicherung zurück, WENN Migrationen anstanden
-#      (sonst passte sie nicht mehr zur vorigen Version), dann vorige Version zurück.
-#   5. Läuft die neue Version, nennt es Fehlermeldungen (ERR/FTL) aus dem Start.
+#   1/6 Prüfen       System, Programme, Docker, Port, Platz, Paket, Runtime, systemd-Unit, nginx und – mit der NEUEN Version –
+#                    der Datenbankstand (--datenbankstand) samt ggf. Probe-Übernahme alter SQLite-Daten. Ändert NICHTS; alle
+#                    Probleme werden gesammelt gemeldet, dann Abbruch. (Im Modus docker wird hier schon das Abbild gebaut.)
+#   2/6 Sichern      alle Datenbanken (pg_dump mit Rücksicherungsprobe) und Schlüsselordner, Stand für den Rückweg
+#   3/6 Ergänzen     nur fehlende Einträge in systemd (Drop-in) und nginx (eigene Dateien); Bestehendes bleibt
+#   4/6 Umschalten   alte Version anhalten, ggf. -DbNeu bzw. SQLite-Übernahme, neue Version an ihre Stelle, starten
+#   5/6 Beobachten   Countdown bis zum automatischen Rückweg; sofortiger Rückweg bei Absturz oder Fehler im Log
+#   6/6 Abschluss
+#
+# Aufruf: sudo bash ausrollen.sh [--modus framework|self-contained|docker] [--db-neu] [--pruefen] [--wartezeit S]
+#                                [--sqlite-uebernehmen | --sqlite-ignorieren] <archiv.tar.gz>
+#         sudo bash ausrollen.sh --zurueck [--ja]   letzten Lauf zurücknehmen (Programm, Konfiguration und ggf. Datenbanken)
+#         sudo bash ausrollen.sh --neustart         laufende Version neu starten (z. B. nach Änderungen an /etc/<dienst>/<dienst>.env)
+#   --pruefen             nur Schritt 1 („Trockenlauf“), nichts wird geändert
+#   --db-neu              Hauptdatenbank umbenennen (<db>_alt_<Zeit>, nicht löschen); die Anwendung legt sie neu an
+#   --sqlite-uebernehmen  alte SQLite-Datei (SQLITE_ALT) einmalig nach PostgreSQL übernehmen (vorher Probe, danach geprüft)
+#   --sqlite-ignorieren   alte SQLite-Datei bewusst liegen lassen und leer starten
+#   --ja                  Rückfragen beim Rückweg überspringen
 source "$(dirname "$0")/gemeinsam.sh"
 source "$(dirname "$0")/liebler-dotnet.sh"
+source "$(dirname "$0")/liebler-nginx.sh"
+source "$(dirname "$0")/pruefen.sh"
+source "$(dirname "$0")/konfig-abgleich.sh"
+source "$(dirname "$0")/datenbank.sh"
+source "$(dirname "$0")/beobachten.sh"
 als_root
 
-CONTAINER="$DIENST-db"                   # PostgreSQL (Schritt 02)
-psql_admin() { docker exec "$CONTAINER" psql -U "$DIENST" -d postgres -v ON_ERROR_STOP=1 -tAc "$1"; }
-dienst() { systemctl show "$DIENST" -p "$1" --value; }
+BEISEITE="$DATEN/beiseite"
+ZUSTAND="/root/$DIENST-sicherung/letzter-lauf.env"
+KONFIG_LISTE="/root/$DIENST-sicherung/letzter-lauf.konfig"
 
-# Prüflauf der Version in $1 als Dienstbenutzer, mit Umgebung und Umgebungsdatei des Dienstes; liest nur.
-datenbankstand() {
-    systemd-run --quiet --wait --pipe --collect -p User="$DIENST" -p Group="$DIENST" -p WorkingDirectory="$1" -p RuntimeMaxSec=120 \
-        -p EnvironmentFile=-"$UMGEBUNG" -p "Environment=$(dienst Environment)" \
-        "$1/FraktionPerfekt.Web" --datenbankstand
+db_neu=0; nur_pruefen=0; zurueck=0; neustart=0; ja=0; sqlite=""; archiv=""
+while (( $# )); do
+    case "$1" in
+        --modus)              MODUS="${2:?--modus braucht framework, self-contained oder docker}"; shift ;;
+        --db-neu)             db_neu=1 ;;
+        --pruefen)            nur_pruefen=1 ;;
+        --wartezeit)          WARTEZEIT="${2:?--wartezeit braucht Sekunden}"; shift ;;
+        --zurueck)            zurueck=1 ;;
+        --neustart)           neustart=1 ;;
+        --ja)                 ja=1 ;;
+        --sqlite-uebernehmen) sqlite="uebernehmen" ;;
+        --sqlite-ignorieren)  sqlite="ignorieren" ;;
+        -*)                   fehler "Unbekannte Option $1 (siehe Kopf von $0)" ;;
+        *)                    archiv="$1" ;;
+    esac
+    shift
+done
+[[ "$WARTEZEIT" =~ ^[0-9]+$ ]] && (( WARTEZEIT >= 20 )) || fehler "--wartezeit: mindestens 20 Sekunden"
+(( db_neu )) && [[ "$sqlite" == "uebernehmen" ]] && fehler "--db-neu und --sqlite-uebernehmen schließen sich aus."
+
+# Nie zwei Läufe gleichzeitig
+exec 9>"/run/$DIENST-ausrollen.lock"
+flock -n 9 || fehler "Ein anderes Ausrollen von $DIENST läuft gerade."
+
+# ---------- Welche Variante läuft gerade? ----------
+laufender_modus() {
+    if docker_container_aktiv; then echo docker
+    elif systemctl is-active --quiet "$DIENST" 2>/dev/null; then echo nativ
+    else echo ""; fi
 }
-
-# Bekannte Meldungen im Startlog → Ursache und nächster Schritt (Text auf stdin).
-deuten() {
-    local log; log=$(cat)
-    local -a hinweise=()
-    [[ "$log" =~ (__EFMigrationsHistory|already\ exists|duplicate\ column|no\ such\ (table|column)) ]] \
-        && hinweise+=("Migration passt nicht zur Datenbank → Migrationen prüfen; „Initial“ nie neu erzeugen (docs/deploy.md), gegen Kopie einer Server-Sicherung testen")
-    [[ "$log" =~ (Failed\ to\ connect\ to\ 127\.0\.0\.1|Connection\ refused) ]] && hinweise+=("PostgreSQL nicht erreichbar → sudo docker ps -a | grep $CONTAINER; sudo docker start $CONTAINER (Schritt 02)")
-    [[ "$log" == *"password authentication failed"* ]] && hinweise+=("Anmeldung an PostgreSQL abgelehnt → ConnectionStrings__FraktionPerfekt in $UMGEBUNG (Schritt 02 setzt sie)")
-    [[ "$log" == *"ConnectionStrings:FraktionPerfekt"* ]] && hinweise+=("Verbindung fehlt oder ist unvollständig → $UMGEBUNG (Schritt 02)")
-    [[ "$log" =~ (Access\ to\ the\ path|Permission\ denied|UnauthorizedAccess) ]] \
-        && hinweise+=("Rechte → $DATEN, $LOGS und $SICHERUNGEN müssen $DIENST gehören (Schritt 01/02)")
-    [[ "$log" =~ (address\ already\ in\ use|Failed\ to\ bind) ]] && hinweise+=("Port $PORT belegt → sudo ss -ltnp | grep $PORT")
-    [[ "$log" =~ (You\ must\ install|framework\ was\ not\ found|Microsoft\.AspNetCore\.App) ]] \
-        && hinweise+=("ASP.NET-Core-Runtime fehlt oder passt nicht → deploy.ps1 -MitRuntime oder Runtime einrichten (liebler-dotnet.sh)")
-    [[ "$log" == *"TestanmeldungErlaubt"* ]] && hinweise+=("Anmeldung__TestanmeldungErlaubt fehlt in $UMGEBUNG (docs/deploy.md)")
-    [[ "$log" =~ (OutOfMemory|oom-kill|Killed) ]] && hinweise+=("Speicher knapp → free -m")
-    [[ "$log" == *"status=203/EXEC"* ]] && hinweise+=("Programm nicht ausführbar → Archiv beschädigt oder falsche Plattform (linux-x64)")
-    [[ "$log" == *"Unhandled exception"* ]] && hinweise+=("Absturz beim Start → erste Ausnahme im Log oben lesen")
-    if (( ${#hinweise[@]} )); then
-        for h in "${hinweise[@]}"; do warn "Ursache: $h"; done
-    else
-        warn "Keine bekannte Meldung erkannt – letzte Fehlerzeilen:"
-        grep -E '(FTL|ERR)\]|Exception|exited' <<<"$log" | tail -n 8 | sed 's/^/   /' || true
+alles_anhalten() {
+    systemctl stop "$DIENST" 2>/dev/null || true
+    if [[ -f "$DOCKER_ORDNER/compose.yml" ]] && command -v docker >/dev/null 2>&1; then
+        docker compose --project-directory "$DOCKER_ORDNER" stop >/dev/null 2>&1 || true
     fi
 }
 
-warten_auf_start() {   # $1 = Sekunden, $2 = Startzeit (epoch), $3 = Neustarts vor dem Start
-    local letzte="" i zeile
-    for (( i = 1; i <= $1; i++ )); do
-        curl -fsS -o /dev/null "$GESUND" && return 0
-        if [[ "$(dienst ActiveState)" =~ ^(failed|inactive)$ || "$(dienst SubState)" == "auto-restart" ]] || (( $(dienst NRestarts) > $3 )); then
-            warn "Der Dienst hat sich nach ${i} s beendet ($(dienst ActiveState)/$(dienst SubState), Exitcode $(dienst ExecMainStatus)) – warte nicht weiter."
-            return 1
-        fi
-        if (( i % 10 == 0 )); then
-            zeile=$(journalctl -u "$DIENST" --since "@$2" -n 1 -o cat --no-pager 2>/dev/null || true)
-            [[ -n "$zeile" && "$zeile" != "$letzte" ]] && info "  ${i} s: ${zeile:0:160}"
-            letzte=$zeile
-        fi
-        sleep 1
-    done
-    warn "Keine Antwort von /gesund nach $1 s."
-    return 1
+# ---------- Docker ----------
+docker_env_schreiben() {   # <bild>
+    install -d -m 0755 "$DOCKER_ORDNER"
+    vorlage_fuellen docker/compose.yml > "$DOCKER_ORDNER/compose.yml"
+    # shellcheck disable=SC1090
+    source "$PG_UMGEBUNG"
+    ( umask 077; printf 'BILD=%s\nDIENST_UID=%s\nDIENST_GID=%s\nPOSTGRES_PASSWORD=%s\n' "$1" "$(id -u "$DIENST")" "$(id -g "$DIENST")" "$POSTGRES_PASSWORD" > "$DOCKER_ORDNER/.env" )
+    chmod 0644 "$DOCKER_ORDNER/compose.yml"; chmod 0600 "$DOCKER_ORDNER/.env"
 }
+docker_bild_aktuell() { sed -n 's/^BILD=//p' "$DOCKER_ORDNER/.env" 2>/dev/null || true; }
+docker_starten() { docker compose --project-directory "$DOCKER_ORDNER" up -d --force-recreate >/dev/null; }
 
-nur_pruefen=0
-if [[ "${1:-}" == "--nur-pruefen" ]]; then nur_pruefen=1; shift; fi
-
-if [[ "${1:-}" == "--zurueck" ]]; then
-    [[ -d "$PROGRAMM.vorher" ]] || fehler "Keine vorige Version vorhanden."
-    systemctl stop "$DIENST"
-    rm -rf "$PROGRAMM.defekt" && mv "$PROGRAMM" "$PROGRAMM.defekt" && mv "$PROGRAMM.vorher" "$PROGRAMM"
-    n0=$(dienst NRestarts); start=$(date +%s)
-    if systemctl start "$DIENST" && warten_auf_start 120 "$start" "$n0"; then
-        ok "vorige Version läuft wieder"
-    else
-        journalctl -u "$DIENST" --since "@$start" --no-pager -o cat | deuten
-        fehler "auch die vorige Version startet nicht – journalctl -u $DIENST"
-    fi
+if (( neustart )); then
+    case "$(laufender_modus)" in
+        docker) docker_env_schreiben "$(docker_bild_aktuell)"; docker_starten ;;
+        nativ)  systemctl restart "$DIENST" ;;
+        *)      fehler "Es läuft keine Version von $SYSTEM." ;;
+    esac
+    if gesund 90; then ok "$SYSTEM läuft wieder · $(curl -fsS "$GESUND")"; else fehler "$SYSTEM antwortet nicht – journalctl -u $DIENST bzw. docker logs $DIENST"; fi
     exit 0
 fi
 
-# Voraussetzungen aus Schritt 01 – sonst vor jeder Änderung abbrechen
-id "$DIENST" >/dev/null 2>&1 && [[ -f "/etc/systemd/system/$DIENST.service" && -d "$DATEN" && -d "$SICHERUNGEN" ]] \
-    || fehler "Schritt 01 fehlt (Dienstbenutzer, $DATEN, $DIENST.service) – erst einrichten, dann erneut ausrollen. Nichts geändert."
-# Ohne echte Anmeldung nie ohne Zugangspasswort
-zugangsschutz_aktiv || fehler "Zugangspasswort nicht aktiv ($HTPASSWD, include in $NGINX_SITE) – Schritt 01 ausführen. Nichts geändert."
-grep -qE '^\s*Anmeldung__TestanmeldungErlaubt=true' "$UMGEBUNG" \
-    || fehler "In $UMGEBUNG fehlt die bewusste Entscheidung Anmeldung__TestanmeldungErlaubt=true (siehe docs/deploy.md). Nichts geändert."
-# PostgreSQL (seit 25.11.2026): Container und Verbindung aus Schritt 02
-grep -qE '^ConnectionStrings__FraktionPerfekt=Host=' "$UMGEBUNG" && docker exec "$CONTAINER" pg_isready -U "$DIENST" >/dev/null 2>&1 \
-    || fehler "Schritt 02 fehlt oder Container $CONTAINER läuft nicht (PostgreSQL) – sudo docker start $CONTAINER bzw. Schritt 02, dann erneut ausrollen. Nichts geändert."
+# ---------- Rückweg ----------
+# zurueckrollen <automatisch 0|1>: Programm, Konfiguration und – falls nötig – Datenbanken auf den Stand vor dem letzten Lauf.
+zurueckrollen() {
+    local automatisch="$1"
+    [[ -f "$ZUSTAND" ]] || fehler "Kein Stand eines früheren Laufs ($ZUSTAND) – Rückweg von Hand: README.md des Kits."
+    # shellcheck disable=SC1090
+    source "$ZUSTAND"
 
-archiv="${1:?Pfad zum Archiv fehlt}"
+    if (( ! automatisch )); then
+        info "Rückweg zum Stand vor dem Lauf vom $LAUF_ZEIT (Modus vorher: ${VORHER_MODUS:-keiner}, danach: $LAUF_MODUS)"
+        if [[ "$DB_AENDERUNG" != "keine" ]]; then
+            achtung "Die Datenbanken werden auf den Stand vor dem Ausrollen ($LAUF_ZEIT) zurückgesetzt." \
+                    "Alles, was seitdem in der Anwendung erfasst wurde, ist danach NICHT MEHR SICHTBAR" \
+                    "(der heutige Stand bleibt als Datenbank …_verworfen_<Zeit> im Container erhalten)."
+        fi
+        if (( ! ja )); then
+            [[ -t 0 ]] || fehler "Rückfrage nicht möglich (kein Terminal) – mit --ja bestätigen."
+            read -r -p "Rückweg ausführen? (j/N) " antwort
+            [[ "$antwort" =~ ^(j|ja|y|yes)$ ]] || { info "Abgebrochen – nichts geändert."; exit 0; }
+        fi
+    fi
+
+    alles_anhalten
+    db_zurueck "$DB_AENDERUNG" "${DB_BEISEITE:-}" "${DB_VORHER:-}" "${DB_SICHERUNGEN:-}"
+    # Programm
+    if [[ "$LAUF_MODUS" == "docker" ]]; then
+        if [[ -n "${VORHER_BILD:-}" ]]; then docker_env_schreiben "$VORHER_BILD"
+        else docker compose --project-directory "$DOCKER_ORDNER" down >/dev/null 2>&1 || true; fi
+    elif [[ -d "$PROGRAMM.vorher" ]]; then
+        rm -rf "$PROGRAMM.defekt"; [[ -d "$PROGRAMM" ]] && mv "$PROGRAMM" "$PROGRAMM.defekt"; mv "$PROGRAMM.vorher" "$PROGRAMM"
+        ok "vorige Programmversion wieder in $PROGRAMM (die neue liegt in $PROGRAMM.defekt)"
+    fi
+    # automatisch: Protokoll aus diesem Lauf (aktueller als die Datei); von Hand: Datei des letzten Laufs
+    if (( automatisch )) && (( ${#KONFIG_PROTOKOLL[@]} )); then konfig_zurueck; else konfig_zurueck "$KONFIG_LISTE"; fi
+    # Vorige Variante wieder starten
+    case "${VORHER_MODUS:-}" in
+        docker) systemctl disable "$DIENST" >/dev/null 2>&1 || true; docker_env_schreiben "$VORHER_BILD"; docker_starten; MODUS=docker ;;
+        nativ)  systemctl enable "$DIENST" >/dev/null 2>&1 || true; systemctl start "$DIENST"; MODUS=framework ;;
+        *)      warn "Vor dem Lauf lief keine Version – es bleibt alles angehalten."; rm -f "$ZUSTAND"; return 0 ;;
+    esac
+    if gesund 90; then ok "vorige Version läuft wieder · $(curl -fsS "$GESUND")"
+    else fehler "Auch die vorige Version antwortet nicht – journalctl -u $DIENST bzw. docker logs $DIENST; Sicherungen in $SICHERUNGEN."; fi
+    rm -f "$ZUSTAND"
+}
+
+if (( zurueck )); then
+    zurueckrollen 0
+    exit 0
+fi
+
+# ════════════════════════════════════════ 1/6 Prüfen ════════════════════════════════════════
+abschnitt "1/6 Prüfen (ändert nichts) · $SYSTEM · Modus $MODUS"
+[[ -n "$archiv" ]] || fehler "Pfad zum Archiv fehlt (Aufruf siehe Kopf von $0)"
 [[ -f "$archiv" ]] || fehler "Archiv $archiv fehlt"
-neu=$(mktemp -d "$PROGRAMM.neu.XXXX")
-trap '[[ -n "${neu:-}" && -d "$neu" ]] && rm -rf "$neu"' EXIT
-tar -xzf "$archiv" -C "$neu" --strip-components=1
-[[ -f "$neu/FraktionPerfekt.Web" ]] || fehler "Archiv enthält kein FraktionPerfekt.Web"
-# Framework-abhängiges Paket: passende gemeinsame Runtime vorhanden? – sonst nichts ändern
-dotnet_pruefen "$neu" "FraktionPerfekt.Web" || fehler "Ausrollen abgebrochen: Runtime fehlt (siehe oben). Nichts geändert."
-# Sicherheitsnetz: Daten gehören nie ins Programm (würden sonst mit ausgerollt)
-if find "$neu" \( -name '*.db' -o -name '*.db-wal' -o -name '*.db-shm' -o -path '*/data/*' \) | grep -q .; then
-    fehler "Archiv enthält Datenbank- oder data-Dateien – abgebrochen, nichts geändert."
-fi
-# Unter Windows gebaute Archive tragen keine Unix-Rechte: Rechte hier festlegen
-chown -R root:root "$neu"
-find "$neu" -type d -exec chmod 755 {} +
-find "$neu" -type f -exec chmod 644 {} +
-chmod 755 "$neu/FraktionPerfekt.Web"
-if [[ -f "$neu/createdump" ]]; then chmod 755 "$neu/createdump"; fi
+system_pruefen
+uhr_pruefen
+programme_pruefen curl tar ss journalctl systemctl systemd-run flock nginx awk df sha256sum
+docker_pruefen
+grundgeruest_pruefen
 
-# 1. Prüflauf der neuen Version (die laufende bleibt unberührt)
-info "Prüflauf der neuen Version: Was würde ein Start mit den Datenbanken tun?"
-set +e; stand=$(datenbankstand "$neu" 2>&1); code=$?; set -e
-zeilen=$(grep '^DATENBANKSTAND|' <<<"$stand" || true)
-migrationen=0
-while IFS='|' read -r _ mandant datei zustand eingespielt offen hinweis; do
-    [[ -z "$mandant" ]] && continue
-    [[ "$zustand" == "Migrierbar" || "$zustand" == "Neu" ]] && migrationen=1
-    printf '   %-12s %-12s %s\n' "$mandant" "$zustand" "$hinweis"
-done <<<"$zeilen"
-case "$code" in
-    0) if (( migrationen )); then ok "Datenbanken passen – der Start spielt neue Migrationen ein (Sicherung kommt vorher)"
-       else ok "Datenbanken passen zur neuen Version"; fi ;;
-    3) fehler "Die Datenbank kennt Migrationen, die die neue Version nicht hat (siehe oben) – ältere Version oder neu erzeugte Initial-Migration? Nichts geändert." ;;
-    5) fehler "Die neue Version kann die Datenbank nicht lesen (siehe Hinweis oben; Rechte, Pfad). Nichts geändert." ;;
-    *) [[ -z "$zeilen" ]] && tail -n 20 <<<"$stand" | sed 's/^/   /'
-       deuten <<<"$stand"
-       fehler "Prüflauf der neuen Version scheitert (Exitcode $code) – sie würde so auch nicht starten. Nichts geändert." ;;
+kennung=$(date +%Y%m%d-%H%M%S)
+neu=$(mktemp -d "/opt/.$DIENST.neu.XXXX")
+bild=""
+# Ab Schritt 3 führt JEDER Abbruch (Fehler, fehler(), Strg+C) automatisch zurück zum vorigen Stand.
+rueckweg_aktiv=0
+beim_ende() {
+    local rc=$?
+    rm -rf "$neu"
+    if (( rc != 0 && rueckweg_aktiv )); then
+        rueckweg_aktiv=0
+        abschnitt "Rückweg (automatisch nach Abbruch)"
+        zurueckrollen 1 || true
+    fi
+}
+trap beim_ende EXIT
+trap 'exit 130' INT TERM
+# Prüfsumme (deploy.ps1 legt <archiv>.sha256 daneben): stimmt sie nicht, wird nichts angefasst
+if [[ -f "$archiv.sha256" ]]; then
+    if (cd "$(dirname "$archiv")" && sha256sum --status -c <(sed "s#  .*#  $(basename "$archiv")#" "$archiv.sha256")); then ok "Prüfsumme stimmt (SHA-256 $(cut -c1-16 "$archiv.sha256")…)"
+    else pruef_fehler "Prüfsumme von $archiv stimmt nicht – Paket beschädigt oder verändert"; fi
+else
+    warn "keine Prüfsumme ($archiv.sha256) – Paket ungeprüft"
+fi
+if tar -xzf "$archiv" -C "$neu" --strip-components=1 2>/dev/null; then ok "Archiv entpackt ($(du -sh "$neu" | cut -f1))"
+else pruef_fehler "Archiv $archiv lässt sich nicht entpacken (beschädigt?)"; fi
+# Unter Windows gebaute Archive tragen keine Unix-Rechte: hier festlegen (der Prüflauf läuft schon als Dienstbenutzer)
+chown -R root:root "$neu"; chmod 755 "$neu"
+find "$neu" -mindepth 1 -type d -exec chmod 755 {} +
+find "$neu" -type f -exec chmod 644 {} +
+[[ -f "$neu/$APP" ]] && chmod 755 "$neu/$APP"
+[[ -f "$neu/createdump" ]] && chmod 755 "$neu/createdump"
+paket_pruefen "$neu"
+platz_pruefen "$archiv"
+port_pruefen
+vorher_modus=$(laufender_modus)
+case "$vorher_modus" in
+    docker) info "läuft gerade: Container $DIENST ($(docker_bild_aktuell))" ;;
+    nativ)  info "läuft gerade: systemd-Dienst $DIENST" ;;
+    *)      info "läuft gerade: keine Version (Erstinstallation oder angehalten)" ;;
 esac
+quelle="$neu"
+if [[ "$MODUS" == "docker" ]]; then
+    runtime_bild="mcr.microsoft.com/dotnet/aspnet:$(dotnet_bedarf "$neu" "$APP")"
+    [[ "$runtime_bild" == *: ]] && runtime_bild="mcr.microsoft.com/dotnet/runtime-deps:11.0"   # self-contained
+    if docker pull -q "$runtime_bild" >/dev/null 2>&1; then
+        ok "Basisabbild $runtime_bild verfügbar"
+        bild="$DIENST:$kennung"
+        if docker build -q -t "$bild" --build-arg "BASIS=$runtime_bild" --build-arg "APP=$APP" -f "$KIT/docker/Dockerfile" "$neu" >/dev/null; then
+            ok "Abbild $bild gebaut (läuft noch nicht)"; quelle="$bild"
+        else
+            pruef_fehler "Abbild bauen fehlgeschlagen (Meldung: docker build -t test -f $KIT/docker/Dockerfile <paket>)."; bild=""
+        fi
+    else
+        pruef_fehler "Basisabbild $runtime_bild lässt sich nicht laden (Netz/Proxy für mcr.microsoft.com?)"
+    fi
+else
+    dienst_planen
+fi
+nginx_planen
+if (( ${#PRUEF_FEHLER[@]} == 0 )); then
+    db_planen "$quelle" "$db_neu" "$sqlite"
+else
+    warn "Datenbankstand nicht geprüft – erst die Punkte oben beheben."
+fi
+pruef_ende
+
 if (( nur_pruefen )); then
-    ok "Nur geprüft – nichts geändert."
+    [[ -n "$bild" ]] && docker rmi "$bild" >/dev/null 2>&1 || true
+    ok "Trockenlauf beendet – mit --pruefen wurde nichts geändert."
     exit 0
 fi
 
-# 2. Datenbank vor dem Update sichern (Migrationen laufen beim Start): pg_dump
-sicherung=""
-if sicherung=$("/usr/local/sbin/$DIENST-sicherung.sh" vor-update) && [[ -f "$sicherung" ]]; then
-    ok "Datenbank gesichert: $sicherung"
-elif [[ -n "$sicherung" && ! -f "$sicherung" ]]; then
-    info "$sicherung"; sicherung=""
-else
-    fehler "Sicherung fehlgeschlagen – nichts geändert."
-fi
+# ════════════════════════════════════════ 2/6 Sichern ════════════════════════════════════════
+abschnitt "2/6 Sichern"
+db_sichern
+lauf_zeit=$(date '+%d.%m.%Y %H:%M:%S')
+db_aenderung="keine"; db_beiseite=""
+[[ "$DB_LAGE" == "migration" || "$DB_LAGE" == "neu" ]] && db_aenderung="migration"
+(( DB_UEBERNAHME )) && db_aenderung="uebernahme"
+if (( db_neu )) && db_vorhanden "$DB_NAME"; then db_aenderung="neu"; db_beiseite="${DB_NAME}_alt_${kennung//-/_}"; fi
+vorher_bild=""; [[ "$vorher_modus" == "docker" ]] && vorher_bild=$(docker_bild_aktuell)
+zustand_schreiben() {
+    install -d -m 0700 "$(dirname "$ZUSTAND")"
+    {
+        printf 'LAUF_ZEIT=%q\nLAUF_MODUS=%q\nVORHER_MODUS=%q\nVORHER_BILD=%q\n' "$lauf_zeit" "$MODUS" "$vorher_modus" "$vorher_bild"
+        printf 'DB_AENDERUNG=%q\nDB_BEISEITE=%q\nDB_VORHER=%q\nDB_SICHERUNGEN=%q\n' "$db_aenderung" "$db_beiseite" "$DB_VORHER" "$DB_SICHERUNGEN"
+    } > "$ZUSTAND"
+    konfig_protokoll_schreiben "$KONFIG_LISTE"
+}
+zustand_schreiben
+ok "Stand für den Rückweg: $ZUSTAND"
 
-systemctl stop "$DIENST" 2>/dev/null || true
-rm -rf "$PROGRAMM.vorher"
-if [[ -d "$PROGRAMM" ]]; then mv "$PROGRAMM" "$PROGRAMM.vorher"; fi
-mv "$neu" "$PROGRAMM"; neu=""
+# ════════════════════════════════════════ 3/6 Konfiguration ergänzen ════════════════════════════════════════
+abschnitt "3/6 Konfiguration ergänzen (Bestehendes bleibt)"
+rueckweg_aktiv=1
+if [[ "$MODUS" != "docker" ]]; then dienst_anwenden; fi
+nginx_anwenden
+zustand_schreiben
 
-# 3. Start und Warten mit Blick auf den Prozess
-n0=$(dienst NRestarts)
+# ════════════════════════════════════════ 4/6 Umschalten ════════════════════════════════════════
+abschnitt "4/6 Umschalten"
 start=$(date +%s)
-systemctl start "$DIENST"
-if warten_auf_start 120 "$start" "$n0"; then
-    ok "neue Version läuft nach $(( $(date +%s) - start )) s · $(curl -fsS "$GESUND")"
-    rm -f "$archiv"
-    fehlerzeilen=$(journalctl -u "$DIENST" --since "@$start" --no-pager -o cat 2>/dev/null | grep -E '(FTL|ERR)\]' || true)
-    if [[ -n "$fehlerzeilen" ]]; then
-        warn "$(wc -l <<<"$fehlerzeilen") Fehlermeldung(en) seit dem Start (die Anwendung läuft trotzdem):"
-        head -n 5 <<<"$fehlerzeilen" | cut -c1-200 | sed 's/^/   /'
-    fi
-else
-    # 4. Log deuten, Datenbank zurück (falls migriert wurde), vorige Version zurück
-    startlog=$(journalctl -u "$DIENST" --since "@$start" --no-pager -o cat 2>/dev/null || true)
-    tail -n 25 <<<"$startlog" | cut -c1-220 | sed 's/^/   /'
-    deuten <<<"$startlog"
-    systemctl stop "$DIENST"
-    ts=$(date +%Y%m%d_%H%M%S)
-    if (( migrationen )) && [[ "$sicherung" == *.dump && -f "$sicherung" ]]; then
-        # Migrationen gelaufen: Datenbank aus der Sicherung von eben zurück (die teilweise migrierte bleibt beiseitegelegt)
-        psql_admin "SELECT pg_terminate_backend(pid) FROM pg_stat_activity WHERE datname = '$DIENST'" >/dev/null || true
-        psql_admin "ALTER DATABASE \"$DIENST\" RENAME TO \"${DIENST}_defekt_$ts\"" >/dev/null
-        psql_admin "CREATE DATABASE \"$DIENST\"" >/dev/null
-        docker exec -i "$CONTAINER" pg_restore -U "$DIENST" -d "$DIENST" --no-owner --exit-on-error < "$sicherung" \
-            && ok "Datenbank aus der Sicherung zurückgelegt (Stand vor den Migrationen; die teilweise migrierte heißt ${DIENST}_defekt_$ts)" \
-            || warn "Zurückspielen gescheitert – Sicherung liegt in $sicherung, teilweise migrierte Datenbank ${DIENST}_defekt_$ts"
-    fi
-    bash "$0" --zurueck || true
-    fehler "Ausrollen fehlgeschlagen (vorige Version läuft wieder; Datenbank-Sicherung in $SICHERUNGEN)."
+alles_anhalten
+if [[ "$db_aenderung" == "neu" ]]; then
+    db_umbenennen "$DB_NAME" "$db_beiseite"
+    ok "beiseitegelegt: Datenbank $DB_NAME → $db_beiseite (die Anwendung legt sie neu an)"
 fi
+if [[ "$db_aenderung" == "uebernahme" ]]; then
+    sqlite_uebernehmen "$quelle" || fehler "Übernahme der SQLite-Daten fehlgeschlagen – zurück zum vorigen Stand."
+    install -d -o "$DIENST" -g "$DIENST" -m 0700 "$BEISEITE"
+    mv "$SQLITE_DATEI" "$BEISEITE/$(basename "$SQLITE_DATEI").uebernommen-$kennung"
+    rm -f "$SQLITE_DATEI-wal" "$SQLITE_DATEI-shm"
+    ok "alte SQLite-Datei beiseitegelegt: $BEISEITE/$(basename "$SQLITE_DATEI").uebernommen-$kennung"
+fi
+if [[ "$MODUS" == "docker" ]]; then
+    systemctl disable "$DIENST" >/dev/null 2>&1 || true
+    docker_env_schreiben "$bild"
+    docker_starten
+else
+    rm -rf "$PROGRAMM.vorher"
+    if [[ -d "$PROGRAMM" ]]; then mv "$PROGRAMM" "$PROGRAMM.vorher"; fi
+    mv "$neu" "$PROGRAMM"
+    [[ -f "$DOCKER_ORDNER/compose.yml" ]] && docker compose --project-directory "$DOCKER_ORDNER" down >/dev/null 2>&1 || true
+    systemctl enable "$DIENST" >/dev/null 2>&1 || true
+    systemctl start "$DIENST"
+fi
+ok "neue Version gestartet ($MODUS)"
+
+# ════════════════════════════════════════ 5/6 Beobachten ════════════════════════════════════════
+abschnitt "5/6 Beobachten"
+if ! beobachten "$start"; then
+    rot "✗ $BEOBACHT_GRUND"
+    warn "letzte Logzeilen:"
+    dienst_log "$start" | tail -n 25 | cut -c1-220 | sed 's/^/   /'
+    dienst_log "$start" | deuten
+    abschnitt "Rückweg (automatisch)"
+    rueckweg_aktiv=0
+    zurueckrollen 1 || true
+    fehler "Ausrollen fehlgeschlagen: $BEOBACHT_GRUND – voriger Stand ist wiederhergestellt (Sicherung in $SICHERUNGEN)."
+fi
+
+# ════════════════════════════════════════ 6/6 Abschluss ════════════════════════════════════════
+abschnitt "6/6 Abschluss"
+rueckweg_aktiv=0
+ok "läuft: $(curl -fsS "$GESUND") · https://$HOST$PFAD/ · Modus $MODUS"
+case "$db_aenderung" in
+    migration)  ok "Datenbankstand jetzt: $(app_werkzeug "${bild:-$PROGRAMM}" --datenbankstand 2>/dev/null | grep '^DATENBANKSTAND|' | cut -d'|' -f3,4 | tr '\n' ' ')" ;;
+    uebernahme) ok "alte SQLite-Daten übernommen (Bericht in $SICHERUNGEN/uebernahme-*.txt)" ;;
+    neu)        warn "Datenbank ist neu – die vorige liegt als $db_beiseite im Container" ;;
+esac
+fehlerzeilen=$(dienst_log "$start" | grep -E '(FTL|ERR)\]' || true)
+if [[ -n "$fehlerzeilen" ]]; then
+    warn "$(wc -l <<<"$fehlerzeilen") Fehlermeldung(en) seit dem Start (die Anwendung läuft trotzdem):"
+    head -n 5 <<<"$fehlerzeilen" | cut -c1-200 | sed 's/^/   /'
+fi
+# ältere Abbilder aufräumen (das laufende und das vorige bleiben)
+if [[ "$MODUS" == "docker" ]]; then
+    docker images --format '{{.Repository}}:{{.Tag}}' "$DIENST" | grep -vxF -e "$bild" -e "${vorher_bild:-–}" | tail -n +2 | xargs -r docker rmi >/dev/null 2>&1 || true
+fi
+rm -f "$archiv" "$archiv.sha256"
+ersteinrichtung_hinweis
+info "Zurück zum vorigen Stand jederzeit mit: sudo bash $KIT/schritte/ausrollen.sh --zurueck (bzw. deploy.ps1 -Zurueck)"
