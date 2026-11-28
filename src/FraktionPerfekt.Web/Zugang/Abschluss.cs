@@ -2,9 +2,9 @@ using System.Security.Claims;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
-using FraktionPerfekt.Infrastructure.Anmeldung;
+using FraktionPerfekt.Infrastructure.Zugang;
 
-namespace FraktionPerfekt.Web.Anmeldung;
+namespace FraktionPerfekt.Web.Zugang;
 
 /// <summary>
 /// Letzter Schritt jeder Anmeldung (Passwort, Passkey, SAML, OIDC, Zugangslink, Test): Zugang aktiv und nicht gesperrt? Zweiter Faktor nötig
@@ -37,12 +37,25 @@ public sealed class Anmeldeabschluss(SignInManager<Anmeldekonto> anmeldung, IAnm
     }
 
     /// <summary>Sitzung ausstellen (nach allen Prüfungen) und protokollieren.</summary>
-    public async Task AnmeldenAsync(Anmeldekonto konto, Anmeldeart art, bool mfa)
+    /// <param name="anpassen">Sitzung vor dem Ausstellen einschränken (z. B. nur die Rolle eines Portals).</param>
+    public async Task AnmeldenAsync(Anmeldekonto konto, Anmeldeart art, bool mfa, Action<ClaimsIdentity>? anpassen = null)
     {
         ArgumentNullException.ThrowIfNull(konto);
         konto.LetzteAnmeldung = uhr.GetUtcNow();
         await anmeldung.UserManager.UpdateAsync(konto);
-        await anmeldung.SignInWithClaimsAsync(konto, isPersistent: false, Claims(art, mfa));
+        if (anpassen is null)
+        {
+            await anmeldung.SignInWithClaimsAsync(konto, isPersistent: false, Claims(art, mfa));
+        }
+        else
+        {
+            var sitzung = await anmeldung.CreateUserPrincipalAsync(konto);
+            var identitaet = (ClaimsIdentity)sitzung.Identity!;
+            identitaet.AddClaims(Claims(art, mfa));
+            anpassen(identitaet);
+            await anmeldung.Context.SignInAsync(IdentityConstants.ApplicationScheme, sitzung, new AuthenticationProperties { IsPersistent = false });
+        }
+
         await bruecke.ProtokollierenAsync("Anmeldung.Erfolgreich", konto.Id, $"Anmeldung mit {art}{(mfa ? " und zweitem Faktor" : "")}");
         log.LogInformation("Anmeldung ({Art}{Mfa}) Konto {Konto}", art, mfa ? ", MFA" : "", Pseudonym(konto.Id));
     }

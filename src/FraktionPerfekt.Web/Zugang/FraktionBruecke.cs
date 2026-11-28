@@ -7,7 +7,7 @@ using FraktionPerfekt.Application.Sicherheit;
 using FraktionPerfekt.Domain.Personen;
 using FraktionPerfekt.Infrastructure.Datenbank;
 
-namespace FraktionPerfekt.Web.Anmeldung;
+namespace FraktionPerfekt.Web.Zugang;
 
 /// <summary>
 /// Brücke des Bausteins „Anmeldung“ zu FraktionPerfekt (systemeigen): Konten sind Personen mit Benutzerkennung und mindestens einer

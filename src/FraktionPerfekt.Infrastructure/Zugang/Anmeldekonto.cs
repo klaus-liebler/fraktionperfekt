@@ -2,7 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 
-namespace FraktionPerfekt.Infrastructure.Anmeldung;
+namespace FraktionPerfekt.Infrastructure.Zugang;
 
 /// <summary>
 /// Anmeldekonto nach ASP.NET Core Identity (Passwort-Hash, Sperre nach Fehlversuchen, Sicherheitsstempel, zweiter Faktor, Passkeys,

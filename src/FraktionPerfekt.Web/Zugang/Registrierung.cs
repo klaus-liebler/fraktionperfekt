@@ -5,9 +5,9 @@ using Microsoft.AspNetCore.Components.Server;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
-using FraktionPerfekt.Infrastructure.Anmeldung;
+using FraktionPerfekt.Infrastructure.Zugang;
 
-namespace FraktionPerfekt.Web.Anmeldung;
+namespace FraktionPerfekt.Web.Zugang;
 
 /// <summary>Welche Anmeldeverfahren diese Instanz anbietet (aus der Konfiguration, beim Start festgelegt).</summary>
 public sealed class Anmeldeangebot(IReadOnlySet<Anmeldeverfahren> verfahren, string samlName, string oidcName)
@@ -64,8 +64,10 @@ public static class AnmeldeRegistrierung
     /// <param name="oeffentlicheAdresse">Öffentliche Adresse mit Pfad (für SAML-Metadaten und -Rücksprung).</param>
     /// <param name="claimsUebernehmen">Beim Auffrischen der Sitzung (Sicherheitsstempel, Rollen geändert): Wahl der Person aus der alten Sitzung
     /// übernehmen, z. B. die aktive Rolle (alte Sitzung, neue Identität).</param>
+    /// <param name="anwendungsCookie">Systemeigene Ergänzungen am Anmelde-Cookie (z. B. eigene Anmeldeseiten für Portale).</param>
     public static IServiceCollection AddAnmeldung<TKontext, TBruecke>(this IServiceCollection dienste, IConfiguration k, string schluesselOrdner,
-        string praefix, string oeffentlicheAdresse, Action<ClaimsPrincipal, ClaimsIdentity>? claimsUebernehmen = null)
+        string praefix, string oeffentlicheAdresse, Action<ClaimsPrincipal, ClaimsIdentity>? claimsUebernehmen = null,
+        Action<Microsoft.AspNetCore.Authentication.Cookies.CookieAuthenticationOptions>? anwendungsCookie = null)
         where TKontext : DbContext
         where TBruecke : class, IAnmeldeBruecke
     {
@@ -110,8 +112,21 @@ public static class AnmeldeRegistrierung
         dienste.Configure<SecurityStampValidatorOptions>(o =>
         {
             o.ValidationInterval = TimeSpan.FromMinutes(1);
+            o.TimeProvider = TimeProvider.System;   // Anmeldung in Realzeit, auch wenn die Anwendung eine Spielzeit hat (Schulungsbetrieb)
             o.OnRefreshingPrincipal = ctx =>
             {
+                // Identity bildet die Sitzung neu und verliert dabei, wie angemeldet wurde: Anmeldeart und MFA-Nachweis übernehmen
+                if (ctx.CurrentPrincipal is { } bisher && ctx.NewPrincipal?.Identity is ClaimsIdentity frisch)
+                {
+                    foreach (var c in bisher.Claims.Where(c => c.Type is ClaimTypes.AuthenticationMethod or "amr").ToList())
+                    {
+                        if (!frisch.HasClaim(c.Type, c.Value))
+                        {
+                            frisch.AddClaim(new Claim(c.Type, c.Value));
+                        }
+                    }
+                }
+
                 if (claimsUebernehmen is not null && ctx.CurrentPrincipal is { } alt && ctx.NewPrincipal?.Identity is ClaimsIdentity neu)
                 {
                     claimsUebernehmen(alt, neu);
@@ -135,6 +150,7 @@ public static class AnmeldeRegistrierung
                 o.Cookie.Name = praefix + ".anmeldung";
                 o.Cookie.HttpOnly = true;
                 o.Cookie.SameSite = SameSiteMode.Lax;
+                o.TimeProvider = TimeProvider.System;
                 o.ExpireTimeSpan = TimeSpan.FromHours(12);
                 o.SlidingExpiration = true;
                 o.Events.OnValidatePrincipal = async ctx =>
@@ -148,11 +164,13 @@ public static class AnmeldeRegistrierung
                         await ctx.HttpContext.SignOutAsync(IdentityConstants.ApplicationScheme);
                     }
                 };
+                anwendungsCookie?.Invoke(o);
             });
             c.ExternalCookie!.Configure(o =>
             {
                 o.Cookie.Name = praefix + ".extern";
                 o.Cookie.HttpOnly = true;
+                o.TimeProvider = TimeProvider.System;
                 o.Cookie.SameSite = SameSiteMode.Lax;   // kommt per Weiterleitung vom Identitätsdienst zurück
                 o.ExpireTimeSpan = TimeSpan.FromMinutes(5);
             });
@@ -160,6 +178,7 @@ public static class AnmeldeRegistrierung
             {
                 o.Cookie.Name = praefix + ".zweiterfaktor";
                 o.Cookie.HttpOnly = true;
+                o.TimeProvider = TimeProvider.System;
                 o.ExpireTimeSpan = TimeSpan.FromMinutes(5);
             });
         });

@@ -3,8 +3,8 @@
 @attribute [ExcludeFromInteractiveRouting]
 @layout LeeresLayout
 @using Microsoft.AspNetCore.Identity
-@using FraktionPerfekt.Infrastructure.Anmeldung
-@using FraktionPerfekt.Web.Anmeldung
+@using FraktionPerfekt.Infrastructure.Zugang
+@using FraktionPerfekt.Web.Zugang
 @inject UserManager<Anmeldekonto> Identitaet
 @inject SignInManager<Anmeldekonto> Anmeldung
 @inject Zugaenge Zugaenge
@@ -111,7 +111,7 @@
                         {
                             <div>
                                 <span class="anm-wachsen"><b>@p.Name</b><br /><span class="anm-klein anm-leise">angelegt @p.Angelegt.ToLocalTime().ToString("dd.MM.yyyy HH:mm")</span></span>
-                                <form method="post" @formname="@("passkey-" + p.Id)" @onsubmit="() => PasskeyEntfernenAsync(p.Id)"><AntiforgeryToken />
+                                <form method="post" @formname="@("passkey-" + p.Id)" data-rueckfrage="Diesen Passkey entfernen? Mit ihm ist dann keine Anmeldung mehr möglich." @onsubmit="() => PasskeyEntfernenAsync(p.Id)"><AntiforgeryToken />
                                     <button type="submit" class="anm-knopf anm-gefahr">Entfernen</button></form>
                             </div>
                         }

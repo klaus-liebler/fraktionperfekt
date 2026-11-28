@@ -7,7 +7,7 @@ using Sustainsys.Saml2;
 using Sustainsys.Saml2.AspNetCore2;
 using Sustainsys.Saml2.Metadata;
 
-namespace FraktionPerfekt.Web.Anmeldung;
+namespace FraktionPerfekt.Web.Zugang;
 
 /// <summary>
 /// Organisations-, Firmen- oder Behördenkonto per SAML 2.0 (Shibboleth/DFN-AAI, Entra ID, ADFS, BundID …), nach dem Vorbild von Podium

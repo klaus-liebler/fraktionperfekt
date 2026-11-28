@@ -1,5 +1,5 @@
 using System.Security.Claims;
-using FraktionPerfekt.Web.Anmeldung;
+using FraktionPerfekt.Web.Zugang;
 
 namespace FraktionPerfekt.Web.Tests;
 

@@ -1,9 +1,9 @@
 using System.Text;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using FraktionPerfekt.Infrastructure.Anmeldung;
+using FraktionPerfekt.Infrastructure.Zugang;
 
-namespace FraktionPerfekt.Web.Anmeldung;
+namespace FraktionPerfekt.Web.Zugang;
 
 /// <summary>Ein Zugang in der Übersicht der Verwaltung.</summary>
 public sealed record Zugangsstand(Fachkonto Konto, bool HatPasswort, int Passkeys, bool ZweiterFaktor, IReadOnlyList<string> Verknuepfungen,

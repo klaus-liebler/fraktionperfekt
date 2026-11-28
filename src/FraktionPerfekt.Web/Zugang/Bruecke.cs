@@ -1,6 +1,6 @@
 using System.Security.Claims;
 
-namespace FraktionPerfekt.Web.Anmeldung;
+namespace FraktionPerfekt.Web.Zugang;
 
 /// <summary>Ein Konto aus Sicht des Fachmodells (Person bzw. Benutzerkonto): wer es ist und ob ein zweiter Faktor Pflicht ist.</summary>
 /// <param name="Id">Id im Fachmodell – zugleich Id des Anmeldekontos.</param>

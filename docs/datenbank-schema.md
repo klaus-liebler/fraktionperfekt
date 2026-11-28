@@ -312,7 +312,7 @@ Indizes: (UserId)
 
 ## Anmeldekonten
 
-Klasse: `FraktionPerfekt.Infrastructure.Anmeldung.Anmeldekonto`
+Klasse: `FraktionPerfekt.Infrastructure.Zugang.Anmeldekonto`
 
 | Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
 |---|---|---|---|---|---|

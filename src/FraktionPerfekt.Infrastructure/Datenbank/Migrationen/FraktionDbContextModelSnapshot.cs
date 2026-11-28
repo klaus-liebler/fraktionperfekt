@@ -3070,7 +3070,7 @@ partial class FraktionDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("WikiVorschlaege");
             });
 
-        modelBuilder.Entity("FraktionPerfekt.Infrastructure.Anmeldung.Anmeldekonto", b =>
+        modelBuilder.Entity("FraktionPerfekt.Infrastructure.Zugang.Anmeldekonto", b =>
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
@@ -3575,7 +3575,7 @@ partial class FraktionDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<System.Guid>", b =>
             {
-                b.HasOne("FraktionPerfekt.Infrastructure.Anmeldung.Anmeldekonto", null)
+                b.HasOne("FraktionPerfekt.Infrastructure.Zugang.Anmeldekonto", null)
                     .WithMany()
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -3584,7 +3584,7 @@ partial class FraktionDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<System.Guid>", b =>
             {
-                b.HasOne("FraktionPerfekt.Infrastructure.Anmeldung.Anmeldekonto", null)
+                b.HasOne("FraktionPerfekt.Infrastructure.Zugang.Anmeldekonto", null)
                     .WithMany()
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -3593,7 +3593,7 @@ partial class FraktionDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserPasskey<System.Guid>", b =>
             {
-                b.HasOne("FraktionPerfekt.Infrastructure.Anmeldung.Anmeldekonto", null)
+                b.HasOne("FraktionPerfekt.Infrastructure.Zugang.Anmeldekonto", null)
                     .WithMany()
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -3602,7 +3602,7 @@ partial class FraktionDbContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<System.Guid>", b =>
             {
-                b.HasOne("FraktionPerfekt.Infrastructure.Anmeldung.Anmeldekonto", null)
+                b.HasOne("FraktionPerfekt.Infrastructure.Zugang.Anmeldekonto", null)
                     .WithMany()
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)

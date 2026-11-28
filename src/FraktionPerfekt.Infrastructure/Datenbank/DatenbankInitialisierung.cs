@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Npgsql;
-using FraktionPerfekt.Infrastructure.Anmeldung;
+using FraktionPerfekt.Infrastructure.Zugang;
 
 namespace FraktionPerfekt.Infrastructure.Datenbank;
 

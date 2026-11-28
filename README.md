@@ -38,7 +38,7 @@ als Kacheln – SAML 2.0 (`Saml__IdpEntityId`), OpenID Connect (`Oidc__Authority
 zweiten Faktor (Authenticator-App; bei SSO genügt der Nachweis des Identitätsdienstes). Zugänge vergibt die Administration unter
 **Zugänge** per Zugangslink (Passwort setzen, einmal gültig); den ersten Zugang auf einem neuen Server erzeugt
 `FraktionPerfekt.Web --zugangslink <kennung>`. Jede Person verwaltet Passwort, zweiten Faktor, Passkeys und Verknüpfungen unter
-**Anmeldung und Sicherheit**. Code: `src/FraktionPerfekt.Web/Anmeldung` (Brücke zum Fachmodell: `FraktionBruecke.cs`),
+**Anmeldung und Sicherheit**. Code: `src/FraktionPerfekt.Web/Zugang` (Brücke zum Fachmodell: `FraktionBruecke.cs`),
 Seiten `Components/Zugang`. Die schlanke Handy-Ansicht liegt unter <http://localhost:5290/handy>.
 
 Vorher einmal die Datenbank starten: `docker compose -f deploy/docker-compose.yml up -d` (PostgreSQL 17 auf 127.0.0.1:5442, seit

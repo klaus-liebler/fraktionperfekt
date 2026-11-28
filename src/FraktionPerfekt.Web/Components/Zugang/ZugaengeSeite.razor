@@ -3,8 +3,8 @@
 @attribute [ExcludeFromInteractiveRouting]
 @layout LeeresLayout
 @using Microsoft.AspNetCore.Identity
-@using FraktionPerfekt.Infrastructure.Anmeldung
-@using FraktionPerfekt.Web.Anmeldung
+@using FraktionPerfekt.Infrastructure.Zugang
+@using FraktionPerfekt.Web.Zugang
 @inject UserManager<Anmeldekonto> Identitaet
 @inject Zugaenge Zugaenge
 @inject IAnmeldeBruecke Bruecke
@@ -60,7 +60,7 @@
                                 <form method="post" @formname="@("faktor-" + z.Konto.Id)" @onsubmit="() => FaktorAsync(z.Konto)"><AntiforgeryToken />
                                     <button type="submit" class="anm-knopf" title="Telefon verloren: beim nächsten Anmelden neu einrichten">2. Faktor zurücksetzen</button></form>
                             }
-                            <form method="post" @formname="@("sperre-" + z.Konto.Id)" @onsubmit="() => SperreAsync(z.Konto, z.GesperrtBis is null)"><AntiforgeryToken />
+                            <form method="post" @formname="@("sperre-" + z.Konto.Id)" data-rueckfrage="@(z.GesperrtBis is null ? "Diesen Zugang sperren? Laufende Sitzungen enden binnen einer Minute." : "Diesen Zugang wieder entsperren?")" @onsubmit="() => SperreAsync(z.Konto, z.GesperrtBis is null)"><AntiforgeryToken />
                                 <button type="submit" class="anm-knopf @(z.GesperrtBis is null ? "anm-gefahr" : "")">@(z.GesperrtBis is null ? "Sperren" : "Entsperren")</button></form>
                         </td>
                     </tr>

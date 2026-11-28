@@ -4,9 +4,9 @@ using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 using Sustainsys.Saml2.AspNetCore2;
-using FraktionPerfekt.Infrastructure.Anmeldung;
+using FraktionPerfekt.Infrastructure.Zugang;
 
-namespace FraktionPerfekt.Web.Anmeldung;
+namespace FraktionPerfekt.Web.Zugang;
 
 /// <summary>Endpunkte der Anmeldung außerhalb der Razor-Seiten: Identitätsdienste, Passkey-Optionen, Abmelden.</summary>
 public static class AnmeldeEndpunkte

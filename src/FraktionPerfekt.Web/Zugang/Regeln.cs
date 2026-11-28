@@ -1,6 +1,6 @@
 using System.Security.Claims;
 
-namespace FraktionPerfekt.Web.Anmeldung;
+namespace FraktionPerfekt.Web.Zugang;
 
 // Gemeinsamer Baustein „Anmeldung“ (ASP.NET Core Identity mit SAML, OIDC, Passwort + TOTP, Passkey) – gleich in FraktionPerfekt und
 // VibeVHS, nach dem Vorbild von ProfOMat und Podium. Systemeigen ist nur die Brücke (IAnmeldeBruecke) zum Fachmodell.
@@ -30,6 +30,8 @@ public enum Anmeldeart
     Oidc = 4,
     Test = 5,
     Zugangslink = 6,
+    /// <summary>Einmal-Link aus einer Mail (Portale): die Sitzung trägt nur die Rolle des Portals, die Anwendung schränkt sie ein.</summary>
+    Portallink = 7,
 }
 
 /// <summary>
@@ -125,7 +127,7 @@ public static class Anmelderegeln
     /// <param name="mfaNachgewiesen">Bei SSO: der Identitätsdienst hat einen zweiten Faktor bestätigt; bei Passkeys: Nutzerprüfung im Gerät.</param>
     public static bool BrauchtZweitenFaktor(bool pflicht, bool totpAktiv, Anmeldeart art, bool mfaNachgewiesen, bool mfaBeiSsoVerlangen) => art switch
     {
-        Anmeldeart.Test => false,
+        Anmeldeart.Test or Anmeldeart.Portallink => false,
         Anmeldeart.Passwort or Anmeldeart.Zugangslink => pflicht || totpAktiv,
         Anmeldeart.Passkey => pflicht && !mfaNachgewiesen,
         Anmeldeart.Saml or Anmeldeart.Oidc => pflicht && mfaBeiSsoVerlangen && !mfaNachgewiesen,
