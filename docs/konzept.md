@@ -152,6 +152,13 @@ Rolle und Funktion gelten dann genauso bitemporal ab dem Datum mit dem Grund im 
 mit **einem Klick** („Wahl annehmen“, mit Rückfrage) in Amt, Rolle und Funktion übernommen. ⚑ Einstellungen `WahlEnthaltungenZaehlen` (nein),
 `WahlStichwahl` (ja), `WahlGeheimStandard` (ja), `WahlperiodeEnde` (31.10.2030, angenommen), `NeuwahlVorlaufTage` (56).
 
+**SmartStatistics (seit 28.11.2026, aus SchulPerfekt FK-13; gleicher Kern wie in VibeVHS) ✅:** Statistiken aus einem semantischen Katalog
+– Termine und Stunden (alle außer dem Kampagnenteam), Rückmeldungen und Vertretungsfälle (Vorstand, Administration) nach Gremium, Terminart,
+Monat, Wochentag, Rückmeldung bzw. Stand der Vertretung –, beschrieben per Formular oder von einer KI, die nur den Katalog kennt (JSON, kein SQL).
+FraktionPerfekt prüft deterministisch (Rolle, höchstens 3 Dimensionen und 2 Jahre, Mindestzellgröße k = 5 mit komplementärer Unterdrückung,
+Differenzschutz gegen frühere Abfragen derselben Person in 90 Tagen), rechnet selbst und zeigt das Ergebnis nur der fragenden Person; Probelauf mit
+erfundenen Daten, jeder Lauf im Protokoll, Statistiken speichern und teilen. Offen: KI-Agent per MCP wie in SchulPerfekt.
+
 **RIS in Greven (Sternberg SD.NET):** Adresse `greven.ratsinfomanagement.net`. SD.NET kann eine OParl-Schnittstelle bereitstellen; ob sie in Greven freigeschaltet ist, ist weiter ungeklärt. OParl liefert nur öffentliche Inhalte (Gremien, Personen, Mitgliedschaften, Sitzungen, Tagesordnungen, Vorlagen, Dateien), und zwar nur lesend. Nichtöffentliche Unterlagen gibt es nur über den persönlichen Mandatsträger-Zugang; die App verlinkt dorthin, statt sie zu kopieren. Ist OParl nicht aktiv, sind ein iCal-Export der Sitzungstermine oder eine Anfrage der Fraktion an die Verwaltung, die Schnittstelle freizuschalten, die Wege. Bis dahin werden Mandate einmalig importiert und von Hand gepflegt. Das RIS steht hinter einem Bot-Schutz, der automatisierte Zugriffe blockt (Test am 15.11.2026: 403); für den Abgleich muss die IP des Servers dort freigegeben werden.
 
 Für Kontakte und Bürgeranliegen gelten eigene Datenschutzhinweise und Löschfristen, da hier Daten von Personen außerhalb der Fraktion liegen.

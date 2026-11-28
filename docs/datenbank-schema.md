@@ -147,6 +147,11 @@ Empfänger einer versandten Mail oder Spender auf der Quittung).
 - [Rundschreiben](#rundschreiben) – 12 Spalten
 - [Sitzungen](#sitzungen) – 14 Spalten
 - [Sitzungsanwesenheiten](#sitzungsanwesenheiten) – 4 Spalten
+- [SmartstatistikDimensionen](#smartstatistikdimensionen) – 4 Spalten
+- [SmartstatistikFilter](#smartstatistikfilter) – 4 Spalten
+- [Smartstatistiken](#smartstatistiken) – 9 Spalten
+- [Smartstatistiklaeufe](#smartstatistiklaeufe) – 9 Spalten
+- [SmartstatistiklaufPersonen](#smartstatistiklaufpersonen) – 3 Spalten
 - [Spenden](#spenden) – 9 Spalten
 - [Stimmberechtigungen](#stimmberechtigungen) – 3 Spalten
 - [Stimmen](#stimmen) – 5 Spalten
@@ -1172,6 +1177,80 @@ Klasse: `FraktionPerfekt.Domain.Sitzungen.Sitzungsanwesenheit`
 | Status | character varying(40)(40) | ja |  | G |  |
 
 Indizes: (SitzungId, PersonId) eindeutig
+
+## SmartstatistikDimensionen
+
+Klasse: `FraktionPerfekt.Domain.Statistik.Smartstatistikdimension`
+
+| Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
+|---|---|---|---|---|---|
+| Id | uuid | ja | PK | S | Schlüssel (Zeilen-Id) |
+| Dimension | character varying(60)(60) | ja |  | S | Katalogschlüssel |
+| Reihenfolge | integer | ja |  | S |  |
+| SmartstatistikId | uuid | ja | → Smartstatistiken, Index | S | gespeicherte Statistik |
+
+Indizes: (SmartstatistikId)
+
+## SmartstatistikFilter
+
+Klasse: `FraktionPerfekt.Domain.Statistik.Smartstatistikfilter`
+
+| Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
+|---|---|---|---|---|---|
+| Id | uuid | ja | PK | S | Schlüssel (Zeilen-Id) |
+| Dimension | character varying(60)(60) | ja |  | S | Katalogschlüssel |
+| SmartstatistikId | uuid | ja | → Smartstatistiken, Index | S | gespeicherte Statistik |
+| Wert | character varying(200)(200) | ja |  | S |  |
+
+Indizes: (SmartstatistikId)
+
+## Smartstatistiken
+
+Klasse: `FraktionPerfekt.Domain.Statistik.Smartstatistik`
+
+| Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
+|---|---|---|---|---|---|
+| Id | uuid | ja | PK | S | Schlüssel (Zeilen-Id) |
+| Angelegt | timestamp with time zone | ja |  | S |  |
+| BesitzerKennung | character varying(100)(100) | ja | Index | S | Kennung der anlegenden Person |
+| Bis | date | ja |  | S |  |
+| Darstellung | character varying(20)(20) | ja |  | S |  |
+| Geteilt | boolean | ja |  | S |  |
+| Kennzahl | character varying(60)(60) | ja |  | S | Katalogschlüssel |
+| Titel | character varying(200)(200) | ja |  | S |  |
+| Von | date | ja |  | S |  |
+
+Indizes: (BesitzerKennung)
+
+## Smartstatistiklaeufe
+
+Klasse: `FraktionPerfekt.Domain.Statistik.Smartstatistiklauf`
+
+| Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
+|---|---|---|---|---|---|
+| Id | uuid | ja | PK | G | Schlüssel (Zeilen-Id) |
+| Grund | character varying(2000)(2000) |  |  | G | Ablehnungsgrund |
+| Kennung | character varying(100)(100) | ja | Index | G | fragende Person |
+| Kennzahl | character varying(60)(60) | ja | Index | G |  |
+| Probelauf | boolean | ja |  | G |  |
+| SmartstatistikId | uuid |  | → Smartstatistiken, Index | G | gespeicherte Statistik, falls aus ihr gestartet |
+| Unterdrueckt | integer | ja |  | G |  |
+| Zeilen | integer | ja |  | G |  |
+| Zeitpunkt | timestamp with time zone | ja | Index | G |  |
+
+Indizes: (SmartstatistikId); (Kennung, Kennzahl, Zeitpunkt)
+
+## SmartstatistiklaufPersonen
+
+Klasse: `FraktionPerfekt.Domain.Statistik.Smartstatistiklaufperson`
+
+| Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
+|---|---|---|---|---|---|
+| Id | uuid | ja | PK | G | Schlüssel (Zeilen-Id) |
+| Pseudonym | character varying(32)(32) | ja |  | G | Einwegwert der Person – nur Differenzschutz |
+| SmartstatistiklaufId | uuid | ja | → Smartstatistiklaeufe, Index | G | Lauf |
+
+Indizes: (SmartstatistiklaufId)
 
 ## Spenden
 

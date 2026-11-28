@@ -17,7 +17,7 @@ partial class FraktionDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261128124146_Anmeldung";
+    public override string LastMigrationId => "20261128140142_SmartStatistik";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -2459,6 +2459,161 @@ partial class FraktionDbContextModelSnapshot : ModelSnapshot
                 b.ToTable("Tops");
             });
 
+        modelBuilder.Entity("FraktionPerfekt.Domain.Statistik.Smartstatistik", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<DateTimeOffset>("Angelegt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.Property<string>("BesitzerKennung")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<DateOnly>("Bis")
+                    .HasColumnType("date");
+
+                b.Property<string>("Darstellung")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<bool>("Geteilt")
+                    .HasColumnType("boolean");
+
+                b.Property<string>("Kennzahl")
+                    .IsRequired()
+                    .HasMaxLength(60)
+                    .HasColumnType("character varying(60)");
+
+                b.Property<string>("Titel")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<DateOnly>("Von")
+                    .HasColumnType("date");
+
+                b.HasKey("Id");
+
+                b.HasIndex("BesitzerKennung");
+
+                b.ToTable("Smartstatistiken");
+            });
+
+        modelBuilder.Entity("FraktionPerfekt.Domain.Statistik.Smartstatistikdimension", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Dimension")
+                    .IsRequired()
+                    .HasMaxLength(60)
+                    .HasColumnType("character varying(60)");
+
+                b.Property<int>("Reihenfolge")
+                    .HasColumnType("integer");
+
+                b.Property<Guid>("SmartstatistikId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("SmartstatistikId");
+
+                b.ToTable("SmartstatistikDimensionen");
+            });
+
+        modelBuilder.Entity("FraktionPerfekt.Domain.Statistik.Smartstatistikfilter", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Dimension")
+                    .IsRequired()
+                    .HasMaxLength(60)
+                    .HasColumnType("character varying(60)");
+
+                b.Property<Guid>("SmartstatistikId")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Wert")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("SmartstatistikId");
+
+                b.ToTable("SmartstatistikFilter");
+            });
+
+        modelBuilder.Entity("FraktionPerfekt.Domain.Statistik.Smartstatistiklauf", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Grund")
+                    .HasMaxLength(2000)
+                    .HasColumnType("character varying(2000)");
+
+                b.Property<string>("Kennung")
+                    .IsRequired()
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<string>("Kennzahl")
+                    .IsRequired()
+                    .HasMaxLength(60)
+                    .HasColumnType("character varying(60)");
+
+                b.Property<bool>("Probelauf")
+                    .HasColumnType("boolean");
+
+                b.Property<Guid?>("SmartstatistikId")
+                    .HasColumnType("uuid");
+
+                b.Property<int>("Unterdrueckt")
+                    .HasColumnType("integer");
+
+                b.Property<int>("Zeilen")
+                    .HasColumnType("integer");
+
+                b.Property<DateTimeOffset>("Zeitpunkt")
+                    .HasColumnType("timestamp with time zone");
+
+                b.HasKey("Id");
+
+                b.HasIndex("SmartstatistikId");
+
+                b.HasIndex("Kennung", "Kennzahl", "Zeitpunkt");
+
+                b.ToTable("Smartstatistiklaeufe");
+            });
+
+        modelBuilder.Entity("FraktionPerfekt.Domain.Statistik.Smartstatistiklaufperson", b =>
+            {
+                b.Property<Guid>("Id")
+                    .HasColumnType("uuid");
+
+                b.Property<string>("Pseudonym")
+                    .IsRequired()
+                    .HasMaxLength(32)
+                    .HasColumnType("character varying(32)");
+
+                b.Property<Guid>("SmartstatistiklaufId")
+                    .HasColumnType("uuid");
+
+                b.HasKey("Id");
+
+                b.HasIndex("SmartstatistiklaufId");
+
+                b.ToTable("SmartstatistiklaufPersonen");
+            });
+
         modelBuilder.Entity("FraktionPerfekt.Domain.Termine.Besetzungsanfrage", b =>
             {
                 b.Property<Guid>("Id")
@@ -3494,6 +3649,41 @@ partial class FraktionDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("Vorgang");
             });
 
+        modelBuilder.Entity("FraktionPerfekt.Domain.Statistik.Smartstatistikdimension", b =>
+            {
+                b.HasOne("FraktionPerfekt.Domain.Statistik.Smartstatistik", null)
+                    .WithMany("Dimensionen")
+                    .HasForeignKey("SmartstatistikId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("FraktionPerfekt.Domain.Statistik.Smartstatistikfilter", b =>
+            {
+                b.HasOne("FraktionPerfekt.Domain.Statistik.Smartstatistik", null)
+                    .WithMany("Filter")
+                    .HasForeignKey("SmartstatistikId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
+        modelBuilder.Entity("FraktionPerfekt.Domain.Statistik.Smartstatistiklauf", b =>
+            {
+                b.HasOne("FraktionPerfekt.Domain.Statistik.Smartstatistik", null)
+                    .WithMany()
+                    .HasForeignKey("SmartstatistikId")
+                    .OnDelete(DeleteBehavior.SetNull);
+            });
+
+        modelBuilder.Entity("FraktionPerfekt.Domain.Statistik.Smartstatistiklaufperson", b =>
+            {
+                b.HasOne("FraktionPerfekt.Domain.Statistik.Smartstatistiklauf", null)
+                    .WithMany()
+                    .HasForeignKey("SmartstatistiklaufId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+            });
+
         modelBuilder.Entity("FraktionPerfekt.Domain.Termine.KalenderAbo", b =>
             {
                 b.HasOne("FraktionPerfekt.Domain.Personen.Person", null)
@@ -3634,6 +3824,13 @@ partial class FraktionDbContextModelSnapshot : ModelSnapshot
                 b.Navigation("RollenVersionen");
 
                 b.Navigation("Rufnummern");
+            });
+
+        modelBuilder.Entity("FraktionPerfekt.Domain.Statistik.Smartstatistik", b =>
+            {
+                b.Navigation("Dimensionen");
+
+                b.Navigation("Filter");
             });
 
         modelBuilder.Entity("FraktionPerfekt.Domain.Vertretung.Vertretungsfall", b =>

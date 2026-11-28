@@ -63,6 +63,50 @@ public static class Spalteneinstufung
                 ["UserId"] = (Spaltenart.Stammdatum, "Anmeldekonto"),
                 ["Value"] = (Spaltenart.Stammdatum, null),
             },
+            ["SmartstatistikDimensionen"] = new Dictionary<string, (Spaltenart, string?)>(StringComparer.Ordinal)
+            {
+                ["Dimension"] = (Spaltenart.Stammdatum, "Katalogschlüssel"),
+                ["Id"] = (Spaltenart.Stammdatum, "Schlüssel (Zeilen-Id)"),
+                ["Reihenfolge"] = (Spaltenart.Stammdatum, null),
+                ["SmartstatistikId"] = (Spaltenart.Stammdatum, "gespeicherte Statistik"),
+            },
+            ["SmartstatistikFilter"] = new Dictionary<string, (Spaltenart, string?)>(StringComparer.Ordinal)
+            {
+                ["Dimension"] = (Spaltenart.Stammdatum, "Katalogschlüssel"),
+                ["Id"] = (Spaltenart.Stammdatum, "Schlüssel (Zeilen-Id)"),
+                ["SmartstatistikId"] = (Spaltenart.Stammdatum, "gespeicherte Statistik"),
+                ["Wert"] = (Spaltenart.Stammdatum, null),
+            },
+            ["Smartstatistiken"] = new Dictionary<string, (Spaltenart, string?)>(StringComparer.Ordinal)
+            {
+                ["Angelegt"] = (Spaltenart.Stammdatum, null),
+                ["BesitzerKennung"] = (Spaltenart.Stammdatum, "Kennung der anlegenden Person"),
+                ["Bis"] = (Spaltenart.Stammdatum, null),
+                ["Darstellung"] = (Spaltenart.Stammdatum, null),
+                ["Geteilt"] = (Spaltenart.Stammdatum, null),
+                ["Id"] = (Spaltenart.Stammdatum, "Schlüssel (Zeilen-Id)"),
+                ["Kennzahl"] = (Spaltenart.Stammdatum, "Katalogschlüssel"),
+                ["Titel"] = (Spaltenart.Stammdatum, null),
+                ["Von"] = (Spaltenart.Stammdatum, null),
+            },
+            ["Smartstatistiklaeufe"] = new Dictionary<string, (Spaltenart, string?)>(StringComparer.Ordinal)
+            {
+                ["Grund"] = (Spaltenart.Vorgang, "Ablehnungsgrund"),
+                ["Id"] = (Spaltenart.Vorgang, "Schlüssel (Zeilen-Id)"),
+                ["Kennung"] = (Spaltenart.Vorgang, "fragende Person"),
+                ["Kennzahl"] = (Spaltenart.Vorgang, null),
+                ["Probelauf"] = (Spaltenart.Vorgang, null),
+                ["SmartstatistikId"] = (Spaltenart.Vorgang, "gespeicherte Statistik, falls aus ihr gestartet"),
+                ["Unterdrueckt"] = (Spaltenart.Vorgang, null),
+                ["Zeilen"] = (Spaltenart.Vorgang, null),
+                ["Zeitpunkt"] = (Spaltenart.Vorgang, null),
+            },
+            ["SmartstatistiklaufPersonen"] = new Dictionary<string, (Spaltenart, string?)>(StringComparer.Ordinal)
+            {
+                ["Id"] = (Spaltenart.Vorgang, "Schlüssel (Zeilen-Id)"),
+                ["Pseudonym"] = (Spaltenart.Vorgang, "Einwegwert der Person – nur Differenzschutz"),
+                ["SmartstatistiklaufId"] = (Spaltenart.Vorgang, "Lauf"),
+            },
             ["AnmeldeVerknuepfungen"] = new Dictionary<string, (Spaltenart, string?)>(StringComparer.Ordinal)
             {
                 ["LoginProvider"] = (Spaltenart.Stammdatum, "SAML bzw. OIDC"),

@@ -178,6 +178,7 @@ public sealed partial class FraktionDbContext
             b.HasIndex(x => x.PersonId);
         });
         Hilfe(modelBuilder);
+        Statistik.SmartStatistikMapping.Anwenden(modelBuilder);
     }
 
     /// <summary>Hilfe, Doku und Impressum (aus VibeVHS übernommen): Kommentare je Abschnitt, Impressum der Fraktion.</summary>

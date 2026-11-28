@@ -68,6 +68,10 @@ public static class Registrierung
         dienste.AddScoped<ITerminSpeicher>(d => d.GetRequiredService<FraktionSpeicher>());
         dienste.AddScoped<IVertretungSpeicher>(d => d.GetRequiredService<FraktionSpeicher>());
         dienste.AddScoped<INachrichtenSpeicher, NachrichtenSpeicher>();
+        dienste.AddScoped<Application.Statistik.ISmartStatistikQuelle, Statistik.SmartStatistikQuelle>();
+        dienste.AddScoped<Application.Statistik.ISmartStatistikSpeicher, Statistik.SmartStatistikSpeicher>();
+        dienste.AddSingleton(new Application.Statistik.SmartStatistikOptionen(Math.Max(2, konfiguration.GetValue("Statistik:Mindestzellgroesse", 5)),
+            Math.Max(2, konfiguration.GetValue("Statistik:MindestzellgroesseBesondere", 10))));
         dienste.AddScoped<IDaten, Daten>();
         // Briefkopf je Mandant (Name, Zusatz, Logo); die Logodatei wird je Pfad einmal gelesen
         dienste.AddScoped(d => Dokumente.BriefkopfAusMandant.Erzeugen(d.GetRequiredService<Application.Gemeinsam.IAktuellerMandant>().Mandant, basisVerzeichnis));
