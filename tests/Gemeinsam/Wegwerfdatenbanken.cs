@@ -1,5 +1,6 @@
 using System.Security.Cryptography;
 using System.Text;
+using FraktionPerfekt.Infrastructure.Anmeldung;
 using FraktionPerfekt.Infrastructure.Datenbank;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
@@ -55,7 +56,7 @@ internal static class Wegwerfdatenbanken
             }
 
             string stand;
-            await using (var probe = new FraktionDbContext(new DbContextOptionsBuilder<FraktionDbContext>().UseNpgsql(Mit("postgres", pooling: false)).Options))
+            await using (var probe = new FraktionDbContext(new DbContextOptionsBuilder<FraktionDbContext>().UseNpgsql(Mit("postgres", pooling: false)).MitAnmeldeSchema().Options))
             {
                 stand = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join(",", probe.Database.GetMigrations()))))[..16];
             }
@@ -73,7 +74,7 @@ internal static class Wegwerfdatenbanken
                 {
                     var bau = name + "_bau";
                     await Ausfuehren(admin, $"DROP DATABASE IF EXISTS \"{bau}\" WITH (FORCE)");
-                    await using (var db = new FraktionDbContext(new DbContextOptionsBuilder<FraktionDbContext>().UseNpgsql(Mit(bau, pooling: false)).Options))
+                    await using (var db = new FraktionDbContext(new DbContextOptionsBuilder<FraktionDbContext>().UseNpgsql(Mit(bau, pooling: false)).MitAnmeldeSchema().Options))
                     {
                         await db.Database.MigrateAsync();
                     }

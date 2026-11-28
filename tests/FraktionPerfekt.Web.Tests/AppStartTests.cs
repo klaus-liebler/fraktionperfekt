@@ -106,7 +106,7 @@ public sealed partial class AppStartTests : IAsyncLifetime
         using var http = new HttpClient(new HttpClientHandler { CookieContainer = new CookieContainer(), AllowAutoRedirect = true }) { BaseAddress = _adresse };
 
         // Ohne Anmeldung: Umleitung zur Anmeldung; Kalender-Abo mit falschem Token: 404.
-        (await http.GetStringAsync("", abbruch)).ShouldContain("Testanmeldung");
+        (await http.GetStringAsync("", abbruch)).ShouldContain("Übungszugang");
         (await http.GetAsync("kalender/abo/falsch.ics", abbruch)).StatusCode.ShouldBe(HttpStatusCode.NotFound);
         var beamer = await http.GetAsync("beamer/falsch", abbruch); // ohne Anmeldung erreichbar, aber nur mit gültigem Token
         beamer.StatusCode.ShouldBe(HttpStatusCode.NotFound);
@@ -115,7 +115,7 @@ public sealed partial class AppStartTests : IAsyncLifetime
         (await http.GetAsync("manifest.webmanifest", abbruch)).StatusCode.ShouldBe(HttpStatusCode.OK);
         (await http.GetAsync("sw.js", abbruch)).StatusCode.ShouldBe(HttpStatusCode.OK);
         (await http.GetAsync("offline.html", abbruch)).StatusCode.ShouldBe(HttpStatusCode.OK);
-        (await http.GetStringAsync("spiel/", abbruch)).ShouldContain("Testanmeldung"); // Easteregg nur angemeldet
+        (await http.GetStringAsync("spiel/", abbruch)).ShouldContain("Übungszugang"); // Easteregg nur angemeldet
         var impressum = await http.GetStringAsync("impressum", abbruch); // öffentlich, ohne Anmeldung
         impressum.ShouldContain("Impressum");
         impressum.ShouldContain("src=\"hymne.mp3\""); // Player für die Hymne
@@ -138,8 +138,8 @@ public sealed partial class AppStartTests : IAsyncLifetime
         var antwort = await http.PostAsync("anmelden", new FormUrlEncodedContent(new Dictionary<string, string>
         {
             ["__RequestVerificationToken"] = Token(anmelden),
-            ["_handler"] = "anmelden",
-            ["Login"] = "djoud",
+            ["_handler"] = "test",
+            ["Test"] = Uebungskonto(anmelden, "djoud"),
         }), abbruch);
         antwort.IsSuccessStatusCode.ShouldBeTrue();
 
@@ -222,7 +222,7 @@ public sealed partial class AppStartTests : IAsyncLifetime
         (await http.PostAsync("dateien/bild", Formular(png, "image.png", false), abbruch)).IsSuccessStatusCode.ShouldBeFalse();
         using (var fremd = new HttpClient { BaseAddress = _adresse })
         {
-            (await fremd.GetStringAsync(adresse, abbruch)).ShouldContain("Testanmeldung"); // ohne Anmeldung kein Bild
+            (await fremd.GetStringAsync(adresse, abbruch)).ShouldContain("Übungszugang"); // ohne Anmeldung kein Bild
         }
 
         // Helfer:innen: gesperrte Bereiche auch über die direkte Adresse nicht – mit Erklärung statt leerer Seite.
@@ -232,8 +232,8 @@ public sealed partial class AppStartTests : IAsyncLifetime
             (await helfer.PostAsync("anmelden", new FormUrlEncodedContent(new Dictionary<string, string>
             {
                 ["__RequestVerificationToken"] = Token(seite),
-                ["_handler"] = "anmelden",
-                ["Login"] = "fbaeumer",
+                ["_handler"] = "test",
+                ["Test"] = Uebungskonto(seite, "fbaeumer"),
             }), abbruch)).IsSuccessStatusCode.ShouldBeTrue();
             foreach (var gesperrt in new[] { "antraege", "sitzungen", "anfragen", "anliegen", "presse", "abstimmungen", "besetzung", "kontakte" })
             {
@@ -255,6 +255,100 @@ public sealed partial class AppStartTests : IAsyncLifetime
         }), abbruch);
         var seiteDanach = await bestaetigung.Content.ReadAsStringAsync(abbruch);
         seiteDanach.ShouldContain("Zugesagt. Danke");
+    }
+
+    /// <summary>
+    /// Anmeldung über ASP.NET Core Identity: Die Verwaltung erzeugt einen Zugangslink, die Person setzt ihr Passwort und meldet sich mit
+    /// Passwort an; für Rollen mit Verwaltungsrechten verlangt die Anmeldung danach den zweiten Faktor (Einrichtung mit QR-Code).
+    /// </summary>
+    [Fact]
+    public async Task Zugangslink_Passwort_und_Pflicht_zum_zweiten_Faktor()
+    {
+        var abbruch = TestContext.Current.CancellationToken;
+        HttpClient Neu() => new(new HttpClientHandler { CookieContainer = new CookieContainer(), AllowAutoRedirect = true }) { BaseAddress = _adresse };
+
+        using var verwaltung = Neu();
+        var anmelden = await verwaltung.GetStringAsync("anmelden", abbruch);
+        var helfer = Uebungskonto(anmelden, "fbaeumer");   // Kampagnenteam: kein zweiter Faktor nötig
+        var kalbers = Uebungskonto(anmelden, "kalbers");
+        (await verwaltung.PostAsync("anmelden", new FormUrlEncodedContent(new Dictionary<string, string>
+        {
+            ["__RequestVerificationToken"] = Token(anmelden), ["_handler"] = "test", ["Test"] = kalbers,
+        }), abbruch)).IsSuccessStatusCode.ShouldBeTrue();
+
+        async Task<string> LinkAsync(string id)
+        {
+            var seite = await verwaltung.GetStringAsync("verwaltung/zugaenge", abbruch);
+            seite.ShouldContain("Zugänge");
+            var antwort = await verwaltung.PostAsync("verwaltung/zugaenge", new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                ["__RequestVerificationToken"] = Token(seite), ["_handler"] = "link-" + id,
+            }), abbruch);
+            var html = await antwort.Content.ReadAsStringAsync(abbruch);
+            var link = Regex.Match(html, "anm-umbruch\">([^<]+)<").Groups[1].Value;
+            link.ShouldContain("zugang?konto=" + id + "#");
+            return WebUtility.HtmlDecode(link);
+        }
+
+        async Task<HttpResponseMessage> PasswortSetzenAsync(HttpClient http, string link, string passwort)
+        {
+            var uri = new Uri(link);
+            var seite = await http.GetStringAsync(uri.PathAndQuery.TrimStart('/'), abbruch);
+            return await http.PostAsync(uri.PathAndQuery.TrimStart('/'), new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                ["__RequestVerificationToken"] = Token(seite), ["_handler"] = "zugang", ["Konto"] = uri.Query.Split('=')[1],
+                ["Token"] = uri.Fragment.TrimStart('#'), ["Passwort"] = passwort, ["Passwort2"] = passwort,
+            }), abbruch);
+        }
+
+        // Kampagnenteam: Passwort über den Link, danach angemeldet; der Link gilt nur einmal
+        var link = await LinkAsync(helfer);
+        using (var person = Neu())
+        {
+            var nachLink = await PasswortSetzenAsync(person, link, "ein langes Passwort für Frieda");
+            (await nachLink.Content.ReadAsStringAsync(abbruch)).ShouldContain("Angemeldet als");
+        }
+
+        using (var zweitesMal = Neu())
+        {
+            (await (await PasswortSetzenAsync(zweitesMal, link, "noch ein langes Passwort")).Content.ReadAsStringAsync(abbruch)).ShouldContain("abgelaufen");
+        }
+
+        // Anmeldung mit Kennung und Passwort (falsch, dann richtig)
+        using (var person = Neu())
+        {
+            var seite = await person.GetStringAsync("anmelden", abbruch);
+            var falsch = await person.PostAsync("anmelden", new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                ["__RequestVerificationToken"] = Token(seite), ["_handler"] = "passwort", ["Kennung"] = "fbaeumer", ["Passwort"] = "falsch falsch falsch",
+            }), abbruch);
+            (await falsch.Content.ReadAsStringAsync(abbruch)).ShouldContain("Kennung oder Passwort stimmen nicht");
+            seite = await person.GetStringAsync("anmelden", abbruch);
+            var richtig = await person.PostAsync("anmelden", new FormUrlEncodedContent(new Dictionary<string, string>
+            {
+                ["__RequestVerificationToken"] = Token(seite), ["_handler"] = "passwort", ["Kennung"] = "fbaeumer", ["Passwort"] = "ein langes Passwort für Frieda",
+            }), abbruch);
+            (await richtig.Content.ReadAsStringAsync(abbruch)).ShouldContain("Angemeldet als");
+            (await person.GetStringAsync("konto/sicherheit", abbruch)).ShouldContain("Anmeldung und Sicherheit");
+            (await person.GetStringAsync("verwaltung/zugaenge", abbruch)).ShouldContain("Zugänge verwaltet nur die Verwaltung");
+        }
+
+        // Verwaltung (Administration): nach dem Passwort ist der zweite Faktor Pflicht – Einrichtung mit QR-Code
+        using (var admin = Neu())
+        {
+            var nachLink = await (await PasswortSetzenAsync(admin, await LinkAsync(kalbers), "ein langes Passwort für Katrin")).Content.ReadAsStringAsync(abbruch);
+            nachLink.ShouldContain("Zweiten Faktor einrichten");
+            nachLink.ShouldContain("class=\"anm-qr\" src=\"data:image/svg");
+            (await admin.GetAsync("verwaltung/zugaenge", abbruch)).RequestMessage!.RequestUri!.AbsolutePath.ShouldEndWith("/anmelden");   // noch nicht angemeldet
+        }
+    }
+
+    /// <summary>Id der Person zum Knopf des Übungszugangs (Klick-Anmeldung) mit dieser Benutzerkennung.</summary>
+    private static string Uebungskonto(string html, string kennung)
+    {
+        var id = System.Text.RegularExpressions.Regex.Match(html, "name=\"Test\" value=\"([0-9a-f-]{36})\" data-kennung=\"" + kennung + "\"").Groups[1].Value;
+        id.ShouldNotBeEmpty($"Übungszugang für {kennung}");
+        return id;
     }
 
     private static string Token(string html) => TokenMuster().Match(html).Groups[1].Value;

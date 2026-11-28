@@ -44,6 +44,51 @@ public static class Spalteneinstufung
                 ["Von"] = (Spaltenart.Vorgang, null),
                 ["ZurueckgezogenAm"] = (Spaltenart.Vorgang, null),
             },
+            ["AnmeldeClaims"] = new Dictionary<string, (Spaltenart, string?)>(StringComparer.Ordinal)
+            {
+                ["Id"] = (Spaltenart.Stammdatum, "Schlüssel (Zeilen-Id)"),
+                ["ClaimType"] = (Spaltenart.Stammdatum, "ASP.NET Core Identity (vorgegeben)"),
+                ["ClaimValue"] = (Spaltenart.Stammdatum, null),
+                ["UserId"] = (Spaltenart.Stammdatum, "Anmeldekonto"),
+            },
+            ["AnmeldePasskeys"] = new Dictionary<string, (Spaltenart, string?)>(StringComparer.Ordinal)
+            {
+                ["CredentialId"] = (Spaltenart.Stammdatum, "Schlüssel: Kennung des Passkeys (WebAuthn); Daten als JSON von ASP.NET Core Identity"),
+                ["UserId"] = (Spaltenart.Stammdatum, "Anmeldekonto"),
+            },
+            ["AnmeldeTokens"] = new Dictionary<string, (Spaltenart, string?)>(StringComparer.Ordinal)
+            {
+                ["LoginProvider"] = (Spaltenart.Stammdatum, "ASP.NET Core Identity (TOTP-Schlüssel geschützt, Wiederherstellungscodes)"),
+                ["Name"] = (Spaltenart.Stammdatum, null),
+                ["UserId"] = (Spaltenart.Stammdatum, "Anmeldekonto"),
+                ["Value"] = (Spaltenart.Stammdatum, null),
+            },
+            ["AnmeldeVerknuepfungen"] = new Dictionary<string, (Spaltenart, string?)>(StringComparer.Ordinal)
+            {
+                ["LoginProvider"] = (Spaltenart.Stammdatum, "SAML bzw. OIDC"),
+                ["ProviderDisplayName"] = (Spaltenart.Stammdatum, null),
+                ["ProviderKey"] = (Spaltenart.Stammdatum, "dauerhafte Kennung beim Identitätsdienst"),
+                ["UserId"] = (Spaltenart.Stammdatum, "Anmeldekonto"),
+            },
+            ["Anmeldekonten"] = new Dictionary<string, (Spaltenart, string?)>(StringComparer.Ordinal)
+            {
+                ["Id"] = (Spaltenart.Stammdatum, "Schlüssel = Id der Person"),
+                ["AccessFailedCount"] = (Spaltenart.Stammdatum, "Fehlversuche (Sperre)"),
+                ["ConcurrencyStamp"] = (Spaltenart.Stammdatum, null),
+                ["Email"] = (Spaltenart.Stammdatum, null),
+                ["EmailConfirmed"] = (Spaltenart.Stammdatum, null),
+                ["LetzteAnmeldung"] = (Spaltenart.Stammdatum, null),
+                ["LockoutEnabled"] = (Spaltenart.Stammdatum, null),
+                ["LockoutEnd"] = (Spaltenart.Stammdatum, "gesperrt bis"),
+                ["NormalizedEmail"] = (Spaltenart.Stammdatum, null),
+                ["NormalizedUserName"] = (Spaltenart.Stammdatum, null),
+                ["PasswordHash"] = (Spaltenart.Stammdatum, "PBKDF2 (ASP.NET Core Identity)"),
+                ["PhoneNumber"] = (Spaltenart.Stammdatum, "ungenutzt (Identity)"),
+                ["PhoneNumberConfirmed"] = (Spaltenart.Stammdatum, "ungenutzt (Identity)"),
+                ["SecurityStamp"] = (Spaltenart.Stammdatum, "Sicherheitsstempel: Änderung beendet Sitzungen"),
+                ["TwoFactorEnabled"] = (Spaltenart.Stammdatum, "TOTP eingerichtet"),
+                ["UserName"] = (Spaltenart.Stammdatum, "Benutzerkennung der Person"),
+            },
             ["Aenderungsvorschlaege"] = new Dictionary<string, (Spaltenart, string?)>(StringComparer.Ordinal)
             {
                 ["Id"] = (Spaltenart.Vorgang, "Schlüssel (Zeilen-Id)"),

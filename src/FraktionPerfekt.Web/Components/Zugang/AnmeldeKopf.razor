@@ -1,0 +1,8 @@
+@* Kopf der Anmeldeseiten (systemeigen; der Rest des Bausteins „Anmeldung“ ist in FraktionPerfekt und VibeVHS gleich). *@
+<Marke />
+<h1>@Titel</h1>
+
+@code {
+    [Parameter, EditorRequired]
+    public string Titel { get; set; } = "";
+}

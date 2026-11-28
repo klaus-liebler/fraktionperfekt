@@ -12,8 +12,14 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 
 namespace FraktionPerfekt.Infrastructure.Datenbank;
 
-public sealed partial class FraktionDbContext(DbContextOptions<FraktionDbContext> optionen) : DbContext(optionen)
+public sealed partial class FraktionDbContext(DbContextOptions<FraktionDbContext> optionen)
+    : Microsoft.AspNetCore.Identity.EntityFrameworkCore.IdentityUserContext<Anmeldung.Anmeldekonto, Guid,
+        Microsoft.AspNetCore.Identity.IdentityUserClaim<Guid>, Microsoft.AspNetCore.Identity.IdentityUserLogin<Guid>,
+        Microsoft.AspNetCore.Identity.IdentityUserToken<Guid>, Microsoft.AspNetCore.Identity.IdentityUserPasskey<Guid>>(optionen)
 {
+    /// <summary>Identity-Schema mit Passkeys (immer, auch zur Entwurfszeit der Migrationen).</summary>
+    protected override Version SchemaVersion => Microsoft.AspNetCore.Identity.IdentitySchemaVersions.Version3;
+
     public DbSet<Person> Personen => Set<Person>();
 
     public DbSet<Gremium> Gremien => Set<Gremium>();
@@ -52,6 +58,8 @@ public sealed partial class FraktionDbContext(DbContextOptions<FraktionDbContext
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         ArgumentNullException.ThrowIfNull(modelBuilder);
+        base.OnModelCreating(modelBuilder);   // ASP.NET Core Identity (Anmeldekonten, Verknüpfungen, Passkeys …)
+        Anmeldung.AnmeldeModell.Konfigurieren(modelBuilder);
 
         modelBuilder.HasCollation(Din5007Kollation.Name, locale: Din5007Kollation.Locale, provider: "icu", deterministic: true);
 

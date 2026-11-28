@@ -1,3 +1,4 @@
+using FraktionPerfekt.Infrastructure.Anmeldung;
 using FraktionPerfekt.Infrastructure.Datenbank;
 using FraktionPerfekt.Tests.Gemeinsam;
 using Microsoft.EntityFrameworkCore;
@@ -40,7 +41,7 @@ public sealed class DatenbankstandTests
         (await Stand()).Stand.ShouldBe(Standart.Fremd);
 
         var fehlt = Wegwerfdatenbanken.Mit(Wegwerfdatenbanken.Name("fp_fehlt"));
-        await using (var leer = new FraktionDbContext(new DbContextOptionsBuilder<FraktionDbContext>().UseNpgsql(fehlt).Options))
+        await using (var leer = new FraktionDbContext(new DbContextOptionsBuilder<FraktionDbContext>().UseNpgsql(fehlt).MitAnmeldeSchema().Options))
         {
             (await Datenbankstand.PruefenAsync("x", leer, ct)).Stand.ShouldBe(Standart.Neu);
         }

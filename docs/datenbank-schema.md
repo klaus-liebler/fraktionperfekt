@@ -97,6 +97,11 @@ Empfänger einer versandten Mail oder Spender auf der Quittung).
 - [Aenderungsvorschlaege](#aenderungsvorschlaege) – 10 Spalten
 - [Amtszeiten](#amtszeiten) – 9 Spalten
 - [Anfragen](#anfragen) – 13 Spalten
+- [AnmeldeClaims](#anmeldeclaims) – 4 Spalten
+- [AnmeldePasskeys](#anmeldepasskeys) – 2 Spalten
+- [AnmeldeTokens](#anmeldetokens) – 4 Spalten
+- [AnmeldeVerknuepfungen](#anmeldeverknuepfungen) – 4 Spalten
+- [Anmeldekonten](#anmeldekonten) – 16 Spalten
 - [Antraege](#antraege) – 13 Spalten
 - [AntragFassungen](#antragfassungen) – 7 Spalten
 - [AntragKommentare](#antragkommentare) – 10 Spalten
@@ -256,6 +261,79 @@ Klasse: `FraktionPerfekt.Domain.Politik.Anfrage`
 | Titel | text | ja |  | G |  |
 
 Indizes: (Status)
+
+## AnmeldeClaims
+
+Klasse: `Microsoft.AspNetCore.Identity.IdentityUserClaim`1[[System.Guid, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]`
+
+| Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
+|---|---|---|---|---|---|
+| Id | integer | ja | PK | S | Schlüssel (Zeilen-Id) |
+| ClaimType | text |  |  | S | ASP.NET Core Identity (vorgegeben) |
+| ClaimValue | text |  |  | S |  |
+| UserId | uuid | ja | → Anmeldekonten, Index | S | Anmeldekonto |
+
+Indizes: (UserId)
+
+## AnmeldePasskeys
+
+Klasse: `Microsoft.AspNetCore.Identity.IdentityUserPasskey`1[[System.Guid, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]`
+
+| Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
+|---|---|---|---|---|---|
+| CredentialId | bytea(1024) | ja | PK | S | Schlüssel: Kennung des Passkeys (WebAuthn); Daten als JSON von ASP.NET Core Identity |
+| UserId | uuid | ja | → Anmeldekonten, Index | S | Anmeldekonto |
+
+Indizes: (UserId)
+
+## AnmeldeTokens
+
+Klasse: `Microsoft.AspNetCore.Identity.IdentityUserToken`1[[System.Guid, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]`
+
+| Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
+|---|---|---|---|---|---|
+| LoginProvider | character varying(128)(128) | ja | PK | S | ASP.NET Core Identity (TOTP-Schlüssel geschützt, Wiederherstellungscodes) |
+| Name | character varying(128)(128) | ja | PK | S |  |
+| UserId | uuid | ja | PK, → Anmeldekonten | S | Anmeldekonto |
+| Value | text |  |  | S |  |
+
+## AnmeldeVerknuepfungen
+
+Klasse: `Microsoft.AspNetCore.Identity.IdentityUserLogin`1[[System.Guid, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]`
+
+| Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
+|---|---|---|---|---|---|
+| LoginProvider | character varying(128)(128) | ja | PK | S | SAML bzw. OIDC |
+| ProviderKey | character varying(128)(128) | ja | PK | S | dauerhafte Kennung beim Identitätsdienst |
+| ProviderDisplayName | text |  |  | S |  |
+| UserId | uuid | ja | → Anmeldekonten, Index | S | Anmeldekonto |
+
+Indizes: (UserId)
+
+## Anmeldekonten
+
+Klasse: `FraktionPerfekt.Infrastructure.Anmeldung.Anmeldekonto`
+
+| Spalte | Typ | Pflicht | Schlüssel/Verweis | Einstufung | Bedeutung |
+|---|---|---|---|---|---|
+| Id | uuid | ja | PK | S | Schlüssel = Id der Person |
+| AccessFailedCount | integer | ja |  | S | Fehlversuche (Sperre) |
+| ConcurrencyStamp | text |  |  | S |  |
+| Email | character varying(256)(256) |  |  | S |  |
+| EmailConfirmed | boolean | ja |  | S |  |
+| LetzteAnmeldung | timestamp with time zone |  |  | S |  |
+| LockoutEnabled | boolean | ja |  | S |  |
+| LockoutEnd | timestamp with time zone |  |  | S | gesperrt bis |
+| NormalizedEmail | character varying(256)(256) |  | Index | S |  |
+| NormalizedUserName | character varying(100)(100) |  | eindeutig | S |  |
+| PasswordHash | text |  |  | S | PBKDF2 (ASP.NET Core Identity) |
+| PhoneNumber | character varying(256)(256) |  |  | S | ungenutzt (Identity) |
+| PhoneNumberConfirmed | boolean | ja |  | S | ungenutzt (Identity) |
+| SecurityStamp | text |  |  | S | Sicherheitsstempel: Änderung beendet Sitzungen |
+| TwoFactorEnabled | boolean | ja |  | S | TOTP eingerichtet |
+| UserName | character varying(100)(100) |  |  | S | Benutzerkennung der Person |
+
+Indizes: (NormalizedEmail); (NormalizedUserName) eindeutig
 
 ## Antraege
 

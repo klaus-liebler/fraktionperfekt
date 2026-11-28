@@ -1,3 +1,4 @@
+using FraktionPerfekt.Infrastructure.Anmeldung;
 using System.Text;
 using FraktionPerfekt.Infrastructure.Datenbank;
 using Microsoft.EntityFrameworkCore;
@@ -18,7 +19,7 @@ public sealed class DatenbankArchitekturTests
     {
     };
 
-    private static FraktionDbContext Kontext() => new(new DbContextOptionsBuilder<FraktionDbContext>().UseNpgsql(Registrierung.Entwicklungsverbindung).Options);
+    private static FraktionDbContext Kontext() => new(new DbContextOptionsBuilder<FraktionDbContext>().UseNpgsql(Registrierung.Entwicklungsverbindung).MitAnmeldeSchema().Options);
 
     private static List<(string Tabelle, IReadOnlyList<IProperty> Spalten)> Modell(FraktionDbContext db)
         => db.Model.GetEntityTypes().Where(e => e.GetTableName() is not null && !e.IsOwned())

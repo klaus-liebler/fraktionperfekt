@@ -18,6 +18,12 @@
     <PackageVersion Include="Bogus" Version="35.6.5" />
     <PackageVersion Include="PDFsharp-MigraDoc" Version="6.2.4" />
     <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="11.0.0" />
+    <!-- Anmeldung (11/2026, freigegeben mit dem Zielbild Sicherheit und Betrieb): ASP.NET Core Identity, SAML 2.0 (Sustainsys, MIT),
+         OpenID Connect, QR-Code für die Authenticator-App – wie ProfOMat -->
+    <PackageVersion Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" Version="11.0.0" />
+    <PackageVersion Include="Sustainsys.Saml2.AspNetCore2" Version="2.11.2" />
+    <PackageVersion Include="Microsoft.AspNetCore.Authentication.OpenIdConnect" Version="11.0.0" />
+    <PackageVersion Include="QRCoder" Version="1.6.0" />
     <PackageVersion Include="xunit.v3" Version="4.0.3" />
     <PackageVersion Include="Shouldly" Version="4.3.0" />
   </ItemGroup>

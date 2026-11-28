@@ -31,6 +31,11 @@
     --rz-primary-dark: #141D29;
     --rz-primary-darker: #0B1119;
     --rz-text-font-family: var(--fp-font);
+    /* Baustein „Anmeldung“ (anmeldung.css) */
+    --anm-text: var(--fp-fg); --anm-leise: var(--fp-muted); --anm-flaeche: var(--fp-surface); --anm-linie: var(--fp-line);
+    --anm-akzent: var(--fp-accent); --anm-akzent-hell: var(--fp-rhoendorf-hell); --anm-akzent-schwach: var(--fp-accent-weak); --anm-akzent-text: var(--fp-accent-fg);
+    --anm-gut: var(--fp-good); --anm-gut-schwach: var(--fp-good-weak); --anm-warn: var(--fp-warn); --anm-warn-schwach: var(--fp-warn-weak);
+    --anm-krit: var(--fp-crit); --anm-krit-schwach: var(--fp-crit-weak); --anm-schrift: var(--fp-font); --anm-mono: var(--fp-mono);
 }
 
 * { box-sizing: border-box; }

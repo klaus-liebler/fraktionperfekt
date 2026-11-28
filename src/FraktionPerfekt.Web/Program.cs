@@ -9,9 +9,8 @@ using FraktionPerfekt.Domain.Personen;
 using FraktionPerfekt.Infrastructure;
 using FraktionPerfekt.Infrastructure.Datenbank;
 using FraktionPerfekt.Web.Components;
+using FraktionPerfekt.Web.Anmeldung;
 using FraktionPerfekt.Web.Sicherheit;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc;
 using Radzen;
@@ -34,16 +33,11 @@ builder.Services.AddSerilog((dienste, log) => log
 builder.Services.AddRazorComponents().AddInteractiveServerComponents();
 builder.Services.AddRadzenComponents();
 
-// Anmeldung: vorerst Testanmeldung (Konto + Rolle wählen). Später Passkeys mit Anmeldelink per Mail als Rückfall.
-builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
-    .AddCookie(o =>
-    {
-        o.LoginPath = "/anmelden";
-        o.AccessDeniedPath = "/anmelden";
-        o.Cookie.Name = "fraktionperfekt.anmeldung";
-        o.ExpireTimeSpan = TimeSpan.FromDays(14);
-        o.SlidingExpiration = true;
-    });
+// Anmeldung: ASP.NET Core Identity (gemeinsamer Baustein „Anmeldung“): SAML, OIDC, Passwort + TOTP, Passkey – je Instanz freischaltbar
+// (Abschnitt „Anmeldung“); Klick-Anmeldung ohne Passwort nur in der Übungsinstanz bzw. in der Entwicklung.
+var schluesselOrdner = Path.Combine(builder.Environment.ContentRootPath, builder.Configuration["Speicher:Schluessel"] ?? "data/schluessel");
+builder.Services.AddAnmeldung<FraktionDbContext, FraktionBruecke>(builder.Configuration, schluesselOrdner, "fraktionperfekt",
+    builder.Configuration["Fraktion:OeffentlicheAdresse"] ?? "http://localhost:5290/", FraktionBruecke.AktiveRolleUebernehmen);
 builder.Services.AddAuthorization();
 builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddHttpContextAccessor();
@@ -83,8 +77,7 @@ builder.Services
 // Schlüssel für Anmelde-Cookies dauerhaft im Datenverzeichnis halten, damit ein Neustart niemanden abmeldet.
 builder.Services.AddDataProtection()
     .SetApplicationName("FraktionPerfekt")
-    .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(builder.Environment.ContentRootPath,
-        builder.Configuration["Speicher:Schluessel"] ?? "data/schluessel")));
+    .PersistKeysToFileSystem(new DirectoryInfo(schluesselOrdner));
 
 // Betrieb hinter nginx (Testsystem): Proxy-Header nur von Loopback bzw. konfigurierten Netzen, nur der eigene Host.
 var hinterProxy = builder.Configuration.GetValue("ReverseProxy:Aktiv", false);
@@ -108,15 +101,6 @@ if (hinterProxy)
     });
 }
 
-// Sicherheitsstand: Es gibt nur die Testanmeldung (Konto wählen, kein Passwort). Außerhalb der Entwicklung startet die Anwendung
-// deshalb nur, wenn das bewusst erlaubt ist (Testsystem hinter dem Zugangspasswort von nginx), siehe docs/deploy.md.
-if (!builder.Environment.IsDevelopment() && !builder.Configuration.GetValue("Anmeldung:TestanmeldungErlaubt", false))
-{
-    throw new InvalidOperationException(
-        "Nur Testanmeldung vorhanden (ohne Passwort). Start außerhalb der Entwicklung nur mit Anmeldung:TestanmeldungErlaubt=true "
-        + "und vorgeschaltetem Zugangsschutz (nginx Basic Auth), siehe docs/deploy.md.");
-}
-
 var app = builder.Build();
 
 if (args.Contains("--datenbankstand"))
@@ -133,6 +117,22 @@ if (args.Contains("--datenbankstand"))
 }
 
 await DatenbankInitialisierung.InitialisierenAsync(app.Services);
+
+if (Array.IndexOf(args, "--zugangslink") is var stelle and >= 0)
+{
+    // Ersten Zugang auf einem neuen Server erzeugen (ohne Oberfläche): Link zum Passwort-Setzen für eine Benutzerkennung, Standardmandant.
+    await using var bereich = app.Services.CreateAsyncScope();
+    var kennung = stelle + 1 < args.Length ? args[stelle + 1] : "";
+    if (await bereich.ServiceProvider.GetRequiredService<IAnmeldeBruecke>().KontoNachKennungAsync(kennung) is not { Aktiv: true } fach)
+    {
+        Console.Error.WriteLine($"Keine aktive Person mit der Benutzerkennung „{kennung}“ und einer Rolle.");
+        return 2;
+    }
+
+    var link = await bereich.ServiceProvider.GetRequiredService<Zugaenge>().ZugangslinkAsync(fach.Id);
+    Console.WriteLine(new Uri(new Uri(app.Configuration["Fraktion:OeffentlicheAdresse"] ?? "http://localhost:5290/"), link));
+    return 0;
+}
 
 if (app.Configuration.GetValue("Demodaten:Anlegen", false))
 {
@@ -181,6 +181,7 @@ app.UseRateLimiter();
 app.UseSerilogRequestLogging();
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseRequestLocalization("de-DE");
+app.UseAnmeldung();
 app.UseAuthentication();
 app.UseAuthorization();
 app.UseAntiforgery();
@@ -191,23 +192,18 @@ app.MapStaticAssets();
 app.MapGet("/gesund", async (FraktionDbContext db) => await db.Database.CanConnectAsync()
     ? Results.Text("ok")
     : Results.Text("Datenbank nicht erreichbar", statusCode: StatusCodes.Status503ServiceUnavailable)).AllowAnonymous().DisableRateLimiting();
-app.MapPost("/abmelden", async (HttpContext http) =>
-{
-    await http.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
-    return Results.LocalRedirect("~/anmelden");
-});
+app.MapAnmeldung();
 app.MapPost("/rolle-wechseln", async (HttpContext http, [FromForm] string rolle, [FromForm] string? zurueck, IAuditProtokoll protokoll,
     FraktionDbContext db) =>
 {
-    if (!Enum.TryParse<Rolle>(rolle, out var neueRolle)
-        || MockAnmeldung.RolleWechseln(http.User, neueRolle, CookieAuthenticationDefaults.AuthenticationScheme) is not { } neu)
+    if (!Enum.TryParse<Rolle>(rolle, out var neueRolle) || MockAnmeldung.AlsBenutzer(http.User)?.Rollen.Contains(neueRolle) != true)
     {
         return Results.Forbid();
     }
 
     await protokoll.ProtokollierenAsync("Anmeldung.RolleGewechselt", $"Aktive Rolle gewechselt zu {neueRolle.Anzeigename()}");
     await db.SaveChangesAsync();
-    await http.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, neu);
+    await AnmeldeEndpunkte.ClaimsErsetzenAsync(http, MockAnmeldung.RollenClaim, [neueRolle.ToString()]);
     return Results.LocalRedirect("~/" + Ruecksprung.Lokal(zurueck));
 }).RequireAuthorization();
 

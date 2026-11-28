@@ -29,8 +29,17 @@ cd C:\repos\fraktionperfekt
 dotnet run --project src\FraktionPerfekt.Web --launch-profile http
 ```
 
-Dann <http://localhost:5290> öffnen und bei der **Testanmeldung** ein Konto wählen. Wer mehrere Rollen hat, wechselt die
-aktive Rolle oben rechts. Die schlanke Handy-Ansicht liegt unter <http://localhost:5290/handy>.
+Dann <http://localhost:5290> öffnen und beim **Übungszugang** ein Konto wählen (Klick-Anmeldung, nur in der Entwicklung mit
+`Anmeldung:TestanmeldungErlaubt` und in der Übungsinstanz). Wer mehrere Rollen hat, wechselt die aktive Rolle oben rechts.
+
+**Anmeldung** (seit 11/2026, ASP.NET Core Identity, gemeinsamer Baustein mit VibeVHS, Vorbild ProfOMat und Podium): Verfahren je Instanz
+als Kacheln – SAML 2.0 (`Saml__IdpEntityId`), OpenID Connect (`Oidc__Authority`, `Oidc__ClientId`), Kennung + Passwort, Passkey
+(`Anmeldung__Verfahren`, ohne Angabe Passwort und Passkey plus konfiguriertes SSO). Administration, Vorstand und Kassier brauchen einen
+zweiten Faktor (Authenticator-App; bei SSO genügt der Nachweis des Identitätsdienstes). Zugänge vergibt die Administration unter
+**Zugänge** per Zugangslink (Passwort setzen, einmal gültig); den ersten Zugang auf einem neuen Server erzeugt
+`FraktionPerfekt.Web --zugangslink <kennung>`. Jede Person verwaltet Passwort, zweiten Faktor, Passkeys und Verknüpfungen unter
+**Anmeldung und Sicherheit**. Code: `src/FraktionPerfekt.Web/Anmeldung` (Brücke zum Fachmodell: `FraktionBruecke.cs`),
+Seiten `Components/Zugang`. Die schlanke Handy-Ansicht liegt unter <http://localhost:5290/handy>.
 
 Vorher einmal die Datenbank starten: `docker compose -f deploy/docker-compose.yml up -d` (PostgreSQL 17 auf 127.0.0.1:5442, seit
 25.11.2026; vorher SQLite). Beim ersten Start legt die Anwendung die Datenbank `fraktionperfekt` an (Migrationen automatisch).
@@ -365,8 +374,8 @@ Nicht verwenden: QuestPDF, Nager.Date, MediatR, AutoMapper, FluentAssertions. Ve
 
 ## Offen / nächste Schritte
 
-- **Echte Anmeldung** (Passkeys, Anmeldelink per Mail) statt Testanmeldung; Sicherheitsprüfung vor dem Echtbetrieb
-  (in Stufe 2 bewusst ausgeklammert).
+- ~~Echte Anmeldung~~ (11/2026: Identity mit SAML, OIDC, Passwort + TOTP, Passkey); offen: Anmeldelink per Mail als Rückfall,
+  Sicherheitsprüfung vor dem Echtbetrieb.
 - **Echte Mail** (SMTP-Adapter); Web Push, OParl, WebDAV/Nextcloud sind als echte Adapter vorhanden, aber nur gegen
   Testdaten geprüft: OParl-Freischaltung beim Grevener RIS, Nextcloud-Zugang und VAPID-Kontakt klären.
 - **Echte KI** als weiterer Adapter für `IKiAssistent` (Anbieter mit AVV oder selbst gehostet); bisher regelbasierter Mock.

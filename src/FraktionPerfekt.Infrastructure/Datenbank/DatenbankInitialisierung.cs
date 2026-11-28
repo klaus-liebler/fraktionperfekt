@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Npgsql;
+using FraktionPerfekt.Infrastructure.Anmeldung;
 
 namespace FraktionPerfekt.Infrastructure.Datenbank;
 
@@ -29,5 +30,5 @@ public static class DatenbankInitialisierung
 internal sealed class DesignZeitFabrik : Microsoft.EntityFrameworkCore.Design.IDesignTimeDbContextFactory<FraktionDbContext>
 {
     public FraktionDbContext CreateDbContext(string[] args)
-        => new(new DbContextOptionsBuilder<FraktionDbContext>().UseNpgsql(Registrierung.Entwicklungsverbindung).Konfigurieren(false).Options);
+        => new(new DbContextOptionsBuilder<FraktionDbContext>().UseNpgsql(Registrierung.Entwicklungsverbindung).Konfigurieren(false).MitAnmeldeSchema().Options);
 }

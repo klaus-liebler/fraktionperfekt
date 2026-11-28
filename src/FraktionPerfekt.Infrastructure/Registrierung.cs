@@ -61,6 +61,8 @@ public static class Registrierung
                 Datenbankverbindung(standard, d.GetRequiredService<Application.Gemeinsam.IAktuellerMandant>().Mandant.Datenbank).ConnectionString,
                 n => n.MigrationsHistoryTable("__EFMigrationsHistory"))
             .Konfigurieren(strengeAbfragepruefung));
+        // Identity-Tabellen (Anmeldung) mit Passkeys: Schemaversion für jeden Kontext aus diesen Diensten, auch ohne Web-Anmeldung (Tests, Werkzeuge)
+        dienste.Configure<Microsoft.AspNetCore.Identity.IdentityOptions>(o => o.Stores.SchemaVersion = Microsoft.AspNetCore.Identity.IdentitySchemaVersions.Version3);
         dienste.AddScoped<FraktionSpeicher>();
         dienste.AddScoped<IStammdatenSpeicher>(d => d.GetRequiredService<FraktionSpeicher>());
         dienste.AddScoped<ITerminSpeicher>(d => d.GetRequiredService<FraktionSpeicher>());

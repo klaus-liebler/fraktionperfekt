@@ -60,7 +60,11 @@
                         }
                         <a href="hilfe" class="fp-link" title="Bedienung, Abläufe Schritt für Schritt, geführte Touren">Hilfe</a>
                         <a href="einstellungen" class="fp-link" title="Persönliche Ansprache (Du/Sie, Begrüßung)">Einstellungen</a>
-                        <a href="anmelden" class="fp-link" title="Mit einem anderen Testkonto anmelden">Konto wechseln</a>
+                        <a href="konto/sicherheit" class="fp-link" data-enhance-nav="false" title="Passwort, zweiter Faktor, Passkeys, verknüpfte Identitätsdienste">Anmeldung und Sicherheit</a>
+                        @if (benutzer?.Rollen.Contains(Rolle.Administration) == true)
+                        {
+                            <a href="verwaltung/zugaenge" class="fp-link" data-enhance-nav="false" title="Zugangslinks, zweiter Faktor, Sperren">Zugänge</a>
+                        }
                         <form method="post" action="abmelden" class="fp-inline">
                             <AntiforgeryToken />
                             <button type="submit" class="fp-linkbutton">Abmelden</button>
