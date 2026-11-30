@@ -3,7 +3,7 @@ using FraktionPerfekt.Domain.Personen;
 
 namespace FraktionPerfekt.Domain.Tests;
 
-/// <summary>Kontakte nach VibeVHS: mehrere Adressen, E-Mails und Rufnummern mit Art und „bevorzugt“, zeitlich gültig; Einwilligungen.</summary>
+/// <summary>Kontakte nach VhsPerfekt: mehrere Adressen, E-Mails und Rufnummern mit Art und „bevorzugt“, zeitlich gültig; Einwilligungen.</summary>
 public sealed class PersonKontakteTests
 {
     private static readonly DateTimeOffset Anlage = new(2025, 11, 1, 9, 0, 0, TimeSpan.Zero);

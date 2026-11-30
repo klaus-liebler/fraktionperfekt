@@ -5,7 +5,7 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace FraktionPerfekt.Infrastructure.Tests;
 
-/// <summary>Kommentare zu Konzept/Hilfe/Doku und Impressum (aus VibeVHS übernommen): Rechte im Dienst, Fäden, Namen zur Laufzeit.</summary>
+/// <summary>Kommentare zu Konzept/Hilfe/Doku und Impressum (aus VhsPerfekt übernommen): Rechte im Dienst, Fäden, Namen zur Laufzeit.</summary>
 public sealed class DokumentationTests
 {
     [Fact]

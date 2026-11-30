@@ -15,7 +15,7 @@ public sealed record Kommentarfaden(KommentarZeile Start, IReadOnlyList<Kommenta
 
 /// <summary>
 /// Kommentare zu Hilfe, Konzept und Doku (Administration und Vorstand) sowie das Impressum (Administration).
-/// Rechte werden hier geprüft, nicht nur in der Oberfläche (übernommen aus VibeVHS, dort FA-159/FA-160).
+/// Rechte werden hier geprüft, nicht nur in der Oberfläche (übernommen aus VhsPerfekt, dort FA-159/FA-160).
 /// </summary>
 public sealed class DokumentationDienst(IDaten daten, IStammdatenSpeicher stammdaten, IAuditProtokoll protokoll, IAktuellerBenutzer benutzer, TimeProvider uhr)
 {

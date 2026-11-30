@@ -2,7 +2,7 @@
 
 Stand: 24.11.2026 · Vergleich SchoolCraft `main` (3e8d226) mit FraktionPerfekt `main` (9d08300, lokal) · **Klaus hat am 24.11.2026 die Punkte 1 bis 12 freigegeben** (13 und 14 nicht); Umsetzungsstand je Punkt unten unter „Umgesetzt“.
 
-Gleicher Aufbau wie der Rückport nach VibeVHS (`rueckport-schoolcraft.md`). Für FraktionPerfekt gilt anders: kleine Nutzerzahl
+Gleicher Aufbau wie der Rückport nach VhsPerfekt (`rueckport-schoolcraft.md`). Für FraktionPerfekt gilt anders: kleine Nutzerzahl
 (18 Ratsmitglieder, 32 sachkundige Bürger:innen, Kampagnenteam), überwiegend **Handy**, Handy-Seiten statisch gerendert,
 **EF-Migrationen** (nur zusätzliche Migrationen, Testsystem-Datenbank bleibt erhalten), Mandanten mit je eigener SQLite-Datei schon vorbereitet.
 
@@ -113,7 +113,7 @@ Antragsabstimmung mit weniger als 3 Stimmen gilt als nicht angenommen (Antrag �
 
 - **SchoolCraft:** `Fachregeln/Unscharf.cs` (rein, deterministisch: ä = ae, ß/ss, Akzente, ein Tippfehler, ab 8 Buchstaben zwei, Bewertung 0–100) und Baustein `Personenauswahl.razor`.
 - **FraktionPerfekt heute:** Suche per `Contains` – „Nienteidt“ oder „Kuehlert“ finden nichts. Betroffen: Personen, Kontakte, Bürgeranliegen, Zuweisung von Aufgaben und Themenpaten.
-- **Anpassung:** einfacher als in VibeVHS: Personen und Kontakte liegen ohnehin im Speicher, also `Unscharf` direkt übernehmen, kein SQL-Umbau.
+- **Anpassung:** einfacher als in VhsPerfekt: Personen und Kontakte liegen ohnehin im Speicher, also `Unscharf` direkt übernehmen, kein SQL-Umbau.
 - **Aufwand:** S.
 - **Umgesetzt (24.11.2026) ✅:** `Unscharf.cs` unverändert nach `Domain/Gemeinsam` übernommen. Globale Suche (Personen sortiert nach Bewertung,
   Bürgeranliegen auch über den Namen), Kontaktsuche (ganze Zeile unscharf, beste zuerst) und ein Baustein `Personenwahl` (Radzen-Auswahl mit

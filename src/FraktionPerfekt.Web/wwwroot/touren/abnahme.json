@@ -1,5 +1,5 @@
 {
-  "beschreibung": "Geführte Touren nach docs/abnahme-gesamt.md (Abnahme- und Schulungsmodus, tour.js, aus VibeVHS übernommen). Ziele über sichtbaren Text oder Feldbeschriftung. Geprüft mit tests/Touren/tourpruefung.mjs.",
+  "beschreibung": "Geführte Touren nach docs/abnahme-gesamt.md (Abnahme- und Schulungsmodus, tour.js, aus VhsPerfekt übernommen). Ziele über sichtbaren Text oder Feldbeschriftung. Geprüft mit tests/Touren/tourpruefung.mjs.",
   "touren": [
     {
       "id": "f01-heute-vertretung",

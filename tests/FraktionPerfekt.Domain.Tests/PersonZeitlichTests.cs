@@ -3,7 +3,7 @@ using FraktionPerfekt.Domain.Personen;
 
 namespace FraktionPerfekt.Domain.Tests;
 
-/// <summary>Person = Identität; Name, Anrede, Kontakte und Funktion gelten zeitlich (bitemporal), wie in VibeVHS.</summary>
+/// <summary>Person = Identität; Name, Anrede, Kontakte und Funktion gelten zeitlich (bitemporal), wie in VhsPerfekt.</summary>
 public sealed class PersonZeitlichTests
 {
     private static readonly DateTimeOffset Anlage = new(2025, 11, 1, 9, 0, 0, TimeSpan.Zero);

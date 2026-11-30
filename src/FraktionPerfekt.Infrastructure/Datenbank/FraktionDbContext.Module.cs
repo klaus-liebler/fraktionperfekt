@@ -181,7 +181,7 @@ public sealed partial class FraktionDbContext
         Statistik.SmartStatistikMapping.Anwenden(modelBuilder);
     }
 
-    /// <summary>Hilfe, Doku und Impressum (aus VibeVHS übernommen): Kommentare je Abschnitt, Impressum der Fraktion.</summary>
+    /// <summary>Hilfe, Doku und Impressum (aus VhsPerfekt übernommen): Kommentare je Abschnitt, Impressum der Fraktion.</summary>
     private static void Hilfe(ModelBuilder modelBuilder)
     {
         Einfach<Domain.Dokumentation.Kommentar>(modelBuilder, "Kommentare", b =>

@@ -4,7 +4,7 @@ namespace FraktionPerfekt.Web.Sicherheit;
 
 /// <summary>
 /// Sicherheitsheader (OWASP Secure Headers) und Rate-Limits für die ohne Anmeldung erreichbaren Pfade (Anmeldung,
-/// Kalender-Abo). Übernommen aus VibeVHS; einstellbar über <c>Sicherheit:RateLimitProMinute</c>.
+/// Kalender-Abo). Übernommen aus VhsPerfekt; einstellbar über <c>Sicherheit:RateLimitProMinute</c>.
 /// </summary>
 internal static class Sicherheitsheader
 {

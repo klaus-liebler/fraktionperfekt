@@ -1,4 +1,4 @@
-/* FraktionPerfekt – Gestaltung (Aufbau wie VibeVHS, Farben siehe :root) */
+/* FraktionPerfekt – Gestaltung (Aufbau wie VhsPerfekt, Farben siehe :root) */
 /*
  * Farben und Schrift ZENTRAL hier (Markenfarben austauschbar, auch das Radzen-Theme liest sie).
  * Angelehnt an das Corporate Design der CDU (seit 2023): Grundfarbe „Cadenabbia“ (helles Türkis), Ergänzung „Rhöndorf“
@@ -467,7 +467,7 @@ a.fp-kampagne h2 { margin: 0; }
 .fp-ticket:hover { border-color: var(--rz-primary, #1f5fa8); }
 .fp-kommentar { border-left: 3px solid var(--rz-base-300, #e5e7eb); padding: 2px 0 2px 10px; margin: 8px 0; }
 
-/* Hilfe, Doku, Impressum und Touren – aus VibeVHS übernommen */
+/* Hilfe, Doku, Impressum und Touren – aus VhsPerfekt übernommen */
 /* Fußzeilen mit Impressum */
 .fp-leer { flex-wrap: wrap; align-content: flex-start; }
 .fp-leer-fuss { flex-basis: 100%; text-align: center; padding: 16px 0 0; }

@@ -3,7 +3,7 @@ using FraktionPerfekt.Domain.Personen;
 
 namespace FraktionPerfekt.Domain.Tests;
 
-/// <summary>Datenbank-Regeln (aus VibeVHS): bitemporale Beispiele, Namen nach Regel 7, Merkmale statt Kopien.</summary>
+/// <summary>Datenbank-Regeln (aus VhsPerfekt): bitemporale Beispiele, Namen nach Regel 7, Merkmale statt Kopien.</summary>
 public sealed class DatenbankRegelnTests
 {
     private static DateTimeOffset Am(int j, int m, int t) => new(j, m, t, 10, 0, 0, TimeSpan.Zero);

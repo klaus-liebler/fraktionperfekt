@@ -11,7 +11,7 @@ namespace FraktionPerfekt.Application.Aufgaben;
 
 public sealed record AufgabeZeile(Aufgabe Aufgabe, string? Bearbeitet, bool Ueberfaellig, Freigabe Uebernehmen, Freigabe Erledigen, Freigabe ZurueckInKorb);
 
-/// <summary>Aufgabenlisten aus Sicht der angemeldeten Person (wie „Was steht an?“ in VibeVHS).</summary>
+/// <summary>Aufgabenlisten aus Sicht der angemeldeten Person (wie „Was steht an?“ in VhsPerfekt).</summary>
 public sealed record Aufgabenuebersicht(
     IReadOnlyList<AufgabeZeile> Meine,
     IReadOnlyList<AufgabeZeile> Korb,

@@ -1,4 +1,4 @@
-// Abnahme- und Schulungsmodus: geführte Touren mit Sprechblasen direkt an der Oberfläche (aus VibeVHS übernommen).
+// Abnahme- und Schulungsmodus: geführte Touren mit Sprechblasen direkt an der Oberfläche (aus VhsPerfekt übernommen).
 //
 // Touren stehen in touren/abnahme.json. Ein Schritt zeigt auf ein Element (über sichtbaren Text, Feldbeschriftung oder CSS),
 // erklärt, was zu tun ist, und geht weiter, sobald die Person es getan hat:

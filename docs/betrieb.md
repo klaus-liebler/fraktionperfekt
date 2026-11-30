@@ -1,6 +1,6 @@
 # Betrieb: Sicherung und Wiederherstellung
 
-Übernommen aus VibeVHS, angepasst auf FraktionPerfekt.
+Übernommen aus VhsPerfekt, angepasst auf FraktionPerfekt.
 
 ## Datensicherung (PostgreSQL, seit 25.11.2026)
 

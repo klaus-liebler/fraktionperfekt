@@ -15,7 +15,7 @@ public sealed record Dokument(string Schluessel, string Titel, string Gruppe, st
     public string Adresse => Schluessel == Dokumentkatalog.Hilfe ? "hilfe" : $"dokumentation/{Schluessel}";
 }
 
-/// <summary>Welche Dokumente die Anwendung zeigt, wer sie lesen darf, und das Laden (mit Zwischenspeicher je Dateistand). Aus VibeVHS übernommen.</summary>
+/// <summary>Welche Dokumente die Anwendung zeigt, wer sie lesen darf, und das Laden (mit Zwischenspeicher je Dateistand). Aus VhsPerfekt übernommen.</summary>
 public sealed class Dokumentkatalog
 {
     public const string Hilfe = "hilfe";

@@ -18,7 +18,7 @@ public enum Kontaktbereich
 }
 
 /// <summary>
-/// Eine Postadresse einer Person (nach VibeVHS). Mehrere Adressen sind möglich; jede hat eine feste <see cref="AdressId"/>, ihre
+/// Eine Postadresse einer Person (nach VhsPerfekt). Mehrere Adressen sind möglich; jede hat eine feste <see cref="AdressId"/>, ihre
 /// Versionen bilden eine Reihe (Änderung ab Datum, Korrektur, Aufgabe nach Umzug). „Bevorzugt“ = Adresse für Briefe.
 /// </summary>
 public sealed class Postadresse : BitemporaleVersion<Postadresse>
@@ -93,7 +93,7 @@ public enum Messagingdienst
     WhatsApp = 8,
 }
 
-/// <summary>Telefon- bzw. Messaging-Nummer mit Einwilligung (Messaging) und Kennzeichen „bevorzugt“ (nach VibeVHS).</summary>
+/// <summary>Telefon- bzw. Messaging-Nummer mit Einwilligung (Messaging) und Kennzeichen „bevorzugt“ (nach VhsPerfekt).</summary>
 public sealed class Rufnummer : BitemporaleVersion<Rufnummer>
 {
     private Rufnummer() => Nummer = string.Empty;
@@ -190,7 +190,7 @@ public sealed class EMailAdresse : BitemporaleVersion<EMailAdresse>
         => new(AdressId, Bereich, Adresse, Bevorzugt, gueltigVon, gueltigBis, erfassung);
 }
 
-/// <summary>Wofür eine Einwilligung gilt. VibeVHS kennt Kursorganisation, Werbung und Fotos; für eine Fraktion passen diese drei.</summary>
+/// <summary>Wofür eine Einwilligung gilt. VhsPerfekt kennt Kursorganisation, Werbung und Fotos; für eine Fraktion passen diese drei.</summary>
 public enum Einwilligungszweck
 {
     /// <summary>Kontaktdaten (Adressen, Rufnummern, E-Mails) sind für alle in der Fraktion sichtbar, nicht nur für Geschäftsführung und die Person selbst.</summary>
@@ -203,7 +203,7 @@ public enum Einwilligungszweck
     Fotos,
 }
 
-/// <summary>Einwilligung je Zweck (DSGVO), zeitlich versioniert: erteilt oder nicht erteilt/widerrufen (nach VibeVHS).</summary>
+/// <summary>Einwilligung je Zweck (DSGVO), zeitlich versioniert: erteilt oder nicht erteilt/widerrufen (nach VhsPerfekt).</summary>
 public sealed class Einwilligung : BitemporaleVersion<Einwilligung>
 {
     private Einwilligung()

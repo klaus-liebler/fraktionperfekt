@@ -2,7 +2,7 @@
 
 Die Handy-Seiten (`/handy`) funktionieren auch über `http://<PC>:5290`. Für „Zum Startbildschirm hinzufügen“ (PWA),
 später Service Worker und Web Push verlangt der Handy-Browser aber **HTTPS**. Dafür gibt es das Startprofil **`lan`**
-(wie in VibeVHS):
+(wie in VhsPerfekt):
 
 - Die Anwendung lauscht mit HTTPS auf allen Netzwerkschnittstellen, Port **7290**.
 - Das Zertifikat ist selbst erzeugt und liegt außerhalb des Repos unter `%USERPROFILE%\.fraktionperfekt\lan`.

@@ -1,6 +1,6 @@
 # Bereitstellung auf dem Webserver (Testsystem)
 
-Ziel: **https://liebler.iui.hs-osnabrueck.de/fraktionperfekt/** auf demselben Server wie VibeVHS, ProfOMat und Podium. Ausgerollt wird
+Ziel: **https://liebler.iui.hs-osnabrueck.de/fraktionperfekt/** auf demselben Server wie VhsPerfekt, ProfOMat und Podium. Ausgerollt wird
 mit dem **gemeinsamen Deploy-Kit** in `deploy/server` (in allen vier Systemen gleich, Beschreibung:
 [`deploy/server/README.md`](../deploy/server/README.md)); FraktionPerfekt-eigen sind nur `konfiguration.env`, `umgebung.kit`,
 `umgebung.beispiel` und `nginx/locations.conf`. Drei Betriebsarten (framework-abhängig mit der gemeinsamen ASP.NET-Core-Runtime 11,
@@ -9,7 +9,7 @@ self-contained, Docker), Datenbank PostgreSQL 17 im eigenen Container, nginx dav
 | | FraktionPerfekt |
 |---|---|
 | Pfad | `/fraktionperfekt` |
-| Kestrel bzw. Container | `127.0.0.1:5081` (VibeVHS 5080, ProfOMat 5082, Podium 5090) |
+| Kestrel bzw. Container | `127.0.0.1:5081` (VhsPerfekt 5080, ProfOMat 5082, Podium 5090) |
 | Programm | `/opt/fraktionperfekt` (vorige Version: `/opt/fraktionperfekt.vorher`); Docker: `/opt/fraktionperfekt-docker/compose.yml` |
 | Datenbank | Container `fraktionperfekt-db` (postgres:17), nur `127.0.0.1:5442`; je Mandant bzw. Übungsinstanz eine Datenbank |
 | Daten | `/var/lib/fraktionperfekt` (`dateien/`, `schluessel/` – beide mitgesichert) |

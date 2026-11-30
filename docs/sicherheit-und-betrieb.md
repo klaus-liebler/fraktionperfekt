@@ -26,7 +26,7 @@ Gesundheitsdaten. Deshalb ist der heutige Stand **ein Testsystem hinter einem Zu
 | Punkt | Stand | Umsetzung / offen |
 |---|---|---|
 | Nur intern / VPN | ⚠️ | Kein VPN, aber alles hinter Basic Auth (`deploy/server/nginx/fraktionperfekt-locations.conf`). Ohne Passwort nur Kalender-Abos (Token, widerrufbar) und `/gesund`. |
-| Host-Firewall | ✅ | ufw: 80/443 offen, SSH nur aus dem VPN (VibeVHS-Kit, Schritt 07). |
+| Host-Firewall | ✅ | ufw: 80/443 offen, SSH nur aus dem VPN (VhsPerfekt-Kit, Schritt 07). |
 | Kestrel nur lokal | ✅ | `127.0.0.1:5081` (`fraktionperfekt.service`). |
 | Datenbank nicht im Netz | ✅ | SQLite-Datei in `/var/lib/fraktionperfekt`. |
 
@@ -74,7 +74,7 @@ Gesundheitsdaten. Deshalb ist der heutige Stand **ein Testsystem hinter einem Zu
 | Ausrollen | ✅ | `deploy/server/deploy.ps1` mit Sicherung, Gesundheitsprüfung, Rückweg; bricht ab, wenn Passwortdatei, nginx-Einbindung oder Freigabe fehlen. **Kein Docker.** |
 | Datenbankschema | ⚠️ | `EnsureCreated` mit Prüfwert, **keine EF-Migrationen**. |
 | Sicherung | ✅ | Täglich (SQLite-Online-Backup, SHA-256) mit automatischem Wiederherstellungstest, Seite `/betrieb`. |
-| Patch-Management | ⚠️ | Runtime per Timer (VibeVHS-Kit); NuGet-Prüfung nur von Hand. |
+| Patch-Management | ⚠️ | Runtime per Timer (VhsPerfekt-Kit); NuGet-Prüfung nur von Hand. |
 | Logs und Monitoring | ⚠️ | Serilog-Dateien und journald, `/gesund`. Kein zentraler Log-Server, keine Metriken. |
 
 ## Vor einem Echtbetrieb nötig

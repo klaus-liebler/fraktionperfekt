@@ -3,7 +3,7 @@ using FraktionPerfekt.Domain.Gemeinsam;
 namespace FraktionPerfekt.Domain.Personen;
 
 /// <summary>
-/// Eine Person der Fraktion (Ratsmitglied, sachkundige:r Bürger:in, Helfer:in) – nach dem Vorbild von VibeVHS: Die Person ist eine
+/// Eine Person der Fraktion (Ratsmitglied, sachkundige:r Bürger:in, Helfer:in) – nach dem Vorbild von VhsPerfekt: Die Person ist eine
 /// Identität (Id); Name (Vorname, Nachname, Titel), Anrede, Geschlecht, Kontaktdaten, Funktion und Rollen gelten zeitlich und sind
 /// bitemporal versioniert (gültig ab/bis und erfasst/ersetzt). Unterschieden wird „Änderung ab Datum“ (z. B. Heirat, neue Funktion)
 /// von „Korrektur“ (Tippfehler: die betroffene Version wird berichtigt, die alte bleibt als ersetzt sichtbar). Maßgeblich ist
@@ -394,7 +394,7 @@ public sealed class Person
         }
     }
 
-    // ---------- Adressen, E-Mails, Rufnummern, Einwilligungen (nach VibeVHS) ----------
+    // ---------- Adressen, E-Mails, Rufnummern, Einwilligungen (nach VhsPerfekt) ----------
 
     public Guid AdresseHinzufuegen(Kontaktbereich bereich, string? zusatz, string strasse, string postleitzahl, string ort, bool bevorzugt,
         DateOnly ab, Erfassung erfassung)

@@ -2,7 +2,7 @@ using FraktionPerfekt.Domain.Statistik;
 
 namespace FraktionPerfekt.Domain.Tests.Statistik;
 
-/// <summary>SmartStatistics (Kern wie in SchulPerfekt und VibeVHS): Prüfer, Mindestzellgröße mit komplementärer Unterdrückung, Differenzschutz.</summary>
+/// <summary>SmartStatistics (Kern wie in SchulPerfekt und VhsPerfekt): Prüfer, Mindestzellgröße mit komplementärer Unterdrückung, Differenzschutz.</summary>
 public sealed class SmartStatistikTests
 {
     private static readonly Dimensionsbeschreibung[] Dimensionen =

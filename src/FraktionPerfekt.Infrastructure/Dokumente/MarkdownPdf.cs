@@ -5,7 +5,7 @@ using PdfSharp.Fonts;
 
 namespace FraktionPerfekt.Infrastructure.Dokumente;
 
-/// <summary>PDF im Fraktionslayout (wie die Briefe in VibeVHS): Logo rechts oben, Absender links, Seitenzahl unten.</summary>
+/// <summary>PDF im Fraktionslayout (wie die Briefe in VhsPerfekt): Logo rechts oben, Absender links, Seitenzahl unten.</summary>
 internal sealed class MarkdownPdf(Briefkopf briefkopf) : IPdfErzeugung
 {
     static MarkdownPdf()

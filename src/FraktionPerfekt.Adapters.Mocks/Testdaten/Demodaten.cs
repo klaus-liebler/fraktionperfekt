@@ -108,7 +108,7 @@ public sealed class Demodaten(
             personen[d.Kennung] = p;
         }
 
-        // Kontakte nach VibeVHS (Adressen, mehrere E-Mails/Rufnummern, Einwilligungen): nur für die fiktiven Mitarbeitenden –
+        // Kontakte nach VhsPerfekt (Adressen, mehrere E-Mails/Rufnummern, Einwilligungen): nur für die fiktiven Mitarbeitenden –
         // echte Personen bekommen keine erfundenen Adressen oder Nummern. Frau Albers ist umgezogen (Verlauf zum Ausprobieren).
         DemoKontakte(personen, seit, jetzt);
 

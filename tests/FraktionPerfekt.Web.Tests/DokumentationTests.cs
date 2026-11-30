@@ -3,7 +3,7 @@ using FraktionPerfekt.Web.Dokumentation;
 
 namespace FraktionPerfekt.Web.Tests;
 
-/// <summary>Hilfe, Konzept und Doku in der Anwendung (aus VibeVHS übernommen): Katalog, Rechte, sichere Links, Abschnitte.</summary>
+/// <summary>Hilfe, Konzept und Doku in der Anwendung (aus VhsPerfekt übernommen): Katalog, Rechte, sichere Links, Abschnitte.</summary>
 public sealed class DokumentationTests
 {
     [Fact]

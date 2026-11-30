@@ -3,7 +3,7 @@ using FraktionPerfekt.Web.Zugang;
 
 namespace FraktionPerfekt.Web.Tests;
 
-/// <summary>Regeln des Bausteins „Anmeldung“ (gleich in FraktionPerfekt und VibeVHS): Verfahren je Instanz, zweiter Faktor, Antworten der Identitätsdienste.</summary>
+/// <summary>Regeln des Bausteins „Anmeldung“ (gleich in FraktionPerfekt und VhsPerfekt): Verfahren je Instanz, zweiter Faktor, Antworten der Identitätsdienste.</summary>
 public sealed class AnmeldeRegelnTests
 {
     [Fact]

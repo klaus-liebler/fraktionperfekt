@@ -20,7 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- Hilfe, Konzept und Doku in der Anwendung (aus VibeVHS übernommen): docs/**/*.md und README.md → Dokumentation/… -->
+    <!-- Hilfe, Konzept und Doku in der Anwendung (aus VhsPerfekt übernommen): docs/**/*.md und README.md → Dokumentation/… -->
     <Content Include="..\..\docs\**\*.md" Exclude="..\..\docs\spiel*.md" Link="Dokumentation\%(RecursiveDir)%(Filename)%(Extension)"
              CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
     <Content Include="..\..\README.md" Link="Dokumentation\README.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />

@@ -1,6 +1,6 @@
 # Datenbank-Regeln: Bestandsaufnahme (16.11.2026)
 
-Prüfung des Datenmodells von FraktionPerfekt gegen die Datenbank-Regeln aus VibeVHS (Übergabe vom 16.11.2026). Stand des Modells:
+Prüfung des Datenmodells von FraktionPerfekt gegen die Datenbank-Regeln aus VhsPerfekt (Übergabe vom 16.11.2026). Stand des Modells:
 57 Tabellen, 568 Spalten (vollständig in `docs/datenbank-schema.md`, eingestuft in `Spalteneinstufung.cs`). Messwerte vor dem
 Umbau: `docs/messungen.md`.
 
@@ -74,7 +74,7 @@ Zielmodell ersetzt (mit FTS-Suchindex und lesbaren Views); die Datenbank wird ne
 
 | Ist | Abweichung | Etappe |
 |---|---|---|
-| Titel ist eigenes Feld der Namensversion (zeitlich, nie Teil von Vor-/Nachname). | in VibeVHS eigenes Merkmal | 1: eigenes versioniertes Merkmal „Titel“; Hinweis „Als Titel übernehmen?“, wenn im Vornamen ein Grad steht. |
+| Titel ist eigenes Feld der Namensversion (zeitlich, nie Teil von Vor-/Nachname). | in VhsPerfekt eigenes Merkmal | 1: eigenes versioniertes Merkmal „Titel“; Hinweis „Als Titel übernehmen?“, wenn im Vornamen ein Grad steht. |
 | Namensvorsatz/-zusatz („von“, „jun.“) | fehlen | 1: erledigt – Spalten `Namensvorsatz`, `Namenszusatz`; Sortierung in SQL mit Collation `DIN5007_2` und Index, kein gespeicherter Sortierschlüssel (Festlegung Klaus 16.11.2026). Haken: externe Werkzeuge ohne Collation können nicht nach Namen sortieren und nicht in `PersonNamen` schreiben (siehe `docs/datenbank-einleitung.md`). |
 | Nur ein Name laut Ausweis | Vorname ist Pflicht | 1: leerer Vorname mit Kennzeichen. |
 | Geschlecht und Anrede versioniert | – | – |

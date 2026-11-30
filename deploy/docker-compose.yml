@@ -1,6 +1,6 @@
 # FraktionPerfekt: PostgreSQL 17 für Entwicklung und Tests (docs/konzept.md „Datenbank“).
 # Starten:  docker compose -f deploy/docker-compose.yml up -d
-# Eigener Port 5442 (SchoolCraft 5440, VibeVHS 5441), damit alle Projekte nebeneinander laufen; nur auf 127.0.0.1 erreichbar.
+# Eigener Port 5442 (SchoolCraft 5440, VhsPerfekt 5441), damit alle Projekte nebeneinander laufen; nur auf 127.0.0.1 erreichbar.
 name: fraktionperfekt
 services:
   db:

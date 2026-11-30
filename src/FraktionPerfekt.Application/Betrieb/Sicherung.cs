@@ -4,7 +4,7 @@ namespace FraktionPerfekt.Application.Betrieb;
 public sealed record Sicherungseintrag(string Datei, DateTimeOffset Am, long Bytes, string Sha256, bool? Wiederherstellbar, string? Pruefergebnis, string? Migration);
 
 /// <summary>
-/// Datensicherung (aus VibeVHS übernommen): pg_dump (konsistent im laufenden Betrieb) mit SHA-256,
+/// Datensicherung (aus VhsPerfekt übernommen): pg_dump (konsistent im laufenden Betrieb) mit SHA-256,
 /// anschließendem Wiederherstellungstest (pg_restore in eine Wegwerf-Datenbank, Datenstand vergleichen) und Aufbewahrung der
 /// letzten N Sicherungen. Rechte: Administration (oder die Automatik).
 /// </summary>

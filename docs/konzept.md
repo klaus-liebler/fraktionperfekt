@@ -152,7 +152,7 @@ Rolle und Funktion gelten dann genauso bitemporal ab dem Datum mit dem Grund im 
 mit **einem Klick** („Wahl annehmen“, mit Rückfrage) in Amt, Rolle und Funktion übernommen. ⚑ Einstellungen `WahlEnthaltungenZaehlen` (nein),
 `WahlStichwahl` (ja), `WahlGeheimStandard` (ja), `WahlperiodeEnde` (31.10.2030, angenommen), `NeuwahlVorlaufTage` (56).
 
-**SmartStatistics (seit 28.11.2026, aus SchulPerfekt FK-13; gleicher Kern wie in VibeVHS) ✅:** Statistiken aus einem semantischen Katalog
+**SmartStatistics (seit 28.11.2026, aus SchulPerfekt FK-13; gleicher Kern wie in VhsPerfekt) ✅:** Statistiken aus einem semantischen Katalog
 – Termine und Stunden (alle außer dem Kampagnenteam), Rückmeldungen und Vertretungsfälle (Vorstand, Administration) nach Gremium, Terminart,
 Monat, Wochentag, Rückmeldung bzw. Stand der Vertretung –, beschrieben per Formular oder von einer KI, die nur den Katalog kennt (JSON, kein SQL).
 FraktionPerfekt prüft deterministisch (Rolle, höchstens 3 Dimensionen und 2 Jahre, Mindestzellgröße k = 5 mit komplementärer Unterdrückung,
@@ -254,7 +254,7 @@ Abwesenheitsgründe sind Gesundheitsdaten, wenn „krank“ drinsteht: Das Feld 
 
 Eine eigene Web-App für die fraktionsspezifische Logik; Dateien perspektivisch über Nextcloud. So bauen wir nur, was es nicht schon gut gibt.
 
-**Grundlage ist die Architektur von VibeVHS** (.NET, Blazor, PostgreSQL – beide bis 11/2026 mit SQLite; lokal unter `C:\repos\vibevhs`), damit Bausteine, Muster und Erfahrungen direkt übernommen werden. Übernommene Leitlinien (alle ✅):
+**Grundlage ist die Architektur von VhsPerfekt** (.NET, Blazor, PostgreSQL – beide bis 11/2026 mit SQLite; lokal unter `C:\repos\vhsperfekt`), damit Bausteine, Muster und Erfahrungen direkt übernommen werden. Übernommene Leitlinien (alle ✅):
 
 - **Gesperrt heißt erklärt:** Nicht klickbare Knöpfe zeigen per Tooltip den Grund (z. B. „Abstimmung erst nach Ende der Kommentarfrist“).
 - **Nächste sinnvolle Schritte:** Baustein `NaechsteSchritte` nach jeder Aktion; trägt die Folgeschritt-Regeln aus dem Abschnitt Bedienung.
@@ -276,7 +276,7 @@ Eine eigene Web-App für die fraktionsspezifische Logik; Dateien perspektivisch 
 | Aufbau | .NET 11, Projekte Domain / Application / Infrastructure / Adapters.Mocks / Web, Tests mit xUnit v3 + Shouldly, Architekturtests | ✅ |
 | Oberfläche | Blazor Web App mit Radzen; Verwaltungsseiten interaktiv (Server), Handy-Seiten statisch gerendert; große Dialoge für Neu-Formulare | ✅ |
 | Texte und Editor | Toast UI Editor (WYSIWYG, Markdown im Hintergrund), Darstellung mit Markdig und HTML-Bereinigung; Bilder per Strg+V, im Browser verkleinert, abgelegt unter GUID, Rechte vom „Besitzer“ (Antrag, Wiki-Seite, Ticket …) | ✅ |
-| Datenbank | EF Core + PostgreSQL 17 (seit 25.11.2026, vorher SQLite) nach den **Datenbank-Regeln aus VibeVHS**: 3NF ohne Kopien und ohne JSON-Spalten, bitemporale Versionen mit Tabelle `Aenderungsvorgaenge`, Ids als `uuid` (UUIDv7), Zeitpunkte als `timestamptz` in UTC, Kalendertage als `date`, ICU-Collation `DIN5007_2` für Namen, Volltextsuche im Wiki mit `tsvector`; jede Spalte eingestuft und per Architekturtest geprüft | ✅ siehe `docs/datenbank-*.md` |
+| Datenbank | EF Core + PostgreSQL 17 (seit 25.11.2026, vorher SQLite) nach den **Datenbank-Regeln aus VhsPerfekt**: 3NF ohne Kopien und ohne JSON-Spalten, bitemporale Versionen mit Tabelle `Aenderungsvorgaenge`, Ids als `uuid` (UUIDv7), Zeitpunkte als `timestamptz` in UTC, Kalendertage als `date`, ICU-Collation `DIN5007_2` für Namen, Volltextsuche im Wiki mit `tsvector`; jede Spalte eingestuft und per Architekturtest geprüft | ✅ siehe `docs/datenbank-*.md` |
 | Mandanten | Konfiguration je Mandant (eigene Datenbank, Briefkopf, Zeitzone), Auswahl über den Hostnamen; Hintergrundaufträge (Postausgang, Fristen, Vertretungsfristen) laufen je Mandant | ◐ vorbereitet, im Betrieb ein Mandant |
 | Übungsinstanz | Mandant mit `Uebung=true` (aus SchoolCraft FK-14, ohne Spielzeit): eigener Host (z. B. `uebung.…`), eigene Datenbank mit frischen Demodaten, **Zurücksetzen** auf der Hilfeseite (Administration, Vorstand) baut neue Demodaten in einer Zwischendatenbank und tauscht sie gegen die Übungsdatenbank; dort Touren und Testanmeldung an, Demo-Schutz für Mails. Gibt es eine Übungsinstanz, laufen Touren nur dort; `Anmeldung:TestanmeldungNurInUebung` schaltet die Testanmeldung im Echtbetrieb ab, sobald es Passkeys gibt | ✅ (Spielzeit/Zeitraffer ⏳ bei Bedarf) |
 | PDF | PDFsharp/MigraDoc aus Markdown, Briefkopf je Mandant | ✅ |
@@ -288,7 +288,7 @@ Eine eigene Web-App für die fraktionsspezifische Logik; Dateien perspektivisch 
 | Karten | Leaflet mit OpenStreetMap | ✅ |
 | RIS | OParl-Adapter hinter einem Port, Mock mit Grevener Gremien | ◐ |
 | KI | API + MCP-Server, Mock-Modell | ◐ |
-| Betrieb | Linux-Server `liebler.iui.hs-osnabrueck.de/fraktionperfekt` (Klaus' Server, derselbe wie VibeVHS): framework-abhängiger Build (gemeinsame .NET-Runtime aus VibeVHS-Schritt 09), systemd, nginx mit Zugangspasswort (Basic Auth) davor, Daten in `/var/lib/fraktionperfekt`, Sicherung vor jedem Update und täglich, automatischer Rückweg; Ausrollen per `deploy/server/deploy.ps1` | ✅ seit 17.11.2026, siehe `docs/deploy.md` |
+| Betrieb | Linux-Server `liebler.iui.hs-osnabrueck.de/fraktionperfekt` (Klaus' Server, derselbe wie VhsPerfekt): framework-abhängiger Build (gemeinsame .NET-Runtime aus VhsPerfekt-Schritt 09), systemd, nginx mit Zugangspasswort (Basic Auth) davor, Daten in `/var/lib/fraktionperfekt`, Sicherung vor jedem Update und täglich, automatischer Rückweg; Ausrollen per `deploy/server/deploy.ps1` | ✅ seit 17.11.2026, siehe `docs/deploy.md` |
 | Schema-Änderungen | Migrationen beim Start; die Migration „Initial“ ist seit dem ersten Ausrollen eingefroren, Änderungen nur als **zusätzliche** Migrationen | Regel |
 
 Alternative ohne Eigenentwicklung: Nextcloud mit Kalender, Deck, Forms und Collabora deckt Kalender, Dateien und Texte ab, aber nicht Vertretungslogik, Terminbesetzung, Abstimmungen mit Quorum oder die Plakatkarte. Diese vier Punkte sind der eigentliche Mehrwert einer eigenen App.
@@ -317,7 +317,7 @@ Das MVP deckt die Abläufe ab, die jede Woche anfallen: Sitzungen, Termine und V
 | 1 – MVP | Fundament, Personen/Gremien/Mandate (bitemporal), Kalender mit ICS-Abo, Startseite „Heute“, Abwesenheit und Vertretung, Fraktionssitzungen und Protokolle, Aufgaben mit Körben und Themenpaten, RIS-Adapter (Mock) | I0–I2 | ✅ (RIS echt ⏳) |
 | 2 – Zusammenarbeit | Anträge mit Fassungen und Abstimmung, Umfragen und Terminfindung, Terminbesetzung, Räume und Ressourcen, Dateien und Wiki mit Volltextsuche und KI-Schnittstelle | I3–I5 | ✅ (KI echt, Nextcloud ⏳) |
 | 3 – Außenwirkung | Anfragen, Beschlusslage, Bürgeranliegen, Pressearbeit, Kontakte, Kampagnen (früher Wahlkampf) und Finanzen | I6–I7 | ✅ (Kampagnen am 17.11.2026 ausgebaut) |
-| Feinschliff | Heute mit Hinweisen und Schnellaktionen, globale Suche, PWA, Web Push, Erinnerungen, Löschfristen; danach Datenbank-Regeln aus VibeVHS, große Editor-Dialoge, Betrieb auf dem Server | I8 und folgende | ✅ |
+| Feinschliff | Heute mit Hinweisen und Schnellaktionen, globale Suche, PWA, Web Push, Erinnerungen, Löschfristen; danach Datenbank-Regeln aus VhsPerfekt, große Editor-Dialoge, Betrieb auf dem Server | I8 und folgende | ✅ |
 | Easteregg | Spiel „Joe & Chani und Grevens Gral der Demokratie“ | I9 | ✅ |
 | Vor dem Echtbetrieb | Passkeys/echte Anmeldung, SMTP, produktive Web-Push-Schlüssel, echte KI, echte OParl- und Nextcloud-Anbindung, Capacitor-Hülle, Mandanten-Rest, Datenschutzdokumente, geführte Touren nur noch in der **Übungsinstanz** (Mandant mit `Uebung=true` einrichten – dann sind sie im Echtbetrieb automatisch aus; sonst `Abnahmemodus__Aktiv=false`), `Anmeldung__TestanmeldungNurInUebung=true` sobald Passkeys da sind | – | ⏳ |
 
@@ -332,6 +332,6 @@ Diese Punkte entscheiden über Technik und Reihenfolge; ohne Antwort gelten die 
 3. Ist die OParl-Schnittstelle des Grevener SD.NET-RIS freigeschaltet? **Teilweise beantwortet:** Adresse des RIS ist `greven.ratsinfomanagement.net`. Offen: ob OParl aktiv ist und ob die Server-IP am Bot-Schutz freigegeben wird.
 4. ~~Wann ist die nächste Kommunalwahl?~~ **Beantwortet:** Die letzte Kommunalwahl in NRW war am 14.09.2025, die nächste ist 2030 (Herbst, genauer Termin noch nicht festgelegt). Der Wahltag ist je Kampagne einstellbar; die Demo-Kampagne „Kommunalwahl 2030“ nimmt den 15.09.2030 an. Die aktive Demo-Kampagne ist eine Themenkampagne zu den Haushaltsberatungen.
 5. ~~Wo soll gehostet werden?~~ **Beantwortet (Testsystem):** eigener Server von Klaus (`liebler.iui.hs-osnabrueck.de`), Betrieb durch Klaus. Offen: Hosting für den Echtbetrieb.
-6. ~~Wo finde ich VibeVHS?~~ **Beantwortet:** lokal unter `C:\repos\vibevhs` (nur lesend genutzt).
+6. ~~Wo finde ich VhsPerfekt?~~ **Beantwortet:** lokal unter `C:\repos\vhsperfekt` (nur lesend genutzt).
 7. ~~Soll das System später auch anderen Fraktionen angeboten werden?~~ **Beantwortet:** Mandantenfähigkeit ist vorbereitet (je Mandant eigene Datenbank, Auswahl über den Hostnamen); Open Source offen.
 8. ~~Gibt es ein GitHub-Repository für den Code?~~ **Beantwortet:** Der Code liegt lokal (`C:\repos\fraktionperfekt`), ohne GitHub-Remote; Commits nur lokal.

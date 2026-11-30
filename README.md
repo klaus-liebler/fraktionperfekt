@@ -5,7 +5,7 @@ Anträge, Protokolle, Wissen, politische Arbeit, Kampagnen und Finanzen an einem
 Verteilern und Tabellen. Internes
 Werkzeug, auf dem Handy genauso nutzbar wie am Rechner.
 
-Architektur, Leitlinien und Bausteine folgen **VibeVHS** (`C:\repos\vibevhs`).
+Architektur, Leitlinien und Bausteine folgen **VhsPerfekt** (`C:\repos\vhsperfekt`).
 
 | Dokument | Link |
 |---|---|
@@ -49,7 +49,7 @@ dotnet run --project src\FraktionPerfekt.Web --launch-profile http
 Dann <http://localhost:5290> öffnen und beim **Übungszugang** ein Konto wählen (Klick-Anmeldung, nur in der Entwicklung mit
 `Anmeldung:TestanmeldungErlaubt` und in der Übungsinstanz). Wer mehrere Rollen hat, wechselt die aktive Rolle oben rechts.
 
-**Anmeldung** (seit 11/2026, ASP.NET Core Identity, gemeinsamer Baustein mit VibeVHS, Vorbild ProfOMat und Podium): Verfahren je Instanz
+**Anmeldung** (seit 11/2026, ASP.NET Core Identity, gemeinsamer Baustein mit VhsPerfekt, Vorbild ProfOMat und Podium): Verfahren je Instanz
 als Kacheln – SAML 2.0 (`Saml__IdpEntityId`), OpenID Connect (`Oidc__Authority`, `Oidc__ClientId`), Kennung + Passwort, Passkey
 (`Anmeldung__Verfahren`, ohne Angabe Passwort und Passkey plus konfiguriertes SSO). Administration, Vorstand und Kassier brauchen einen
 zweiten Faktor (Authenticator-App; bei SSO genügt der Nachweis des Identitätsdienstes). Zugänge vergibt die Administration unter
@@ -148,7 +148,7 @@ solche Abfrage ab (`Abfragewarnungen.Konfigurieren`), im Betrieb wird sie protok
   (`Rueckfragen.cs`, Radzen `DialogService`). Auf den statischen Handy-Seiten übernimmt das `data-rueckfrage` in
   `verhalten.js` (Browser-Rückfrage, CSP ohne Inline-Skript). Ein Test prüft alle Schaltflächen (`RueckfrageTests`).
 
-## Aus VibeVHS übernommen (Betrieb und Sicherheit)
+## Aus VhsPerfekt übernommen (Betrieb und Sicherheit)
 
 - **Sicherheitsheader** mit strenger CSP (Skripte nur eigene Dateien plus Hash der Import-Map), `no-store` für Seiten mit
   Personendaten, **Rate-Limits** auf Anmeldung und Kalender-Abo (`docs/sicherheit.md`).
@@ -162,7 +162,7 @@ solche Abfrage ab (`Abfragewarnungen.Konfigurieren`), im Betrieb wird sie protok
 
 ### Übertragung vom 17.11.2026: Hilfe, Doku, Impressum, Touren
 
-Übernommen aus VibeVHS (dort FA-159/160, QA-56/57), inhaltlich angepasst:
+Übernommen aus VhsPerfekt (dort FA-159/160, QA-56/57), inhaltlich angepasst:
 
 - **Hilfe** `/hilfe` für alle Rollen (`docs/hilfe.md`, aus Konzept, Leitlinien und Gesamt-Drehbuch), Link oben, in der
   Navigation und in der Handy-Fußzeile.
@@ -176,7 +176,7 @@ solche Abfrage ab (`Abfragewarnungen.Konfigurieren`), im Betrieb wird sie protok
   http://localhost:5290` spielt sie durch.
 - **Schnittstellenübersicht** `docs/schnittstellen.md`.
 
-Bewusst anders als in VibeVHS: Kommentare und Impressum liegen in der **Hauptdatenbank** (Zusatzmigration
+Bewusst anders als in VhsPerfekt: Kommentare und Impressum liegen in der **Hauptdatenbank** (Zusatzmigration
 `HilfeImpressumKommentare`), weil sie hier dank Migrationen erhalten bleibt – keine eigene `kommentare.db`. Verfasser als
 `PersonId`, Namen zur Laufzeit (Datenbankregeln). Nicht übernommen: `deploy.ps1 -DbNeu` (Migrationen statt Neuaufbau) und
 der Leerzeichen-Fix bei „Rolle“ (hier schon über `column-gap` gelöst). Die Touren brauchen Demodaten und Testanmeldung;
@@ -213,7 +213,7 @@ vor dem Echtbetrieb ausschalten oder überarbeiten (`docs/konzept.md`, „Vor de
   - Ablauf: Entwurf → Freigabe durch Sitzungsleitung oder Vorstand → Versand per Mail; danach unveränderlich.
   - PDF im Fraktionslayout mit Logo (`/sitzungen/{id}/protokoll.pdf`, PDFsharp/MigraDoc).
   - Volltextsuche über freigegebene Protokolle.
-- **Aufgaben** (`/aufgaben`, Modul 12, wie in VibeVHS):
+- **Aufgaben** (`/aufgaben`, Modul 12, wie in VhsPerfekt):
   - Listen „Meine“, „Im Korb“ (aktive Rolle), „Bei anderen“, „Kürzlich erledigt“.
   - Übernehmen, Zuweisen (mit Push), Zurück in den Korb, Erledigen mit Vermerk; gesperrte Knöpfe erklären den Grund.
   - Fristen mit einmaliger Erinnerung 24 Stunden vorher (stündlicher Fristen-Job).

@@ -1,6 +1,6 @@
 # Sicherheit: OWASP-Checkliste (Stand Iteration 1)
 
-Orientierung: OWASP Top 10 (2021) und ASVS 4.0 Level 2, Aufbau wie in VibeVHS.
+Orientierung: OWASP Top 10 (2021) und ASVS 4.0 Level 2, Aufbau wie in VhsPerfekt.
 ✅ umgesetzt · ⚠️ teilweise/offen · ⏳ mit der echten Anmeldung.
 
 Besonderheit der Fraktion: Es geht um politische Meinungen (Art. 9 DSGVO) und um nichtöffentliche Sitzungsinhalte.

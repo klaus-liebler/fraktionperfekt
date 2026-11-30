@@ -3,7 +3,7 @@ using FraktionPerfekt.Domain.Personen;
 
 namespace FraktionPerfekt.Application.Stammdaten;
 
-/// <summary>Ein Eintrag der Zeitleiste: eine Erfassung zu einem Feld (nach VibeVHS).</summary>
+/// <summary>Ein Eintrag der Zeitleiste: eine Erfassung zu einem Feld (nach VhsPerfekt).</summary>
 public sealed record HistorienEintrag(
     string Datenart,
     string Feld,
@@ -24,7 +24,7 @@ public sealed record HistorienEintrag(
 }
 
 /// <summary>
-/// Baut aus allen Versionen aller Angaben einer Person eine chronologische Zeitleiste (neueste Erfassung oben), wie VibeVHS.
+/// Baut aus allen Versionen aller Angaben einer Person eine chronologische Zeitleiste (neueste Erfassung oben), wie VhsPerfekt.
 /// Technische Abgrenzungen (verkürzte Kopien nach einer Änderung ab Datum) werden weggelassen.
 /// </summary>
 public static class Datenhistorie

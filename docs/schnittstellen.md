@@ -1,6 +1,6 @@
 # Schnittstellen nach außen – geplant und Stand
 
-Übersicht aller Verbindungen von FraktionPerfekt zu anderen Systemen, nach dem Muster von VibeVHS (`docs/schnittstellen.md`
+Übersicht aller Verbindungen von FraktionPerfekt zu anderen Systemen, nach dem Muster von VhsPerfekt (`docs/schnittstellen.md`
 dort). Grundlage: Konzept (Module 1 bis 20, Abschnitte „Bedienung“ und „Architektur“) und der Stand im Code am 17.11.2026.
 
 **Stand-Begriffe:** **umgesetzt** (läuft mit dem echten Gegenüber bzw. Standardformat) · **Mock** (Port vorhanden, Simulation

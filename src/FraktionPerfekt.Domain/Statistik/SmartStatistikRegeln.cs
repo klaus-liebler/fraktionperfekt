@@ -1,7 +1,7 @@
 namespace FraktionPerfekt.Domain.Statistik;
 
 // SmartStatistics (aus SchulPerfekt FK-13, dort FA-1708 ff.; Konzept „SmartStatistics“): reine Regeln ohne Datenbank – Katalog, Beschreibung, Prüfer,
-// Auswertung mit Unterdrückung, Differenzschutz. Gleicher Kern in SchulPerfekt, VibeVHS und FraktionPerfekt (nur der Namensraum unterscheidet sich).
+// Auswertung mit Unterdrückung, Differenzschutz. Gleicher Kern in SchulPerfekt, VhsPerfekt und FraktionPerfekt (nur der Namensraum unterscheidet sich).
 
 /// <summary>Kennzahl im semantischen Katalog: was gezählt wird, welche Datenkategorie und welcher Zweck, welche Dimensionen erlaubt sind.</summary>
 public sealed record Kennzahlbeschreibung(

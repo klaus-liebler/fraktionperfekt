@@ -16,7 +16,7 @@ namespace FraktionPerfekt.Web.Dokumentation;
 public sealed record Abschnitt(string Id, int Ebene, string TitelHtml, string Titel, string InhaltHtml);
 
 /// <summary>
-/// Markdown → HTML für Hilfe, Konzept, Doku und Impressum (Markdig; aus VibeVHS übernommen). Sicher auch für Text aus den Einstellungen:
+/// Markdown → HTML für Hilfe, Konzept, Doku und Impressum (Markdig; aus VhsPerfekt übernommen). Sicher auch für Text aus den Einstellungen:
 /// HTML im Markdown wird nicht übernommen (als Text ausgegeben), Links nur http(s), mailto, Anker und relative Pfade.
 /// </summary>
 public static partial class MarkdownDarstellung

@@ -8,7 +8,7 @@ using Microsoft.Extensions.DependencyInjection;
 namespace FraktionPerfekt.Infrastructure.Tests;
 
 /// <summary>
-/// Datenbank-Regeln (übernommen aus VibeVHS): jede Spalte eingestuft, keine Kopien und JSON-Listen, keine Namen neben Personenverweisen
+/// Datenbank-Regeln (übernommen aus VhsPerfekt): jede Spalte eingestuft, keine Kopien und JSON-Listen, keine Namen neben Personenverweisen
 /// ohne begründete Ausnahme; dazu die automatisch erzeugte Schema-Dokumentation docs/datenbank-schema.md
 /// (neu schreiben: Umgebungsvariable FP_DOKU_SCHREIBEN=1 setzen und die Tests ausführen).
 /// </summary>
