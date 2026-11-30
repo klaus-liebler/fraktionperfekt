@@ -12,10 +12,27 @@ Architektur, Leitlinien und Bausteine folgen **VibeVHS** (`C:\repos\vibevhs`).
 | Konzept (führend) | [`docs/konzept.md`](docs/konzept.md) – maßgeblich; das frühere Claude-Dokument (https://claude.ai/artifact/F6Ln4qK4YndXtGJrB8F7Mb) ist nur noch Archiv |
 | Abnahme (Klick-Drehbücher) | [`docs/abnahme-1.md`](docs/abnahme-1.md), [`docs/abnahme-2.md`](docs/abnahme-2.md), [`docs/abnahme-3.md`](docs/abnahme-3.md), [`docs/abnahme-4.md`](docs/abnahme-4.md), [`5`](docs/abnahme-5.md), [`6`](docs/abnahme-6.md), [`7`](docs/abnahme-7.md), [`8`](docs/abnahme-8.md), [`9`](docs/abnahme-9.md); **Gesamt:** [`docs/abnahme-gesamt.md`](docs/abnahme-gesamt.md) |
 | Betrieb, Sicherung, Wiederherstellung | [`docs/betrieb.md`](docs/betrieb.md) |
+| **Sicherheit und Betrieb (Überblick, Ist-Stand)** | [`docs/sicherheit-und-betrieb.md`](docs/sicherheit-und-betrieb.md) |
 | Sicherheit (OWASP-Checkliste) | [`docs/sicherheit.md`](docs/sicherheit.md) |
 | Hilfe zur Bedienung (auch in der App unter `/hilfe`) | [`docs/hilfe.md`](docs/hilfe.md) |
 | Schnittstellen nach außen mit Stand | [`docs/schnittstellen.md`](docs/schnittstellen.md) |
 | Handy-Test im LAN (HTTPS) | [`docs/handy-test.md`](docs/handy-test.md) |
+
+## Sicherheit und Betrieb (für Technik)
+
+> Für IT-Betrieb, Datenschutz und technisch Interessierte – ehrlicher Stand mit ✅/⚠️/❌. Wer nur die Funktionen sehen will,
+> springt weiter zu [Voraussetzungen](#voraussetzungen).
+
+| Ebene | Stand in einem Satz |
+|---|---|
+| Netz | Über `https://liebler.iui.hs-osnabrueck.de/fraktionperfekt/` erreichbar, aber vollständig hinter nginx-Basic-Auth; SSH nur aus dem VPN. |
+| Webserver (nginx) | TLS 1.2/1.3, HTTPS-Umleitung, `server_tokens off`, Basic Auth (bcrypt), `noindex`; HSTS und CSP setzt die Anwendung. |
+| Anwendung | Rechte im Dienst, EF Core, Antiforgery auch für statische Handy-Formulare, strenge CSP; Kestrel nur auf `127.0.0.1:5081`. |
+| Anmeldung | **Noch keine echte Anmeldung**: Testanmeldung ohne Passwort hinter dem Zugangspasswort. Passkeys, Mail-Link und 2FA geplant. |
+| Daten | SQLite nur für den Dienstbenutzer; **keine Feldverschlüsselung**, Sicherungen unverschlüsselt. |
+| Betrieb | systemd mit Härtung, tägliche Sicherung mit Wiederherstellungstest, Rückweg beim Ausrollen; Logs nur lokal. |
+
+Ausführlich mit Fundstellen im Code und offenen Punkten: [sicherheit-und-betrieb.md](docs/sicherheit-und-betrieb.md).
 
 ## Voraussetzungen
 
