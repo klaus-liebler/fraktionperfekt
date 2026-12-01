@@ -1,5 +1,10 @@
 # Bereitstellung auf dem Webserver (Testsystem)
 
+> **Seit 01.12.2026: ein Aufruf für Erstinstallation und Update.** `deploy.ps1 -Server <ziel>` ist Pflicht; der Lauf lädt das Kit
+> einmal hoch, prüft auf dem Server umfassend vor (ändert nichts), zeigt den Plan und setzt ihn nach „ja“ um – Einrichten und
+> Datenbank-Container nur, wenn sie fehlen. Trockenlauf: `-NurPruefen`; Tests nur noch mit `-Tests`. Alle Optionen:
+> [`deploy/server/README.md`](../deploy/server/README.md) bzw. `Get-Help .\deploy\server\deploy.ps1 -Detailed`.
+
 Ziel: **https://liebler.iui.hs-osnabrueck.de/fraktionperfekt/** auf demselben Server wie VhsPerfekt, ProfOMat und Podium. Ausgerollt wird
 mit dem **gemeinsamen Deploy-Kit** in `deploy/server` (in allen vier Systemen gleich, Beschreibung:
 [`deploy/server/README.md`](../deploy/server/README.md)); FraktionPerfekt-eigen sind nur `konfiguration.env`, `umgebung.kit`,
@@ -36,10 +41,10 @@ self-contained, Docker), Datenbank PostgreSQL 17 im eigenen Container, nginx dav
 Voraussetzung: nginx mit TLS-Server-Block (`NGINX_SITE`), Docker, ASP.NET-Core-Runtime 11 (für `framework`), `apache2-utils`.
 
 ```powershell
-.\deploy\server\deploy.ps1 -Schritt einrichten    # Benutzer, Verzeichnisse, Unit, Sicherung, nginx-Einbindung
-.\deploy\server\deploy.ps1 -Schritt postgresql    # Datenbank-Container, Passwort, Verbindung
+.\deploy\server\deploy.ps1 -Server <ziel> -Schritt einrichten    # Benutzer, Verzeichnisse, Unit, Sicherung, nginx-Einbindung
+.\deploy\server\deploy.ps1 -Server <ziel> -Schritt postgresql    # Datenbank-Container, Passwort, Verbindung
 ssh -t liebler "sudo htpasswd -cB /etc/nginx/fraktionperfekt.htpasswd fraktion-test"   # Zugangspasswort (solange Demodaten)
-.\deploy\server\deploy.ps1                        # testen, bauen, hochladen, einspielen
+.\deploy\server\deploy.ps1 -Server <ziel>                        # testen, bauen, hochladen, einspielen
 ```
 
 **Ersten Zugang erzeugen** (Kennung einer Person mit Rolle Administration; der Link gilt einmal, einige Tage):
@@ -56,10 +61,10 @@ Der Server lief mit dem früheren Kit (Schritte `01`/`02`). Das neue Kit überni
 Volume und Umgebungsdatei; es ergänzt nur (Drop-in, eigene nginx-Dateien):
 
 ```powershell
-.\deploy\server\deploy.ps1 -Schritt einrichten    # neue Sicherung mit Rücksicherungsprobe, Prüferkonto-Werkzeug, Unit-Ergänzungen
-.\deploy\server\deploy.ps1 -Schritt postgresql    # übernimmt den Container, verbindet ihn mit dem Netz fraktionperfekt-netz
-.\deploy\server\deploy.ps1 -Pruefen               # Trockenlauf
-.\deploy\server\deploy.ps1                        # ausrollen (Migration „Anmeldung“ legt die Identity-Tabellen an)
+.\deploy\server\deploy.ps1 -Server <ziel> -Schritt einrichten    # neue Sicherung mit Rücksicherungsprobe, Prüferkonto-Werkzeug, Unit-Ergänzungen
+.\deploy\server\deploy.ps1 -Server <ziel> -Schritt postgresql    # übernimmt den Container, verbindet ihn mit dem Netz fraktionperfekt-netz
+.\deploy\server\deploy.ps1 -Server <ziel> -NurPruefen               # Trockenlauf
+.\deploy\server\deploy.ps1 -Server <ziel>                        # ausrollen (Migration „Anmeldung“ legt die Identity-Tabellen an)
 ```
 
 Danach `Anmeldung__TestanmeldungErlaubt=true` aus `/etc/fraktionperfekt/fraktionperfekt.env` entfernen (das Kit bricht sonst ab) und
@@ -69,11 +74,11 @@ und kann weg.
 ## Update
 
 ```powershell
-.\deploy\server\deploy.ps1 -Pruefen          # Trockenlauf: bauen, hochladen, auf dem Server alles prüfen – ändert nichts
-.\deploy\server\deploy.ps1                   # Tests, Build, Upload, Einspielen mit Startbeobachtung
-.\deploy\server\deploy.ps1 -Modus docker     # dasselbe als Container
-.\deploy\server\deploy.ps1 -Zurueck          # letzten Lauf zurücknehmen (Programm, Konfiguration, Datenbanken)
-.\deploy\server\deploy.ps1 -Neustart         # nach Änderungen an /etc/fraktionperfekt/fraktionperfekt.env
+.\deploy\server\deploy.ps1 -Server <ziel> -NurPruefen          # Trockenlauf: bauen, hochladen, auf dem Server alles prüfen – ändert nichts
+.\deploy\server\deploy.ps1 -Server <ziel>                   # Tests, Build, Upload, Einspielen mit Startbeobachtung
+.\deploy\server\deploy.ps1 -Server <ziel> -Modus docker     # dasselbe als Container
+.\deploy\server\deploy.ps1 -Server <ziel> -Zurueck          # letzten Lauf zurücknehmen (Programm, Konfiguration, Datenbanken)
+.\deploy\server\deploy.ps1 -Server <ziel> -Neustart         # nach Änderungen an /etc/fraktionperfekt/fraktionperfekt.env
 ```
 
 Ablauf, Prüfungen, Konfigurationsabgleich, Rückweg und Betriebsarten: [`deploy/server/README.md`](../deploy/server/README.md). Der
@@ -91,8 +96,8 @@ bricht vor jeder Änderung ab (Exitcode 4). Simulation des Kits: `deploy/test/si
   `sudo docker exec fraktionperfekt-db createdb -U fraktionperfekt fraktionperfekt` →
   `sudo docker exec -i fraktionperfekt-db pg_restore -U fraktionperfekt -d fraktionperfekt --no-owner < /var/backups/fraktionperfekt/<sicherung>.dump` →
   `sudo systemctl start fraktionperfekt`.
-- Letzten Lauf zurück (Programm, Konfiguration, ggf. Datenbanken): `.\deploy\server\deploy.ps1 -Zurueck`.
-- Alles aus (Daten bleiben): `.\deploy\server\deploy.ps1 -Schritt einrichten-zurueck`.
+- Letzten Lauf zurück (Programm, Konfiguration, ggf. Datenbanken): `.\deploy\server\deploy.ps1 -Server <ziel> -Zurueck`.
+- Alles aus (Daten bleiben): `.\deploy\server\deploy.ps1 -Server <ziel> -Schritt einrichten-zurueck`.
 
 ## Betriebsdetails
 
