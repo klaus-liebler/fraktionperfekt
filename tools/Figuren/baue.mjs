@@ -32,22 +32,22 @@ const FIGUREN = {
     joe: { avatar: 'Adults/Male_Adult_03', tex: 'm004', g: 'm' },
     // Chani: walk_fast_02 wirkt steif und staksig; walk_fast_01 (1,5 m/s) hat einen natürlichen Armschwung
     chani: { avatar: 'Adults/Female_Adult_07', tex: 'f007', g: 'f', clips: { gehen: ['xy', 'walk_fast_01'] } },
-    // Chris: älterer Herr mit grauem Vollbart; die braune Arbeitsjacke wird zur roten Strickjacke (Brille im Spiel)
-    chris: {
+    // Egon: älterer Herr mit grauem Vollbart; die braune Arbeitsjacke wird zur roten Strickjacke (Brille im Spiel)
+    egon: {
         avatar: 'Professions/Gardener_Male_01', tex: 'm106', g: 'm', posen: NEBEN_POSEN, halb: 2,
         umfaerben: [{ wahl: (r, g, b, l, s, h) => band(h, 10, 50, 8) * band(s, .15, .8, .06) * band(l, 15, 140, 10), ziel: [168, 42, 36], ref: 62 }]
     },
     // Pinsel: Anzug mit Krawatte; Ledeiw: schwarzer Anzug, rote Krawatte, gegeltes dunkles Haar (kleine Brille im Spiel)
     pinsel: { avatar: 'Professions/Business_Male_03', tex: 'm020', g: 'm', posen: NEBEN_POSEN, halb: 2 },
     ledeiw: { avatar: 'Professions/Business_Male_01', tex: 'm005', g: 'm', posen: NEBEN_POSEN, halb: 2 },
-    // Johanna: dunkles Haar, die schwarze Kapuzenjacke wird violett
-    johanna: {
+    // Rosi: dunkles Haar, die schwarze Kapuzenjacke wird violett
+    rosi: {
         avatar: 'Adults/Female_Adult_12', tex: 'f012', g: 'f', posen: NEBEN_POSEN, halb: 2,
         umfaerben: [{ wahl: (r, g, b, l, s) => band(l, 0, 95, 15) * band(s, 0, .35, .1), ziel: [112, 52, 140], ref: 40 }]
     },
-    // Lorette: blonder Zopf (Female_Adult_17 hat einen Dutt, der durch den Helm sticht); die rosa Bluse wird zur grünen
+    // Frauke: blonder Zopf (Female_Adult_17 hat einen Dutt, der durch den Helm sticht); die rosa Bluse wird zur grünen
     // Regenjacke (Fahrradhelm und Gutachten im Spiel)
-    lorette: {
+    frauke: {
         avatar: 'Adults/Female_Adult_01', tex: 'f001', g: 'f', posen: NEBEN_POSEN, halb: 2,
         umfaerben: [{ wahl: (r, g, b, l, s, h) => (h >= 290 || h <= 20 ? 1 : 0) * band(s, .12, 1, .08), ziel: [46, 160, 84], ref: 150 }]
     },
@@ -279,6 +279,6 @@ function umfaerben(img, maske, regeln) {
     }
 }
 
-// Aufruf mit Namen baut nur diese Figuren (node baue.mjs chris pinsel), sonst alle
+// Aufruf mit Namen baut nur diese Figuren (node baue.mjs egon pinsel), sonst alle
 const auswahl = process.argv.slice(2);
 for (const [name, f] of Object.entries(FIGUREN)) { if (!auswahl.length || auswahl.includes(name)) { await figur(name, f); } }

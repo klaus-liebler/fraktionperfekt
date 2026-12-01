@@ -18,8 +18,8 @@ const VERB = { ansehen: 'Schau an', benutzen: 'Benutze', reden: 'Rede mit', f1: 
 // Was im Bild passiert, wenn eine Zeile einen Regie-Schlüssel nennt (Figuren gehen und kommen zu Fuß)
 const REGIE = {
     briefGelesen: 'Brief gelesen',
-    antragUebergeben: 'Chris hält den Antrag',
-    archivOffen: 'Die Rathaustür ist offen; Chris geht zur Straße davon',
+    antragUebergeben: 'Egon hält den Antrag',
+    archivOffen: 'Die Rathaustür ist offen; Egon geht zur Straße davon',
     gegnerArchiv: 'Pinsel und Ledeiw kommen von der Straße und drängen sich vorbei ins Rathaus (im Archiv stehen sie dann vor der Stahltür)',
     hinweisProtokoll: 'Hinweis: Protokoll 47',
     dichtstoffArchiv: 'Zwei Raupen Dichtstoff erscheinen vor ihren Schuhspitzen',
@@ -36,7 +36,7 @@ const REGIE = {
     schildHeil: 'Über der Tür steht wieder „EINGANG HALLENBAD“; Leiter und Buchstaben sind weg',
     klappeAuf: 'Die Klappe der Laterne steht offen',
     abend: 'Es wird dunkel, die Fledermäuse fliegen aus',
-    lastenrad: 'Lorette faltet das Lastenrad, Chani steckt es ein',
+    lastenrad: 'Frauke faltet das Lastenrad, Chani steckt es ein',
     hinweisKrypta: 'Hinweis: Urne, Buch, Waage',
     schlossOffen: 'Die Scheiben des Schlosses drehen sich in die richtige Stellung',
     tempelOffen: 'Die Siegel leuchten im Tor',
@@ -47,9 +47,9 @@ const REGIE = {
     gegnerFinale: 'Pinsel und Ledeiw stolpern aus dem Seitengang herein',
     pokalGenommen: 'Pinsel nimmt den Pokal vom Podest',
     urneGetragen: 'Joe und Chani gehen zur Urne und heben sie gemeinsam an',
-    chrisHilft: 'Chris kommt herein',
-    loretteHilft: 'Lorette kommt herein',
-    johannaHilft: 'Johanna kommt herein',
+    egonHilft: 'Egon kommt herein',
+    fraukeHilft: 'Frauke kommt herein',
+    rosiHilft: 'Rosi kommt herein',
     gegnerAbgang: 'Pinsel und Ledeiw gehen mit dem Pokal hinaus',
     ende: 'Abspann „ENDE“ (nach dem letzten Text)'
 };
@@ -168,7 +168,7 @@ for (const s of S.KOMPLETTLOESUNG) {
         p();
     }
     if (s[0] === 'minispiel' && s[1] === 'kugel') {
-        p('_Minispiel Wahlkugel: Joe und Chani rennen (mit Lorettes Lastenrad: fahren) durch den Gang, hinter ihnen rollt die steinerne Wahlkugel. Tippen gibt Tempo._');
+        p('_Minispiel Wahlkugel: Joe und Chani rennen (mit Fraukes Lastenrad: fahren) durch den Gang, hinter ihnen rollt die steinerne Wahlkugel. Tippen gibt Tempo._');
         p();
     }
     if (regie.length) { p(`_Regie: ${regie.join(' · ')}_`); p(); }

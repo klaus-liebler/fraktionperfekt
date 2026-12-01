@@ -142,9 +142,9 @@ export function chani() {
     });
 }
 
-/** Genosse Chris: rote Strickjacke, Vollbart, Thermoskanne, Schlüsselbund. */
-export function chris() {
-    return nachladen('chris', {
+/** Genosse Egon: rote Strickjacke, Vollbart, Thermoskanne, Schlüsselbund. */
+export function egon() {
+    return nachladen('egon', {
         scale: 1.0, skin: 0xe8b493, top: 0xa3392e, shirt: 0xd8d2c4, legs: 0x5a5146, shoes: 0x3a2c22, eyes: 0x4a3a2a, brows: 0x7d756c, lips: 0xa86a5a,
         headW: 1.04, headH: 1.04, torsoDepth: .78, bauch: 1.12,
         torsoProfile: [[.18, -.05], [.215, .06], [.23, .2], [.225, .36], [.215, .44], [.16, .5], [.06, .54], [0, .545]],
@@ -231,14 +231,14 @@ export function pose(c, t, art) {
         if (art === 'radeln') { const k = t * 9; u.legs[0].hp.rotation.x = -1.2 + Math.sin(k) * .45; u.legs[1].hp.rotation.x = -1.2 - Math.sin(k) * .45; u.legs[0].kn.rotation.x = 1.3 - Math.sin(k) * .4; u.legs[1].kn.rotation.x = 1.3 + Math.sin(k) * .4; l.sh.rotation.x = r.sh.rotation.x = -1.1; u.spine.rotation.x = .25; }
         if (art === 'zielen') { r.sh.rotation.x = -1.5; r.el.rotation.x = -.1; u.mouth.scale.y = 1 + Math.abs(Math.sin(t * 9)) * 2; }
     } else if (art === 'arme') {
-        // Arme verschränkt (Chris vor der Tür)
+        // Arme verschränkt (Egon vor der Tür)
         l.sh.rotation.set(-.7, 0, -.15); r.sh.rotation.set(-.7, 0, .15); l.el.rotation.set(-1.6, .9, 0); r.el.rotation.set(-1.6, -.9, 0);
     }
 }
 
-/** Genossin Johanna (Linke): lila Pulli, Jutebeutel, Klemmbrett, Dutt. */
-export function johanna() {
-    return nachladen('johanna', {
+/** Genossin Rosi (Linke): lila Pulli, Jutebeutel, Klemmbrett, Dutt. */
+export function rosi() {
+    return nachladen('rosi', {
         scale: .97, skin: 0xeec3a4, top: 0x7d3c98, shirt: 0xe8e0d0, legs: 0x3a4a6a, shoes: 0x2a2a2a, eyes: 0x4a6a3a, brows: 0x5a3a2a, lips: 0xb87070,
         headW: .96, headH: 1.08, torsoDepth: .7, sleeveMat: 0x7d3c98,
         torsoProfile: [[.168, -.05], [.19, .06], [.172, .2], [.18, .32], [.19, .42], [.15, .49], [.055, .535], [0, .54]],
@@ -296,9 +296,9 @@ export function helm(c, an) {
     if (u.helm) { u.helm.visible = an; }
 }
 
-/** Lorette (Grüne): Fahrradhelm, grüne Regenjacke, dickes Gutachten unter dem Arm. */
-export function lorette() {
-    return nachladen('lorette', {
+/** Frauke (Grüne): Fahrradhelm, grüne Regenjacke, dickes Gutachten unter dem Arm. */
+export function frauke() {
+    return nachladen('frauke', {
         scale: .98, skin: 0xf0c8a8, top: 0x27ae60, topRough: .5, shirt: 0xf2f2e8, legs: 0x4a4038, shoes: 0x5a3a20, eyes: 0x3a6a3a, brows: 0xa07040, lips: 0xc07a70,
         headW: .95, headH: 1.1, torsoDepth: .7, sleeveMat: 0x27ae60,
         torsoProfile: [[.17, -.05], [.195, .06], [.18, .2], [.185, .34], [.195, .44], [.15, .5], [.055, .54], [0, .545]],
@@ -318,7 +318,7 @@ export function lorette() {
     });
 }
 
-/** Lorettes Lastenrad (faltbar): Holzkiste vorn, zwei Vorderräder, Rahmen, Sattel. */
+/** Fraukes Lastenrad (faltbar): Holzkiste vorn, zwei Vorderräder, Rahmen, Sattel. */
 export function lastenrad() {
     const g = new THREE.Group();
     const rahmen = mat(0x2ecc71, .4, .3), schwarz = mat(0x1a1a1a, .6), holz = mat(0xb08050, .7), metall = mat(0xb0b4b8, .3, .8);
@@ -356,12 +356,12 @@ export function lastenrad() {
 const RB = {
     joe: { tempo: 2.0, helm: .94 },
     chani: { tempo: 1.53, helm: .9 },
-    chris: { tempo: 2.0, helm: .94, zubehoer: (a, hand) => { brilleRb(a, { rahmen: 0x3a2a20 }); thermoskanne(hand.r); } },
+    egon: { tempo: 2.0, helm: .94, zubehoer: (a, hand) => { brilleRb(a, { rahmen: 0x3a2a20 }); thermoskanne(hand.r); } },
     pinsel: { tempo: 2.0, helm: .94 },
     ledeiw: { tempo: 2.0, helm: .94, zubehoer: (a) => brilleRb(a, { rahmen: 0x1a1a1a, klein: true }) },
-    johanna: { tempo: 1.9, helm: .9, zubehoer: (a, hand) => klemmbrett(hand.r, 0x8a5a34, -1) },
+    rosi: { tempo: 1.9, helm: .9, zubehoer: (a, hand) => klemmbrett(hand.r, 0x8a5a34, -1) },
     kemper: { tempo: 1.9, helm: .9, zubehoer: (a, hand) => klemmbrett(hand.l, 0x5a5a5a, 1) },
-    lorette: { tempo: 1.9, helm: .9, zubehoer: (a, hand) => { fahrradhelm(a); gutachten(hand.l, 1); } },
+    frauke: { tempo: 1.9, helm: .9, zubehoer: (a, hand) => { fahrradhelm(a); gutachten(hand.l, 1); } },
     relbeil: { tempo: 2.0, helm: .94, zubehoer: (a) => brilleRb(a, { rahmen: 0x6a5030 }) }
 };
 const glbPuffer = {};
@@ -473,7 +473,7 @@ function brilleRb(a, { bart = false, rahmen = null, klein = false } = {}) {
     return g;
 }
 
-/** Grüner Fahrradhelm mit Lüftungsschlitzen für einen Frauenkopf (Lorette); sitzt knapp über den Brauen. */
+/** Grüner Fahrradhelm mit Lüftungsschlitzen für einen Frauenkopf (Frauke); sitzt knapp über den Brauen. */
 function fahrradhelm(a) {
     const g = new THREE.Group(); g.position.set(0, .118, -.008); g.rotation.x = -.12; a.add(g);
     const R = .12, H = 1.0, schale = mat(0x2ecc71, .3), schlitz = mat(0x14301e, .6);

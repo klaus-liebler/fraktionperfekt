@@ -136,8 +136,8 @@ export async function emsDeich(renderer) {
             { obj: andere, stand: P(U(-26, -10.5)), eintraege: [{ id: 'skulpturen' }] },
             { obj: weg, stand: P(U(-32, -26)), eintraege: [{ id: 'zurkarte' }] }
         ],
-        npcs: [{ hotspot: 'joanna', figur: 'johanna', pos: P(U(-19.5, -27)), rot: 2.2, pose: 'stehen', stand: P(U(-21.5, -25.6)) }],
-        // Johanna heftet den Stadtplan an die Preistafel
+        npcs: [{ hotspot: 'rosi', figur: 'rosi', pos: P(U(-19.5, -27)), rot: 2.2, pose: 'stehen', stand: P(U(-21.5, -25.6)) }],
+        // Rosi heftet den Stadtplan an die Preistafel
         dinge: [{ obj: plan, sichtbar: (b) => !!b.flags.stadtplanWeg }],
         bootFlucht: bootFlucht(scene, w, boot),
         tick() { }
@@ -492,7 +492,7 @@ export async function radbruecke(renderer) {
         hotspots: [
             ...(dritte ? [{ obj: dritte, stand: [-10.9, -1.1], eintraege: [{ id: 'laterne' }, { deko: 'Dritte Laterne', text: 'Die Klappe am Sockel steht offen. Leer – das Siegel habt ihr schon.' }] }] : []),
             { obj: weg, stand: (() => { const [e, n] = U(-47, -8.2); return [e, -n]; })(), eintraege: [{ tor: 'baustelle', spawn: 'von_bruecke', name: 'Weg zur Baustelle', ansehen: 'Ein Wegweiser: Hallenbad / Baustelle.' }] },
-            { obj: boot, stand: (() => { const [e, n] = U(-17.5, -9.5); return [e, -n]; })(), eintraege: [{ deko: 'Ruderboot „Volkseigentum“', text: 'Das Ruderboot liegt am Ufer. Johanna holt es später ab – vergesellschaftet ist vergesellschaftet.' }] }
+            { obj: boot, stand: (() => { const [e, n] = U(-17.5, -9.5); return [e, -n]; })(), eintraege: [{ deko: 'Ruderboot „Volkseigentum“', text: 'Das Ruderboot liegt am Ufer. Rosi holt es später ab – vergesellschaftet ist vergesellschaftet.' }] }
         ],
         npcs: [],
         aktualisieren(z) { klappe.rotation.y = z.flags.klappeAuf || z.inventar.includes('siegel_exekutive') ? -1.6 : 0; },

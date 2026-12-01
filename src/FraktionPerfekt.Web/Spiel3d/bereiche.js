@@ -1,6 +1,6 @@
 // Joe & Chani 3D – Schauplätze. Eine Szene der Spiellogik (logik.js) besteht in 3D aus mehreren begehbaren Bereichen:
 //   buero  → „Vor der Zukunftsschmiede“ (Marktstraße, Außen) + „Zukunftsschmiede“ (Büro, innen)
-//   archiv → „Vor dem Rathaus“ (Außen, Chris vor der Tür) + „Rathausflur“ + „Rathausarchiv“ (Untergeschoss)
+//   archiv → „Vor dem Rathaus“ (Außen, Egon vor der Tür) + „Rathausflur“ + „Rathausarchiv“ (Untergeschoss)
 // Jeder Bereich liefert: scene, frei(x, z), hoehe(x, z), kamera(p), spawn, hotspots und Nebenfiguren (npcs).
 // Hotspot-Einträge: { id } = Hotspot der Spiellogik; { tor, spawn, name } = Wechsel in einen anderen Bereich; { deko, name, text } = nur Ansehen.
 // sichtbarObj(bild): Ding, das genommen wird (wandert zur Figur) oder erscheint (wächst); klickbar(bild): nur anklickbar, wenn wahr.
@@ -156,15 +156,15 @@ async function rathausAussen(renderer) {
             { obj: tuer, stand: P(vor(1.5, -.6)), eintraege: [{ id: 'archivtuer' }, { tor: 'rathaus_flur', spawn: 'eingang', name: 'Haupteingang', ansehen: 'Die Glastür steht offen. Ein Pfeil: „Archiv – Untergeschoss“.', sichtbar: (z) => z.flags.archivOffen }] },
             { obj: zurKarte, stand: [8.4, 26.6], eintraege: [{ id: 'flurausgang' }, { id: 'ausgang' }] },
             { obj: weg, stand: P(SD(-1, -21.6)), eintraege: [{ deko: 'Straßenschild', text: 'RATHAUS. Ihr seid richtig.' }] },
-            { obj: kasten, stand: [26.6, 10.4], eintraege: [{ deko: 'Schaukasten', text: 'Amtliche Bekanntmachungen. Ganz unten: „Archiv nur nach Beschluss geöffnet. Gez. Chris, Archivpfleger (ehrenamtlich)“.' }] },
+            { obj: kasten, stand: [26.6, 10.4], eintraege: [{ deko: 'Schaukasten', text: 'Amtliche Bekanntmachungen. Ganz unten: „Archiv nur nach Beschluss geöffnet. Gez. Egon, Archivpfleger (ehrenamtlich)“.' }] },
             { obj: schild, stand: P(vor(2.4, .6)), eintraege: [{ deko: 'Schild „Rathaus“', text: 'RATHAUS – daneben das Stadtwappen von Greven.' }] },
-            { obj: sal, stand: [26, 21], eintraege: [{ deko: 'Sitzungstrakt', text: 'Über euch der Ratssaal hinter den Lamellen. Heute ist keine Sitzung – nur Chris ist da.' }] },
+            { obj: sal, stand: [26, 21], eintraege: [{ deko: 'Sitzungstrakt', text: 'Über euch der Ratssaal hinter den Lamellen. Heute ist keine Sitzung – nur Egon ist da.' }] },
             { obj: turm, stand: [2, 20], eintraege: [{ deko: 'Verwaltungsturm', text: 'Sieben Etagen Verwaltung. Ganz oben brennt noch Licht.' }] },
             { obj: bank, stand: [11.2, 21.2], eintraege: [{ deko: 'Bank', text: 'Eine Bank vor dem Rathaus. Ideal zum Warten auf Beschlüsse.' }] }
         ].filter((h) => h.obj),
         npcs: [
-            // Chris geht nach dem Aufschließen zur Straße (Ortsverein, Gewerkschaftsbus)
-            { hotspot: 'chris', figur: 'chris', pos: P(vor(1.1, .2)), rot: blickRaus, pose: 'arme', stand: P(vor(2.5, -.9)), nach: [P(vor(4, 2.5)), [12.5, 31]] },
+            // Egon geht nach dem Aufschließen zur Straße (Ortsverein, Gewerkschaftsbus)
+            { hotspot: 'egon', figur: 'egon', pos: P(vor(1.1, .2)), rot: blickRaus, pose: 'arme', stand: P(vor(2.5, -.9)), nach: [P(vor(4, 2.5)), [12.5, 31]] },
             // Gleich danach drängen sich Pinsel und Ledeiw von der Straße her an Joe und Chani vorbei ins Rathaus
             { figur: 'pinsel', durchzug: (b) => !!b.flags.gegnerArchiv, tempo: 2.4, weg: [[13.5, 31], P(vor(4, 1.5)), P(vor(.4, .3)), P(vor(-2.5, .3))] },
             { figur: 'ledeiw', durchzug: (b) => !!b.flags.gegnerArchiv, tempo: 2.4, weg: [[12.4, 32.4], P(vor(4.4, .6)), P(vor(.4, -.4)), P(vor(-2.5, -.4))] }

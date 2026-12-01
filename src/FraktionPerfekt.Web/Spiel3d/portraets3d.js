@@ -5,7 +5,7 @@ import * as FIG from './figuren3d.js';
 
 const PX = 192;
 // Sprecher-Kennung (darstellung3d.js) → Baufunktion der Nebenfigur
-const NEBEN = { christian: FIG.chris, pinsel: FIG.pinsel, ledeiw: FIG.ledeiw, joanna: FIG.johanna, lore: FIG.lorette, kemper: FIG.kemper, relbeil: FIG.relbeil };
+const NEBEN = { egon: FIG.egon, pinsel: FIG.pinsel, ledeiw: FIG.ledeiw, rosi: FIG.rosi, frauke: FIG.frauke, kemper: FIG.kemper, relbeil: FIG.relbeil };
 
 export function portraetMaler(figuren) {
     let renderer = null, scene = null, kamera = null;

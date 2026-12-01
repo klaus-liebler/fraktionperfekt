@@ -156,25 +156,25 @@ test('Reisen nur zu bekannten Orten; nach dem Tempeltor führt die Schule direkt
     assert.equal(z.szene, 'tempel');
 });
 
-test('Archiv: Chris blockiert die Tür, bis er den SPD-Antrag aus dem Briefkasten bekommt', () => {
+test('Archiv: Egon blockiert die Tür, bis er den SPD-Antrag aus dem Briefkasten bekommt', () => {
     const z = S.neuerZustand();
     for (const schritt of S.KOMPLETTLOESUNG.slice(0, 6)) { S.schritt(z, schritt); }
     assert.ok(z.inventar.includes('spd_antrag'));
     S.reisen(z, 'archiv');
-    assert.match(S.aktion(z, 'reden', 'chris').text.join(' '), /erinnern/);
+    assert.match(S.aktion(z, 'reden', 'egon').text.join(' '), /erinnern/);
     assert.equal(z.flags.archivOffen, undefined);
-    assert.match(S.aktion(z, 'benutzen', 'archivtuer').text.join(' '), /Chris/);
-    const e = S.aktion(z, 'gegenstand', 'chris', 'spd_antrag');
+    assert.match(S.aktion(z, 'benutzen', 'archivtuer').text.join(' '), /Egon/);
+    const e = S.aktion(z, 'gegenstand', 'egon', 'spd_antrag');
     assert.match(e.text.join(' '), /Tag-der-offenen-Tür/);
     assert.equal(z.flags.archivOffen, true);
     assert.equal(z.inventar.includes('spd_antrag'), false);
-    // Chris geht mit der Zeile, in der er aufschließt; Pinsel und Ledeiw kommen eine Zeile später
+    // Egon geht mit der Zeile, in der er aufschließt; Pinsel und Ledeiw kommen eine Zeile später
     const zeile = (k) => Number(Object.keys(e.regie).find((i) => e.regie[i].includes(k)));
     assert.match(e.text[zeile('archivOffen')], /schließt das Rathaus auf.*geht er/);
     assert.match(e.text[zeile('gegnerArchiv')], /zwei Gestalten/);
     assert.ok(zeile('gegnerArchiv') > zeile('archivOffen'));
     const sichtbar = S.sichtbareHotspots(z).map((h) => h.id);
-    assert.ok(!sichtbar.includes('chris'));
+    assert.ok(!sichtbar.includes('egon'));
     assert.ok(sichtbar.includes('gegner'));
     assert.match(S.aktion(z, 'benutzen', 'ausgang').text.join(' '), /Pinsel und Ledeiw/);
 });
@@ -386,12 +386,12 @@ test('Regie: Im Finale kommt jede Helferin und jeder Helfer mit der eigenen Zeil
     const ohne = kopie(z);
     for (const f of ['antragUebergeben', 'lastenrad', 'stadtplanWeg']) { delete ohne.flags[f]; }
     const e1 = regiePruefen(ohne, () => S.aktion(ohne, 'benutzen', 'urne'), 'Finale ohne Hilfe');
-    assert.ok(!e1.text.some((t) => /Chris|Lorette kommt|Johanna/.test(t)));
+    assert.ok(!e1.text.some((t) => /Egon|Frauke kommt|Rosi/.test(t)));
     const e2 = regiePruefen(z, () => S.aktion(z, 'benutzen', 'urne'), 'Finale mit Hilfe');
     const zeile = (k) => Number(Object.keys(e2.regie).find((i) => e2.regie[i].includes(k)));
-    assert.match(e2.text[zeile('chrisHilft')], /Chris kommt herein/);
-    assert.match(e2.text[zeile('loretteHilft')], /Lorette kommt herein/);
-    assert.match(e2.text[zeile('johannaHilft')], /Johanna kommt/);
+    assert.match(e2.text[zeile('egonHilft')], /Egon kommt herein/);
+    assert.match(e2.text[zeile('fraukeHilft')], /Frauke kommt herein/);
+    assert.match(e2.text[zeile('rosiHilft')], /Rosi kommt/);
     assert.ok(zeile('pokalGenommen') < zeile('gegnerAbgang') && zeile('gegnerAbgang') < zeile('ende'));
 });
 

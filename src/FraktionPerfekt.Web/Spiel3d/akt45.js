@@ -1,5 +1,5 @@
 // Joe & Chani 3D – Akt 4–5: Hof der Martin-Luther-Grundschule (LoD2 mit Gelände), Schulflur, Krypta, Tempel des Grundgesetzes,
-// Wahlkugel-Flucht durch den Gang (mit Lorettes faltbarem Lastenrad) und die Kammer des Grals.
+// Wahlkugel-Flucht durch den Gang (mit Fraukes faltbarem Lastenrad) und die Kammer des Grals.
 import * as THREE from './three_min.js';
 import * as innen from './innen.js';
 import * as FIG from './figuren3d.js';
@@ -61,7 +61,7 @@ export async function schulhof(renderer) {
     mesh(new THREE.BoxGeometry(1.6, .1, 2.4), std({ color: 0x3a3a3a }), kellerG, 0, -.05, 0);
     for (const x of [-.85, .85]) { mesh(new THREE.BoxGeometry(.05, .9, 2.4), M.metal, kellerG, x, .45, 0); }
     kellerG.rotation.y = Math.atan2(EWN[0], -EWN[1]) + Math.PI / 2; at(kellerG, tuerMitte[0] + EWN[0] * 3.2 + 1.6, tuerMitte[1] + EWN[1] * 3.2 - 1.2, .02);
-    // Lorette mit Lastenrad
+    // Frauke mit Lastenrad
     const rad = FIG.lastenrad(); rad.rotation.y = -.6; at(rad, 8.8, 13.6); eigene.push([8.8, 13.6, 1.2]);
     // Fledermäuse (fliegen beim Warten aus dem Kellergang)
     const fledermaeuse = new THREE.Group(); scene.add(fledermaeuse);
@@ -110,14 +110,14 @@ export async function schulhof(renderer) {
             { obj: tuer, stand: stand(1.6), eintraege: [{ id: 'eingang' }] },
             { obj: tor, stand: [28.0, -14.6], eintraege: [{ id: 'zurkarte' }] },
             { obj: platte, stand: [18.4, -16.6], eintraege: [{ deko: 'Tischtennisplatte', text: 'Eine Tischtennisplatte aus Beton. Joe: „Unverwüstlich. Wie das Ehrenamt.“' }] },
-            { obj: rad, stand: [9.6, -11.9], eintraege: [{ deko: 'Lorettes Lastenrad', text: 'Ein grünes Lastenrad mit Holzkiste. Ein Aufkleber: „Faltbar nach Gutachten, Seite 213“.' }], klickbar: () => rad.visible },
+            { obj: rad, stand: [9.6, -11.9], eintraege: [{ deko: 'Fraukes Lastenrad', text: 'Ein grünes Lastenrad mit Holzkiste. Ein Aufkleber: „Faltbar nach Gutachten, Seite 213“.' }], klickbar: () => rad.visible },
             { obj: kellerG, stand: [...stand(3.2, -.4)], eintraege: [{ deko: 'Kellerabgang', text: 'Ein vergitterter Kellerabgang. Darüber ein Schild: „Fledermausquartier – bitte leise“.' }] }
         ],
-        npcs: [{ hotspot: 'lore', figur: 'lorette', pos: [10.3, -15.2], rot: 2.2, pose: 'stehen', stand: [11.8, -13.6] }],
+        npcs: [{ hotspot: 'frauke', figur: 'frauke', pos: [10.3, -15.2], rot: 2.2, pose: 'stehen', stand: [11.8, -13.6] }],
         aktualisieren(z, rigVon, sofort) {
             if (abend === false && z.flags.abend && flugZeit < 0 && !sofort) { flugZeit = 0; }
             abendSetzen(!!z.flags.abend);
-            // Lorette faltet das Lastenrad mit der Zeile, die es sagt; wer später kommt, sieht es nicht mehr
+            // Frauke faltet das Lastenrad mit der Zeile, die es sagt; wer später kommt, sieht es nicht mehr
             if (z.flags.lastenrad && sofort) { rad.visible = false; faltZeit = -1; }
             if (z.flags.lastenrad && rad.visible && faltZeit < 0) { faltZeit = 0; }
             if (!z.flags.lastenrad) { rad.visible = true; rad.scale.setScalar(1); faltZeit = -1; }
@@ -269,9 +269,9 @@ export function tempelFinaleBereich(renderer) {
             { sichtbar: (b) => b.flags.gegnerFinale && !b.flags.gegnerAbgang, figur: 'pinsel', pos: [-3.6, -1.4], rot: 1.6, pose: 'stehen', von: [-5.2, 5.6], nach: [[-4.6, 2.8], [-5.4, 6.5]] },
             { sichtbar: (b) => b.flags.gegnerFinale && !b.flags.gegnerAbgang, figur: 'ledeiw', pos: [-3.4, -.1], rot: 1.9, pose: 'stehen', von: [-4.4, 6.0], nach: [[-3.8, 3.0], [-4.6, 6.8]] },
             // Wer unterwegs geholfen hat, kommt mit der eigenen Zeile herein
-            { sichtbar: (b) => !!b.flags.chrisHilft, figur: 'chris', pos: [4.2, 1.6], rot: -2.0, pose: 'arme', von: [5.4, 6.4] },
-            { sichtbar: (b) => !!b.flags.loretteHilft, figur: 'lorette', pos: [3.0, 2.6], rot: -2.6, pose: 'stehen', von: [3.2, 6.6] },
-            { sichtbar: (b) => !!b.flags.johannaHilft, figur: 'johanna', pos: [4.6, .2], rot: -1.6, pose: 'stehen', von: [6.0, 5.8] }
+            { sichtbar: (b) => !!b.flags.egonHilft, figur: 'egon', pos: [4.2, 1.6], rot: -2.0, pose: 'arme', von: [5.4, 6.4] },
+            { sichtbar: (b) => !!b.flags.fraukeHilft, figur: 'frauke', pos: [3.0, 2.6], rot: -2.6, pose: 'stehen', von: [3.2, 6.6] },
+            { sichtbar: (b) => !!b.flags.rosiHilft, figur: 'rosi', pos: [4.6, .2], rot: -1.6, pose: 'stehen', von: [6.0, 5.8] }
         ],
         aktualisieren(z, rigVon) {
             // Pinsel nimmt den Pokal vom Podest und trägt ihn davon

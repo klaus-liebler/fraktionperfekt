@@ -21,7 +21,7 @@
     const GEGENSTAENDE = {
         brief: { name: 'Anonymer Brief', text: '„Drei Siegel öffnen den Tempel: das, was beschließt, das, was ausführt, das, was richtet. Das erste ruht bei den Räten von 1949.“' },
         stadtplan: { name: 'Stadtplan von 1949 (Fax)', text: 'Ein gefaxter Stadtplan. Leicht verschmiert, aber mit Liebe gefaxt.' },
-        spd_antrag: { name: 'SPD-Antrag „Tag der offenen Tür“', text: '„Antrag der SPD-Fraktion: Tag-der-offenen-Tür-Ordnung für öffentliche Gebäude. Vorab abgestimmt mit der CDU-Fraktion.“ Unterschrift: Chris.' },
+        spd_antrag: { name: 'SPD-Antrag „Tag der offenen Tür“', text: '„Antrag der SPD-Fraktion: Tag-der-offenen-Tür-Ordnung für öffentliche Gebäude. Vorab abgestimmt mit der CDU-Fraktion.“ Unterschrift: Egon.' },
         geschaeftsordnung: { name: 'Geschäftsordnung (Taschenbuch)', text: 'Die Geschäftsordnung des Rates. Eselsohren auf jeder Seite über Anträge zur Geschäftsordnung.' },
         taschenlampe: { name: 'Taschenlampe', text: 'Eine Werbe-Taschenlampe: „Dicht ist Pflicht“.' },
         paddel: { name: 'Paddel', text: 'Ein Paddel. Vergesellschaftet, aber funktionstüchtig.' },
@@ -161,7 +161,7 @@
                         if (hat(z, 'spd_antrag') || z.flags.antragUebergeben) { return antwort('Nur noch Werbung für Wahlplakat-Kabelbinder.'); }
                         geben(z, 'spd_antrag');
                         return antwort(['Im Briefkasten liegt ein Antrag der SPD-Fraktion: „Tag-der-offenen-Tür-Ordnung für öffentliche Gebäude“.',
-                            'Daran klebt ein Zettel: „Wie besprochen – vorab abgestimmt mit der CDU-Fraktion. Gruß, Chris“.',
+                            'Daran klebt ein Zettel: „Wie besprochen – vorab abgestimmt mit der CDU-Fraktion. Gruß, Egon“.',
                             [`${name(z)}: „Nett. Den nehmen wir mit.“`, 'spd_antrag']]);
                     }
                 },
@@ -182,46 +182,46 @@
             ]
         },
 
-        // Rathaus: Chris steht vor dem Eingang (er wollte selbst Bürgermeister werden), das Archiv liegt im Untergeschoss
+        // Rathaus: Egon (SPD, Archivpfleger, gutmütig, aber sehr korrekt) steht vor dem Eingang, das Archiv liegt im Untergeschoss
         archiv: {
             titel: 'Rathaus',
             stimmung: 'archiv',
             einstieg: (z) => (z.flags.archivOffen
                 ? 'Das Rathaus an der Rathausstraße. Der Eingang unter dem Sitzungstrakt steht offen; das Archiv liegt im Untergeschoss.'
-                : 'Das Rathaus an der Rathausstraße. Vor dem Eingang unter dem Sitzungstrakt steht Genosse Chris von der SPD, ehrenamtlicher Archivpfleger, und verschränkt die Arme.'),
+                : 'Das Rathaus an der Rathausstraße. Vor dem Eingang unter dem Sitzungstrakt steht Genosse Egon von der SPD, ehrenamtlicher Archivpfleger, und klimpert freundlich mit dem Schlüsselbund.'),
             hotspots: [
                 {
-                    id: 'chris', name: 'Genosse Chris (SPD)', form: 'person',
+                    id: 'egon', name: 'Genosse Egon (SPD)', form: 'person',
                     sichtbar: (z) => !z.flags.archivOffen,
-                    ansehen: () => antwort('Chris. Strickjacke, Thermoskanne, Schlüsselbund – der Rathausschlüssel ist auch dabei. Wollte selbst mal ins Rathaus: als Bürgermeister. Gewählt wurde aber Dietrich Aden von der CDU.'),
+                    ansehen: () => antwort('Egon. Rote Strickjacke, Thermoskanne, Schlüsselbund – der Rathausschlüssel ist auch dabei. Hat für das Bürgermeisteramt kandidiert und ist ein fairer Zweiter geworden; gewählt wurde Dietrich Aden von der CDU. Nachtragend ist Egon nicht. Nur gründlich.'),
                     reden: (z) => {
-                        if (z.flags.archivOffen) { return antwort('Chris: „Wenn ihr Hilfe braucht: Der Gewerkschaftsbus steht bereit. Solidarität hat einen Diesel.“'); }
-                        return antwort(['Chris: „Ins Rathaus? Ausgerechnet ihr?“',
-                            'Chris: „Da wollte ich auch mal rein. Als Bürgermeister. Plakate, Hausbesuche, Grünkohlessen – und dann wählen die Leute Dietrich Aden von der CDU.“',
-                            'Chris: „Wenn ich nicht reinkomme, kommt hier keiner rein.“ Er stellt sich breitbeinig vor die Glastür.',
-                            `${name(z)}: „Aber Chris, wir hatten doch etwas miteinander abgestimmt …“`,
-                            'Chris: „Abgestimmt? Mit der CDU? Daran würde ich mich erinnern.“',
+                        if (z.flags.archivOffen) { return antwort('Egon: „Wenn ihr Hilfe braucht: Der Gewerkschaftsbus steht bereit. Solidarität hat einen Diesel.“'); }
+                        return antwort(['Egon: „Na, ihr zwei! Ins Rathaus wollt ihr?“',
+                            'Egon: „Da wollte ich auch mal rein. Als Bürgermeister. Plakate, Hausbesuche, Grünkohlessen – und dann wählen die Leute Dietrich Aden von der CDU. Glückwunsch, ehrlich.“',
+                            'Egon: „Aber ich bin hier Archivpfleger, und Ordnung muss sein: Ohne Beschluss schließe ich nicht auf. Nicht mal für euch.“',
+                            `${name(z)}: „Aber Egon, wir hatten doch etwas miteinander abgestimmt …“`,
+                            'Egon kratzt sich am Bart: „Abgestimmt? Mit der CDU? Ich stimme so viel ab – daran müsste ich mich doch erinnern.“',
                             hat(z, 'spd_antrag') ? `${name(z)}: „Vielleicht hilft ihm sein eigener Antrag auf die Sprünge.“` : `${name(z)}: „Lag im Büro nicht etwas von der SPD im Briefkasten?“`]);
                     },
                     gegenstand: {
                         spd_antrag: (z) => {
                             nehmen(z, 'spd_antrag'); z.flags.antragUebergeben = true; z.flags.archivOffen = true; z.flags.gegnerArchiv = true; punkte(z, 'antrag');
-                            return antwort([[`${name(z)} überreicht Chris den Antrag seiner eigenen Fraktion.`, 'spd_antrag', 'antragUebergeben'],
-                                'Chris liest halblaut: „Tag-der-offenen-Tür-Ordnung für öffentliche Gebäude … vorab abgestimmt mit der CDU-Fraktion … Gruß, Chris.“ Er wird rot.',
-                                'Chris: „Ach, DER Antrag! Ja, natürlich. Ein Rathaus ist ein öffentliches Gebäude. Da muss die Tür selbstverständlich offen sein.“',
-                                ['Chris schließt das Rathaus auf: „Archiv im Untergeschoss, Treppe rechts. Und grüßt den Bürgermeister nicht von mir.“ Dann geht er zum Ortsverein – der Gewerkschaftsbus wartet.', 'archivOffen'],
+                            return antwort([[`${name(z)} überreicht Egon den Antrag seiner eigenen Fraktion.`, 'spd_antrag', 'antragUebergeben'],
+                                'Egon liest halblaut: „Tag-der-offenen-Tür-Ordnung für öffentliche Gebäude … vorab abgestimmt mit der CDU-Fraktion … Gruß, Egon.“ Er lacht: „Den hab ich ja selbst geschrieben!“',
+                                'Egon: „Natürlich! Ein Rathaus ist ein öffentliches Gebäude, da gehört die Tür offen. Das haben wir ja zusammen auf den Weg gebracht.“',
+                                ['Egon schließt das Rathaus auf: „Archiv im Untergeschoss, Treppe rechts. Und grüßt den Bürgermeister von mir – im Ausschuss sehen wir uns sowieso.“ Dann geht er zum Ortsverein – der Gewerkschaftsbus wartet.', 'archivOffen'],
                                 ['Kaum ist er weg, drängen sich zwei Gestalten in zu engen Anzügen an euch vorbei ins Rathaus: „Der Gral gehört uns! Wir sind das Original!“ Sie poltern die Treppe zum Archiv hinunter.', 'gegnerArchiv']]);
                         }
                     },
                     f2: (z) => antwort(istJoe(z)
-                        ? 'Joe bietet Chris einen Rahmenvertrag über Fugendichtstoff an. Chris will das erst im Ortsverein beraten.'
-                        : 'Chani startet eine Live-Story. Chris winkt und fragt, ob man das auch ausdrucken kann.')
+                        ? 'Joe bietet Egon einen Rahmenvertrag über Fugendichtstoff an. Egon will das erst im Ortsverein beraten.'
+                        : 'Chani startet eine Live-Story. Egon winkt und fragt, ob man das auch ausdrucken kann.')
                 },
                 {
                     id: 'archivtuer', name: 'Rathaustür', form: 'tuer',
                     sichtbar: (z) => !z.flags.archivOffen,
                     ansehen: () => antwort('Die Glastür des Rathauses, abgeschlossen. Ein Zettel: „Heute nur nach Beschluss“.'),
-                    benutzen: () => antwort('Chris stellt sich davor: „Zutritt nur nach Beschluss. Und beschlossen ist hier gar nichts.“')
+                    benutzen: () => antwort('Egon stellt sich freundlich, aber bestimmt davor: „Zutritt nur nach Beschluss. Ordnung muss sein.“')
                 },
                 {
                     id: 'wappen', name: 'Gemälde „Der Rat von 1949“', form: 'bild',
@@ -298,27 +298,27 @@
         ems: {
             titel: 'Emsdeich am Kanuverleih',
             stimmung: 'ems',
-            einstieg: 'Der Emsdeich, ein Stück flussauf vom Hallenbad. Am Ufer stehen Skulpturen, daneben der Kanuverleih mit einem Ruderboot am Steg – selbstgemaltes Schild: „Volkseigentum“. Davor Genossin Johanna von der Linken.',
+            einstieg: 'Der Emsdeich, ein Stück flussauf vom Hallenbad. Am Ufer stehen Skulpturen, daneben der Kanuverleih mit einem Ruderboot am Steg – selbstgemaltes Schild: „Volkseigentum“. Davor Genossin Rosi von der Linken.',
             hotspots: [
                 {
-                    id: 'joanna', name: 'Genossin Johanna (Linke)', form: 'person',
-                    ansehen: () => antwort('Johanna. Jutebeutel, Klemmbrett, Umverteilungsliste. Sie hat den Kanuverleih „in Selbstverwaltung übernommen“.'),
+                    id: 'rosi', name: 'Genossin Rosi (Linke)', form: 'person',
+                    ansehen: () => antwort('Rosi. Jutebeutel, Klemmbrett, Umverteilungsliste – und für jeden ein offenes Ohr. Sie hat den Kanuverleih „in Selbstverwaltung übernommen“.'),
                     reden: (z) => {
-                        if (hat(z, 'paddel') || z.flags.bootGewonnen) { return antwort('Johanna: „Viel Erfolg! Und wenn ihr den Gral findet: Der gehört allen.“'); }
-                        return antwort(['Johanna: „Den Kanuverleih habe ich vergesellschaftet. Die Kanus sind alle mit dem Ortsverein auf Tour – aber das Ruderboot ist noch da.“', '„Das Paddel kriegt ihr. Aber ich verteile um: Gebt mir etwas aus eurem Inventar. Gerecht ist gerecht.“']);
+                        if (hat(z, 'paddel') || z.flags.bootGewonnen) { return antwort('Rosi: „Viel Erfolg! Und wenn ihr den Gral findet: Der gehört allen. Wenn er schwer ist, ruft mich – tragen kann ich.“'); }
+                        return antwort(['Rosi: „Den Kanuverleih habe ich vergesellschaftet. Die Kanus sind alle mit dem Ortsverein auf Tour – aber das Ruderboot ist noch da.“', '„Das Paddel kriegt ihr. Aber ich verteile um: Gebt mir etwas aus eurem Inventar. Gerecht ist gerecht.“']);
                     },
                     gegenstand: {
                         stadtplan: (z) => {
-                            nehmen(z, 'stadtplan'); z.flags.stadtplanWeg = true; geben(z, 'paddel'); punkte(z, 'joanna');
-                            return antwort([['Johanna nimmt den Stadtplan („Kartenmaterial gehört dem Volk“) und gibt euch das Paddel.', 'stadtplan', 'paddel'],
+                            nehmen(z, 'stadtplan'); z.flags.stadtplanWeg = true; geben(z, 'paddel'); punkte(z, 'rosi');
+                            return antwort([['Rosi nimmt den Stadtplan („Kartenmaterial gehört dem Volk“) und gibt euch das Paddel.', 'stadtplan', 'paddel'],
                                 ['Sie heftet den Plan an die Preistafel des Kanuverleihs.', 'stadtplanWeg']]);
                         },
-                        geschaeftsordnung: () => antwort('Johanna: „Die Geschäftsordnung? Die bleibt bei euch. Die braucht ihr noch, glaubt mir.“'),
-                        taschenlampe: () => antwort('Johanna: „Die Lampe braucht ihr selber. Ich verteile nicht von arm zu arm.“'),
-                        brief: () => antwort('Johanna: „Persönliche Post verteile ich nicht um. Ich habe Grundsätze.“')
+                        geschaeftsordnung: () => antwort('Rosi: „Die Geschäftsordnung? Die bleibt bei euch. Die braucht ihr noch, glaubt mir.“'),
+                        taschenlampe: () => antwort('Rosi: „Die Lampe braucht ihr selber. Ich verteile nicht von arm zu arm.“'),
+                        brief: () => antwort('Rosi: „Persönliche Post verteile ich nicht um. Ich habe Grundsätze.“')
                     },
                     f2: (z) => antwort(istJoe(z)
-                        ? 'Joe bietet ihr Dichtstoff für die Kanus zum Einkaufspreis. Johanna: „Gibt es den auch genossenschaftlich?“'
+                        ? 'Joe bietet ihr Dichtstoff für die Kanus zum Einkaufspreis. Rosi: „Gibt es den auch genossenschaftlich?“'
                         : 'Chani macht eine Story über das Volkseigentum-Boot. 2000 Aufrufe in drei Minuten.')
                 },
                 {
@@ -343,7 +343,7 @@
                 {
                     id: 'boot', name: 'Ruderboot „Volkseigentum“', form: 'boot',
                     sichtbar: (z) => !z.flags.bootGewonnen,
-                    ansehen: () => antwort('Das Ruderboot des Kanuverleihs. Johanna hat „Volkseigentum“ daraufgemalt.'),
+                    ansehen: () => antwort('Das Ruderboot des Kanuverleihs. Rosi hat „Volkseigentum“ daraufgemalt.'),
                     benutzen: (z) => {
                         if (!hat(z, 'paddel')) { return antwort('Ohne Paddel wird das eine sehr langsame Fahrt.'); }
                         if (!z.flags.hinweisPfahl) { return antwort(`${name(z)}: „Und wohin? Erst sollten wir wissen, was auf der Tafel an der Skulptur steht.“`); }
@@ -483,22 +483,22 @@
         schule: {
             titel: 'Hof der Martin-Luther-Grundschule',
             stimmung: 'schule',
-            einstieg: 'Ein leerer Schulhof. Im Haupteingang brennt Licht – Elternabend. Davor: Lorette von den Grünen, mit Lastenrad und Gutachten.',
+            einstieg: 'Ein leerer Schulhof. Im Haupteingang brennt Licht – Elternabend. Davor: Frauke von den Grünen, mit Lastenrad und Gutachten.',
             hotspots: [
                 {
-                    id: 'lore', name: 'Lorette (Grüne)', form: 'person',
-                    ansehen: () => antwort('Lorette. Fahrradhelm, Lastenrad, ein Gutachten unter dem Arm, dick wie ein Haushaltsplan.'),
+                    id: 'frauke', name: 'Frauke (Grüne)', form: 'person',
+                    ansehen: () => antwort('Frauke. Fahrradhelm, Lastenrad, ein Gutachten unter dem Arm, dick wie ein Haushaltsplan.'),
                     reden: (z) => {
                         if (z.flags.abend && !z.flags.lastenrad) {
                             z.flags.lastenrad = true; punkte(z, 'lastenrad');
-                            return antwort(['Lorette: „Die Fledermäuse sind ausgeflogen. Geht ruhig rein.“', '„Und nehmt das Lastenrad mit. Für den Rückweg – man weiß ja nie, was in so einem Tempel herumrollt.“', ['Mit drei Handgriffen klappt Lorette das Lastenrad zusammen – Lenker, Kiste, Räder –, bis es so groß ist wie eine Brotdose. Chani steckt es in ihre Tasche. Lorette: „Faltrad-Gutachten, Seite 213.“', 'lastenrad']]);
+                            return antwort(['Frauke: „Die Fledermäuse sind ausgeflogen. Geht ruhig rein.“', '„Und nehmt das Lastenrad mit. Für den Rückweg – man weiß ja nie, was in so einem Tempel herumrollt.“', ['Mit drei Handgriffen klappt Frauke das Lastenrad zusammen – Lenker, Kiste, Räder –, bis es so groß ist wie eine Brotdose. Chani steckt es in ihre Tasche. Frauke: „Faltrad-Gutachten, Seite 213.“', 'lastenrad']]);
                         }
-                        if (z.flags.lastenrad) { return antwort('Lorette: „Und bringt mir das Lastenrad mit vollem Akku zurück!“'); }
-                        return antwort(['Lorette: „Der Kellergang ist gesperrt. Fledermausgutachten! Hier überwintern Zwergfledermäuse.“', '„Erst wenn sie zur Nacht ausfliegen, ab halb neun, darf jemand durch. Steht auf Seite 212.“']);
+                        if (z.flags.lastenrad) { return antwort('Frauke: „Und bringt mir das Lastenrad mit vollem Akku zurück! Wenn ihr unten Hilfe braucht, ich bin da.“'); }
+                        return antwort(['Frauke: „Der Kellergang ist gesperrt. Fledermausgutachten! Hier überwintern Zwergfledermäuse.“', '„Erst wenn sie zur Nacht ausfliegen, ab halb neun, darf jemand durch. Steht auf Seite 212.“']);
                     },
                     f2: (z) => antwort(istJoe(z)
-                        ? 'Joe bietet an, den Gang fledermausfreundlich abzudichten. Lorette: „Dafür brauchen wir ein Gutachten.“'
-                        : 'Chani macht eine Story über Zwergfledermäuse. Lorette ist begeistert und teilt sie sofort.')
+                        ? 'Joe bietet an, den Gang fledermausfreundlich abzudichten. Frauke: „Dafür brauchen wir ein Gutachten.“'
+                        : 'Chani macht eine Story über Zwergfledermäuse. Frauke ist begeistert und teilt sie sofort.')
                 },
                 {
                     id: 'uhr', name: 'Schulhofuhr', form: 'uhr',
@@ -547,7 +547,7 @@
                     id: 'kellertuer', name: 'Kellertür', form: 'tuer',
                     ansehen: () => antwort('Eine Stahltür, Aufschrift „KELLER“. Absperrband und ein Zettel: „Fledermausquartier – siehe Gutachten, Seite 212“.'),
                     benutzen: (z) => {
-                        if (!z.flags.abend) { return antwort('Auf dem Zettel steht: „Zutritt erst nach dem Ausflug der Fledermäuse (ab 20:30 Uhr)“. Lorette hat ihn unterschrieben.'); }
+                        if (!z.flags.abend) { return antwort('Auf dem Zettel steht: „Zutritt erst nach dem Ausflug der Fledermäuse (ab 20:30 Uhr)“. Frauke hat ihn unterschrieben.'); }
                         if (!hat(z, 'taschenlampe')) { return antwort('Hinter der Tür ist es stockdunkel. Ohne Licht geht hier niemand runter.'); }
                         return antwort('Ihr knipst die Taschenlampe an und steigt die Kellertreppe hinab …', { szene: 'krypta' });
                     }
@@ -699,22 +699,36 @@
         for (const s of ['links', 'rechts']) { if (z.platten[s] === figur && !z.flags.gitterOffen) { z.platten[s] = null; } }
     }
 
+    /** Wer am Ende die Urne trägt: Joe und Chani plus alle, die unterwegs geholfen haben. */
+    function helferListe(f) {
+        const alle = ['Joe', 'Chani', ...(f.egonHilft ? ['Egon'] : []), ...(f.fraukeHilft ? ['Frauke'] : []), ...(f.rosiHilft ? ['Rosi'] : [])];
+        return alle.slice(0, -1).join(', ') + ' und ' + alle[alle.length - 1];
+    }
+
     function finale(z) {
         z.ende = true; z.flags.ende = true; punkte(z, 'finale', 50);
         const f = z.flags;
         f.pokalGenommen = true; f.urneGetragen = true; f.gegnerAbgang = true;
         // Wer unterwegs geholfen hat, kommt jetzt dazu (jede Figur mit ihrer eigenen Zeile)
-        if (f.antragUebergeben) { f.chrisHilft = true; }
-        if (f.lastenrad) { f.loretteHilft = true; }
-        if (f.stadtplanWeg) { f.johannaHilft = true; }
+        if (f.antragUebergeben) { f.egonHilft = true; }
+        if (f.lastenrad) { f.fraukeHilft = true; }
+        if (f.stadtplanWeg) { f.rosiHilft = true; }
         return antwort([
             ['Pinsel reißt den Pokal vom Podest und jubelt. Ledeiw ruft: „Den Rest remigrieren wir auch!“ – und versucht, die Wahlurne allein hochzuheben.', 'pokalGenommen'],
             'Sie bewegt sich keinen Millimeter. Eine Inschrift am Boden: „Ich werde nur getragen, wenn viele mitanfassen.“',
             ['Joe hebt eine Seite an, Chani die andere. Und plötzlich ist die Urne ganz leicht.', 'urneGetragen'],
-            f.chrisHilft ? ['Genosse Chris kommt herein, den Autoschlüssel des Gewerkschaftsbusses in der Hand: „Solidarität! Der Bus steht oben.“', 'chrisHilft'] : 'Von oben hupt ein Bus.',
-            ...(f.loretteHilft ? [['Lorette kommt herein: „Die Urne fährt im Lastenkorb – angeschnallt. Chani, das Lastenrad bitte!“', 'loretteHilft']] : []),
-            ...(f.johannaHilft ? [['Johanna kommt mit einem Tragegurt: „Gemeinsam tragen. Alle.“', 'johannaHilft']] : []),
-            ['Pinsel und Ledeiw folgen ihrer „alternativen Faktenkarte“ zum Ausgang – und landen in der Fledermaus-Sackgasse. Lorette ruft: „Seite 212!“', 'gegnerAbgang'],
+            f.egonHilft ? ['Genosse Egon kommt herein, den Autoschlüssel des Gewerkschaftsbusses in der Hand: „Solidarität! Der Bus steht oben.“', 'egonHilft'] : 'Von oben hupt ein Bus.',
+            ...(f.fraukeHilft ? [['Frauke kommt herein: „Die Urne fährt im Lastenkorb – angeschnallt. Chani, das Lastenrad bitte!“', 'fraukeHilft']] : []),
+            ...(f.rosiHilft ? [['Rosi kommt mit einem Tragegurt: „Gemeinsam tragen. Alle.“', 'rosiHilft']] : []),
+            'Pinsel und Ledeiw stehen mit dem Pokal daneben. Mitanfassen wollen sie nicht: „Tragen ist Systemarbeit.“',
+            `Gemeinsam tragen ${helferListe(f)} die Urne die Treppe hinauf. Wer mit anfasst, ist dabei.`,
+            ...(f.egonHilft && f.fraukeHilft && f.rosiHilft ? [
+                'Egon: „Nächste Woche streiten wir uns wieder im Ausschuss.“',
+                'Frauke: „In der Sache.“',
+                'Rosi: „Und danach tragen wir zusammen, was getragen werden muss.“',
+                `${name(z)}: „Für Greven. Gemeinsam.“`
+            ] : []),
+            ['Pinsel und Ledeiw folgen ihrer „alternativen Faktenkarte“ zum Ausgang – und landen in der Fledermaus-Sackgasse. Frauke ruft: „Seite 212!“', 'gegnerAbgang'],
             'Der Gral der Demokratie ist kein Gold. Er ist eine Kiste mit einem Schlitz und ein Bleistift an einer Schnur. Gold wäre einfacher gewesen. Aber nicht so wertvoll.',
             ['ENDE – Danke fürs Spielen!', 'ende'],
             'Kartendaten der Reisekarte: © OpenStreetMap-Mitwirkende (ODbL).'
@@ -1054,7 +1068,7 @@
         ['aktion', 'benutzen', 'garderobe'],
         ['aktion', 'benutzen', 'tuer'],
         ['reisen', 'archiv'],
-        ['aktion', 'gegenstand', 'chris', 'spd_antrag'],
+        ['aktion', 'gegenstand', 'egon', 'spd_antrag'],
         ['figur'],
         ['aktion', 'f1', 'wappen'],
         ['aktion', 'benutzen', 'protokolle'],
@@ -1062,7 +1076,7 @@
         ['aktion', 'f1', 'gegner'],
         ['aktion', 'benutzen', 'ausgang'],
         ['reisen', 'ems'],
-        ['aktion', 'gegenstand', 'joanna', 'stadtplan'],
+        ['aktion', 'gegenstand', 'rosi', 'stadtplan'],
         ['figur'],
         ['aktion', 'f1', 'skulptur'],
         ['aktion', 'benutzen', 'boot'],
@@ -1080,7 +1094,7 @@
         ['aktion', 'benutzen', 'zurkarte'],
         ['reisen', 'schule'],
         ['aktion', 'benutzen', 'uhr'],
-        ['aktion', 'reden', 'lore'],
+        ['aktion', 'reden', 'frauke'],
         ['aktion', 'benutzen', 'eingang'],
         ['aktion', 'benutzen', 'kellertuer'],
         ['aktion', 'f1', 'fresko'],

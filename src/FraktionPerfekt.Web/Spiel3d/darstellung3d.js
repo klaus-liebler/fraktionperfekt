@@ -426,8 +426,8 @@ function blenden(fn) {
 }
 
 // ---------- Text, Porträts, Dialoge ----------
-const SPRECHER = [['Joe', 'joe'], ['Chani', 'chani'], ['Chris', 'christian'], ['Pinsel', 'pinsel'], ['Ledeiw', 'ledeiw'], ['Relbeil', 'relbeil'], ['Johanna', 'joanna'], ['Lorette', 'lore'], ['Kemper', 'kemper'], ['Frau Kemper', 'kemper']];
-const SPRECHER_HOTSPOT = { christian: 'chris', joanna: 'joanna', lore: 'lore', kemper: 'bauleiter' };
+const SPRECHER = [['Joe', 'joe'], ['Chani', 'chani'], ['Egon', 'egon'], ['Pinsel', 'pinsel'], ['Ledeiw', 'ledeiw'], ['Relbeil', 'relbeil'], ['Rosi', 'rosi'], ['Frauke', 'frauke'], ['Kemper', 'kemper'], ['Frau Kemper', 'kemper']];
+const SPRECHER_HOTSPOT = { egon: 'egon', rosi: 'rosi', frauke: 'frauke', kemper: 'bauleiter' };
 const sprecherAus = (zeile) => { for (const [n, id] of SPRECHER) { if (zeile.startsWith(n + ':') || zeile.startsWith(n + ' ')) { return id; } } return null; };
 const ausdruck = (zeile) => (/(Kugel|rollt|heult|Knirschen|Hilfe|poltert|stürzen|klebt)/.test(zeile) ? 'erschrocken' : /(!|Geschafft|Danke|richtig|Solidarität|leicht)/.test(zeile) ? 'lacht' : 'neutral');
 const hutAuf = () => !!(bild || z) && (bild || z).inventar.includes('taschenlampe');
@@ -988,7 +988,7 @@ const SPRUENGE = {
     buero: { bereich: 'buero_innen', spawn: 'start', titel: 'Zukunftsschmiede (Anfang)' },
     marktstrasse: { bereich: 'schmiede_aussen', spawn: 'tuer', titel: 'Vor der Zukunftsschmiede, alles aus dem Büro dabei' },
     karte: { titel: 'Reisekarte nach Akt 1' },
-    rathaus: { bereich: 'rathaus_aussen', spawn: 'karte', titel: 'Vor dem Rathaus, Chris an der Tür' },
+    rathaus: { bereich: 'rathaus_aussen', spawn: 'karte', titel: 'Vor dem Rathaus, Egon an der Tür' },
     rathausflur: { bereich: 'rathaus_flur', spawn: 'eingang', titel: 'Rathausflur, Rathaus offen' },
     archiv: { bereich: 'archiv_innen', spawn: 'tuer', titel: 'Rathausarchiv, Pinsel und Ledeiw an der Tür' },
     ems: { bereich: 'ems_deich', spawn: 'karte', titel: 'Emsdeich am Kanuverleih' },

@@ -16,12 +16,12 @@ test('Komplettlösung führt bis zum Ende', () => {
     assert.equal(z.ende, true);
 });
 
-test('Chris steht in 3D vor dem Rathaus: Übergabe des Antrags schließt das Rathaus auf', () => {
+test('Egon steht in 3D vor dem Rathaus: Übergabe des Antrags schließt das Rathaus auf', () => {
     const z = S.neuerZustand();
     for (const s of S.KOMPLETTLOESUNG.slice(0, 7)) { S.schritt(z, s); }
     assert.equal(z.szene, 'archiv');
     assert.match(S.einstieg(z, 'archiv'), /Vor dem Eingang/);
-    const e = S.aktion(z, 'gegenstand', 'chris', 'spd_antrag');
+    const e = S.aktion(z, 'gegenstand', 'egon', 'spd_antrag');
     assert.ok(e.text.some((t) => t.includes('schließt das Rathaus auf')), e.text.join('\n'));
     assert.ok(e.text.some((t) => t.includes('Treppe zum Archiv')), e.text.join('\n'));
     assert.equal(z.flags.archivOffen, true);
@@ -74,10 +74,10 @@ test('Direkteinstiege (?start=…) führen zu den richtigen Szenen der Spiellogi
     }
 });
 
-test('Chris steht in 3D vor dem Rathaus, weil er selbst Bürgermeister werden wollte', () => {
+test('Egon steht in 3D vor dem Rathaus, weil er selbst Bürgermeister werden wollte', () => {
     const z = S.neuerZustand();
     for (const s of S.KOMPLETTLOESUNG.slice(0, 7)) { S.schritt(z, s); }
-    assert.match(S.aktion(z, 'reden', 'chris').text.join(' '), /Bürgermeister.*Dietrich Aden/);
+    assert.match(S.aktion(z, 'reden', 'egon').text.join(' '), /Bürgermeister.*Dietrich Aden/);
 });
 
 test('Jede realistische Figur hat ihr glb, und jede Nebenfigur lädt eins nach', () => {
@@ -95,8 +95,8 @@ test('Jede realistische Figur hat ihr glb, und jede Nebenfigur lädt eins nach',
 test('Wer mitten in einer Szene kommt oder geht, hat einen Auftritts- bzw. Abgangsort', () => {
     const quelle = (d) => fs.readFileSync(path.join(ordner, d), 'utf8');
     const def = (d, anfang) => { const zeile = quelle(d).split('\n').find((l) => l.includes(anfang)); assert.ok(zeile, `${d}: ${anfang}`); return zeile; };
-    // Chris geht nach dem Aufschließen; Pinsel und Ledeiw drängen sich vorbei ins Rathaus
-    assert.match(def('bereiche.js', "hotspot: 'chris'"), /nach: /);
+    // Egon geht nach dem Aufschließen; Pinsel und Ledeiw drängen sich vorbei ins Rathaus
+    assert.match(def('bereiche.js', "hotspot: 'egon'"), /nach: /);
     assert.match(def('bereiche.js', "figur: 'pinsel', durchzug"), /weg: /);
     assert.match(def('bereiche.js', "figur: 'ledeiw', durchzug"), /weg: /);
     // Festgeklebt rutschen sie an die Rückwand, statt dorthin zu springen
@@ -105,7 +105,7 @@ test('Wer mitten in einer Szene kommt oder geht, hat einen Auftritts- bzw. Abgan
     for (const f of ['pinsel', 'ledeiw']) { assert.match(quelle('akt3.js'), new RegExp(`hotspot: 'gegner', figur: '${f}'[^}]*?von: [\\s\\S]*?nach: [^}]*\\}`)); }
     // Finale: Pinsel und Ledeiw kommen und gehen, die Helfer kommen herein
     for (const f of ['pinsel', 'ledeiw']) { assert.match(def('akt45.js', `gegnerAbgang, figur: '${f}'`), /von: .*nach: /); }
-    for (const f of ['chris', 'lorette', 'johanna']) { assert.match(def('akt45.js', `Hilft, figur: '${f}'`), /von: /); }
+    for (const f of ['egon', 'frauke', 'rosi']) { assert.match(def('akt45.js', `Hilft, figur: '${f}'`), /von: /); }
     // Die Darstellung kennt kein sofortiges Verschwinden nach dem Text mehr, sondern nur noch die Regie-Zeilen
     const d = quelle('darstellung3d.js');
     assert.doesNotMatch(d, /gehalten|erscheinen/);

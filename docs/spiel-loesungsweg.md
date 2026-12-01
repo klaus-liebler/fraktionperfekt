@@ -82,7 +82,7 @@ _Regie: Inventar neu: Geschäftsordnung (Taschenbuch)_
 
 > Im Briefkasten liegt ein Antrag der SPD-Fraktion: „Tag-der-offenen-Tür-Ordnung für öffentliche Gebäude“.
 >
-> Daran klebt ein Zettel: „Wie besprochen – vorab abgestimmt mit der CDU-Fraktion. Gruß, Chris“.
+> Daran klebt ein Zettel: „Wie besprochen – vorab abgestimmt mit der CDU-Fraktion. Gruß, Egon“.
 >
 > Joe: „Nett. Den nehmen wir mit.“
 >
@@ -106,33 +106,33 @@ _Regie: Blende → Reisekarte._
 
 ## Szene: Rathaus
 
-_Personen: Genosse Chris (SPD). Anklickbar: Genosse Chris (SPD), Rathaustür, Wegweiser (zur Karte)._
+_Personen: Genosse Egon (SPD). Anklickbar: Genosse Egon (SPD), Rathaustür, Wegweiser (zur Karte)._
 
 **7. Reise über die Karte nach Rathausarchiv**
 
-> Das Rathaus an der Rathausstraße. Vor dem Eingang unter dem Sitzungstrakt steht Genosse Chris von der SPD, ehrenamtlicher Archivpfleger, und verschränkt die Arme.
+> Das Rathaus an der Rathausstraße. Vor dem Eingang unter dem Sitzungstrakt steht Genosse Egon von der SPD, ehrenamtlicher Archivpfleger, und klimpert freundlich mit dem Schlüsselbund.
 
 _Regie: Joes Hut wandert auf der Karte vom letzten Ort zum Ziel, dann Blende._
 
-**8. Joe: SPD-Antrag „Tag der offenen Tür“ → Genosse Chris (SPD)**
+**8. Joe: SPD-Antrag „Tag der offenen Tür“ → Genosse Egon (SPD)**
 
-> Joe überreicht Chris den Antrag seiner eigenen Fraktion.
+> Joe überreicht Egon den Antrag seiner eigenen Fraktion.
 >
-> ↳ _aus dem Inventar: SPD-Antrag „Tag der offenen Tür“ · Chris hält den Antrag_
+> ↳ _aus dem Inventar: SPD-Antrag „Tag der offenen Tür“ · Egon hält den Antrag_
 >
-> Chris liest halblaut: „Tag-der-offenen-Tür-Ordnung für öffentliche Gebäude … vorab abgestimmt mit der CDU-Fraktion … Gruß, Chris.“ Er wird rot.
+> Egon liest halblaut: „Tag-der-offenen-Tür-Ordnung für öffentliche Gebäude … vorab abgestimmt mit der CDU-Fraktion … Gruß, Egon.“ Er lacht: „Den hab ich ja selbst geschrieben!“
 >
-> Chris: „Ach, DER Antrag! Ja, natürlich. Ein Rathaus ist ein öffentliches Gebäude. Da muss die Tür selbstverständlich offen sein.“
+> Egon: „Natürlich! Ein Rathaus ist ein öffentliches Gebäude, da gehört die Tür offen. Das haben wir ja zusammen auf den Weg gebracht.“
 >
-> Chris schließt das Rathaus auf: „Archiv im Untergeschoss, Treppe rechts. Und grüßt den Bürgermeister nicht von mir.“ Dann geht er zum Ortsverein – der Gewerkschaftsbus wartet.
+> Egon schließt das Rathaus auf: „Archiv im Untergeschoss, Treppe rechts. Und grüßt den Bürgermeister von mir – im Ausschuss sehen wir uns sowieso.“ Dann geht er zum Ortsverein – der Gewerkschaftsbus wartet.
 >
-> ↳ _Die Rathaustür ist offen; Chris geht zur Straße davon_
+> ↳ _Die Rathaustür ist offen; Egon geht zur Straße davon_
 >
 > Kaum ist er weg, drängen sich zwei Gestalten in zu engen Anzügen an euch vorbei ins Rathaus: „Der Gral gehört uns! Wir sind das Original!“ Sie poltern die Treppe zum Archiv hinunter.
 >
 > ↳ _Pinsel und Ledeiw kommen von der Straße und drängen sich vorbei ins Rathaus (im Archiv stehen sie dann vor der Stahltür)_
 
-_Regie: Inventar weg: SPD-Antrag „Tag der offenen Tür“ · Neu anklickbar: Gemälde „Der Rat von 1949“, Regal mit Ratsprotokollen, Pinsel und Ledeiw (AfD), Stahltür (zum Flur) · Nicht mehr anklickbar: Genosse Chris (SPD), Rathaustür_
+_Regie: Inventar weg: SPD-Antrag „Tag der offenen Tür“ · Neu anklickbar: Gemälde „Der Rat von 1949“, Regal mit Ratsprotokollen, Pinsel und Ledeiw (AfD), Stahltür (zum Flur) · Nicht mehr anklickbar: Genosse Egon (SPD), Rathaustür_
 
 **9. Figur wechseln (jetzt Chani)**
 
@@ -182,17 +182,17 @@ _Regie: Blende → Reisekarte._
 
 ## Szene: Emsdeich am Kanuverleih
 
-_Personen: Genossin Johanna (Linke). Anklickbar: Genossin Johanna (Linke), Kanuverleih, Steinskulptur mit Inschrift, Weitere Skulpturen, Ruderboot „Volkseigentum“, Weg zur Straße._
+_Personen: Genossin Rosi (Linke). Anklickbar: Genossin Rosi (Linke), Kanuverleih, Steinskulptur mit Inschrift, Weitere Skulpturen, Ruderboot „Volkseigentum“, Weg zur Straße._
 
 **15. Reise über die Karte nach Emsdeich (Kanuverleih)**
 
-> Der Emsdeich, ein Stück flussauf vom Hallenbad. Am Ufer stehen Skulpturen, daneben der Kanuverleih mit einem Ruderboot am Steg – selbstgemaltes Schild: „Volkseigentum“. Davor Genossin Johanna von der Linken.
+> Der Emsdeich, ein Stück flussauf vom Hallenbad. Am Ufer stehen Skulpturen, daneben der Kanuverleih mit einem Ruderboot am Steg – selbstgemaltes Schild: „Volkseigentum“. Davor Genossin Rosi von der Linken.
 
 _Regie: Joes Hut wandert auf der Karte vom letzten Ort zum Ziel, dann Blende._
 
-**16. Joe: Stadtplan von 1949 (Fax) → Genossin Johanna (Linke)**
+**16. Joe: Stadtplan von 1949 (Fax) → Genossin Rosi (Linke)**
 
-> Johanna nimmt den Stadtplan („Kartenmaterial gehört dem Volk“) und gibt euch das Paddel.
+> Rosi nimmt den Stadtplan („Kartenmaterial gehört dem Volk“) und gibt euch das Paddel.
 >
 > ↳ _aus dem Inventar: Stadtplan von 1949 (Fax) · ins Inventar: Paddel_
 >
@@ -351,11 +351,11 @@ _Regie: Neuer Ort auf der Karte: Martin-Luther-Grundschule · Blende → Reiseka
 
 ## Szene: Hof der Martin-Luther-Grundschule
 
-_Personen: Lorette (Grüne). Anklickbar: Lorette (Grüne), Schulhofuhr, Haupteingang, Schultor._
+_Personen: Frauke (Grüne). Anklickbar: Frauke (Grüne), Schulhofuhr, Haupteingang, Schultor._
 
 **32. Reise über die Karte nach Martin-Luther-Grundschule**
 
-> Ein leerer Schulhof. Im Haupteingang brennt Licht – Elternabend. Davor: Lorette von den Grünen, mit Lastenrad und Gutachten.
+> Ein leerer Schulhof. Im Haupteingang brennt Licht – Elternabend. Davor: Frauke von den Grünen, mit Lastenrad und Gutachten.
 
 _Regie: Joes Hut wandert auf der Karte vom letzten Ort zum Ziel, dann Blende._
 
@@ -367,15 +367,15 @@ _Regie: Joes Hut wandert auf der Karte vom letzten Ort zum Ziel, dann Blende._
 >
 > ↳ _Es wird dunkel, die Fledermäuse fliegen aus_
 
-**34. Chani: Rede mit → Lorette (Grüne)**
+**34. Chani: Rede mit → Frauke (Grüne)**
 
-> Lorette: „Die Fledermäuse sind ausgeflogen. Geht ruhig rein.“
+> Frauke: „Die Fledermäuse sind ausgeflogen. Geht ruhig rein.“
 >
 > „Und nehmt das Lastenrad mit. Für den Rückweg – man weiß ja nie, was in so einem Tempel herumrollt.“
 >
-> Mit drei Handgriffen klappt Lorette das Lastenrad zusammen – Lenker, Kiste, Räder –, bis es so groß ist wie eine Brotdose. Chani steckt es in ihre Tasche. Lorette: „Faltrad-Gutachten, Seite 213.“
+> Mit drei Handgriffen klappt Frauke das Lastenrad zusammen – Lenker, Kiste, Räder –, bis es so groß ist wie eine Brotdose. Chani steckt es in ihre Tasche. Frauke: „Faltrad-Gutachten, Seite 213.“
 >
-> ↳ _Lorette faltet das Lastenrad, Chani steckt es ein_
+> ↳ _Frauke faltet das Lastenrad, Chani steckt es ein_
 
 ## Szene: Flur der Martin-Luther-Grundschule
 
@@ -539,7 +539,7 @@ _Regie: Nach dem Text startet das Minispiel Wahlkugel (siehe unten)._
 >
 > ↳ _Pinsel und Ledeiw stolpern aus dem Seitengang herein_
 
-_Minispiel Wahlkugel: Joe und Chani rennen (mit Lorettes Lastenrad: fahren) durch den Gang, hinter ihnen rollt die steinerne Wahlkugel. Tippen gibt Tempo._
+_Minispiel Wahlkugel: Joe und Chani rennen (mit Fraukes Lastenrad: fahren) durch den Gang, hinter ihnen rollt die steinerne Wahlkugel. Tippen gibt Tempo._
 
 _Regie: Neu anklickbar: Goldener Pokal auf einem Podest, Schlichte Holzkiste · Nicht mehr anklickbar: Langer abschüssiger Gang_
 
@@ -559,19 +559,31 @@ _Regie: Neu anklickbar: Goldener Pokal auf einem Podest, Schlichte Holzkiste · 
 >
 > ↳ _Joe und Chani gehen zur Urne und heben sie gemeinsam an_
 >
-> Genosse Chris kommt herein, den Autoschlüssel des Gewerkschaftsbusses in der Hand: „Solidarität! Der Bus steht oben.“
+> Genosse Egon kommt herein, den Autoschlüssel des Gewerkschaftsbusses in der Hand: „Solidarität! Der Bus steht oben.“
 >
-> ↳ _Chris kommt herein_
+> ↳ _Egon kommt herein_
 >
-> Lorette kommt herein: „Die Urne fährt im Lastenkorb – angeschnallt. Chani, das Lastenrad bitte!“
+> Frauke kommt herein: „Die Urne fährt im Lastenkorb – angeschnallt. Chani, das Lastenrad bitte!“
 >
-> ↳ _Lorette kommt herein_
+> ↳ _Frauke kommt herein_
 >
-> Johanna kommt mit einem Tragegurt: „Gemeinsam tragen. Alle.“
+> Rosi kommt mit einem Tragegurt: „Gemeinsam tragen. Alle.“
 >
-> ↳ _Johanna kommt herein_
+> ↳ _Rosi kommt herein_
 >
-> Pinsel und Ledeiw folgen ihrer „alternativen Faktenkarte“ zum Ausgang – und landen in der Fledermaus-Sackgasse. Lorette ruft: „Seite 212!“
+> Pinsel und Ledeiw stehen mit dem Pokal daneben. Mitanfassen wollen sie nicht: „Tragen ist Systemarbeit.“
+>
+> Gemeinsam tragen Joe, Chani, Egon, Frauke und Rosi die Urne die Treppe hinauf. Wer mit anfasst, ist dabei.
+>
+> Egon: „Nächste Woche streiten wir uns wieder im Ausschuss.“
+>
+> Frauke: „In der Sache.“
+>
+> Rosi: „Und danach tragen wir zusammen, was getragen werden muss.“
+>
+> Joe: „Für Greven. Gemeinsam.“
+>
+> Pinsel und Ledeiw folgen ihrer „alternativen Faktenkarte“ zum Ausgang – und landen in der Fledermaus-Sackgasse. Frauke ruft: „Seite 212!“
 >
 > ↳ _Pinsel und Ledeiw gehen mit dem Pokal hinaus_
 >
@@ -617,7 +629,7 @@ Gegenstände, die nirgends passen, ergeben: „<Gegenstand> und <Ziel> – das p
 **Briefkasten**
 
 - _Schau an:_ Der Briefkasten der Fraktion, neben der Ladentür. Ganz unten liegt ein Umschlag mit rotem Stempel.
-- _Benutze:_ Im Briefkasten liegt ein Antrag der SPD-Fraktion: „Tag-der-offenen-Tür-Ordnung für öffentliche Gebäude“. ⏎ Daran klebt ein Zettel: „Wie besprochen – vorab abgestimmt mit der CDU-Fraktion. Gruß, Chris“. ⏎ Chani: „Nett. Den nehmen wir mit.“
+- _Benutze:_ Im Briefkasten liegt ein Antrag der SPD-Fraktion: „Tag-der-offenen-Tür-Ordnung für öffentliche Gebäude“. ⏎ Daran klebt ein Zettel: „Wie besprochen – vorab abgestimmt mit der CDU-Fraktion. Gruß, Egon“. ⏎ Chani: „Nett. Den nehmen wir mit.“
 
 **Garderobe**
 
@@ -631,19 +643,19 @@ Gegenstände, die nirgends passen, ergeben: „<Gegenstand> und <Ziel> – das p
 
 ### Rathaus
 
-**Genosse Chris (SPD)**
+**Genosse Egon (SPD)**
 
-- _Schau an:_ Chris. Strickjacke, Thermoskanne, Schlüsselbund – der Rathausschlüssel ist auch dabei. Wollte selbst mal ins Rathaus: als Bürgermeister. Gewählt wurde aber Dietrich Aden von der CDU.
-- _Rede mit:_ Chris: „Ins Rathaus? Ausgerechnet ihr?“ ⏎ Chris: „Da wollte ich auch mal rein. Als Bürgermeister. Plakate, Hausbesuche, Grünkohlessen – und dann wählen die Leute Dietrich Aden von der CDU.“ ⏎ Chris: „Wenn ich nicht reinkomme, kommt hier keiner rein.“ Er stellt sich breitbeinig vor die Glastür. ⏎ Joe: „Aber Chris, wir hatten doch etwas miteinander abgestimmt …“ ⏎ Chris: „Abgestimmt? Mit der CDU? Daran würde ich mich erinnern.“ ⏎ Joe: „Vielleicht hilft ihm sein eigener Antrag auf die Sprünge.“
-- _Joe: Verkaufsgespräch:_ Joe bietet Chris einen Rahmenvertrag über Fugendichtstoff an. Chris will das erst im Ortsverein beraten.
-- _Rede mit:_ Chris: „Ins Rathaus? Ausgerechnet ihr?“ ⏎ Chris: „Da wollte ich auch mal rein. Als Bürgermeister. Plakate, Hausbesuche, Grünkohlessen – und dann wählen die Leute Dietrich Aden von der CDU.“ ⏎ Chris: „Wenn ich nicht reinkomme, kommt hier keiner rein.“ Er stellt sich breitbeinig vor die Glastür. ⏎ Chani: „Aber Chris, wir hatten doch etwas miteinander abgestimmt …“ ⏎ Chris: „Abgestimmt? Mit der CDU? Daran würde ich mich erinnern.“ ⏎ Chani: „Vielleicht hilft ihm sein eigener Antrag auf die Sprünge.“
-- _Chani: Live-Story:_ Chani startet eine Live-Story. Chris winkt und fragt, ob man das auch ausdrucken kann.
-- _Chani: SPD-Antrag „Tag der offenen Tür“ geben/benutzen:_ Chani überreicht Chris den Antrag seiner eigenen Fraktion. ⏎ Chris liest halblaut: „Tag-der-offenen-Tür-Ordnung für öffentliche Gebäude … vorab abgestimmt mit der CDU-Fraktion … Gruß, Chris.“ Er wird rot. ⏎ Chris: „Ach, DER Antrag! Ja, natürlich. Ein Rathaus ist ein öffentliches Gebäude. Da muss die Tür selbstverständlich offen sein.“ ⏎ Chris schließt das Rathaus auf: „Archiv im Untergeschoss, Treppe rechts. Und grüßt den Bürgermeister nicht von mir.“ Dann geht er zum Ortsverein – der Gewerkschaftsbus wartet. ⏎ Kaum ist er weg, drängen sich zwei Gestalten in zu engen Anzügen an euch vorbei ins Rathaus: „Der Gral gehört uns! Wir sind das Original!“ Sie poltern die Treppe zum Archiv hinunter.
+- _Schau an:_ Egon. Rote Strickjacke, Thermoskanne, Schlüsselbund – der Rathausschlüssel ist auch dabei. Hat für das Bürgermeisteramt kandidiert und ist ein fairer Zweiter geworden; gewählt wurde Dietrich Aden von der CDU. Nachtragend ist Egon nicht. Nur gründlich.
+- _Rede mit:_ Egon: „Na, ihr zwei! Ins Rathaus wollt ihr?“ ⏎ Egon: „Da wollte ich auch mal rein. Als Bürgermeister. Plakate, Hausbesuche, Grünkohlessen – und dann wählen die Leute Dietrich Aden von der CDU. Glückwunsch, ehrlich.“ ⏎ Egon: „Aber ich bin hier Archivpfleger, und Ordnung muss sein: Ohne Beschluss schließe ich nicht auf. Nicht mal für euch.“ ⏎ Joe: „Aber Egon, wir hatten doch etwas miteinander abgestimmt …“ ⏎ Egon kratzt sich am Bart: „Abgestimmt? Mit der CDU? Ich stimme so viel ab – daran müsste ich mich doch erinnern.“ ⏎ Joe: „Vielleicht hilft ihm sein eigener Antrag auf die Sprünge.“
+- _Joe: Verkaufsgespräch:_ Joe bietet Egon einen Rahmenvertrag über Fugendichtstoff an. Egon will das erst im Ortsverein beraten.
+- _Rede mit:_ Egon: „Na, ihr zwei! Ins Rathaus wollt ihr?“ ⏎ Egon: „Da wollte ich auch mal rein. Als Bürgermeister. Plakate, Hausbesuche, Grünkohlessen – und dann wählen die Leute Dietrich Aden von der CDU. Glückwunsch, ehrlich.“ ⏎ Egon: „Aber ich bin hier Archivpfleger, und Ordnung muss sein: Ohne Beschluss schließe ich nicht auf. Nicht mal für euch.“ ⏎ Chani: „Aber Egon, wir hatten doch etwas miteinander abgestimmt …“ ⏎ Egon kratzt sich am Bart: „Abgestimmt? Mit der CDU? Ich stimme so viel ab – daran müsste ich mich doch erinnern.“ ⏎ Chani: „Vielleicht hilft ihm sein eigener Antrag auf die Sprünge.“
+- _Chani: Live-Story:_ Chani startet eine Live-Story. Egon winkt und fragt, ob man das auch ausdrucken kann.
+- _Chani: SPD-Antrag „Tag der offenen Tür“ geben/benutzen:_ Chani überreicht Egon den Antrag seiner eigenen Fraktion. ⏎ Egon liest halblaut: „Tag-der-offenen-Tür-Ordnung für öffentliche Gebäude … vorab abgestimmt mit der CDU-Fraktion … Gruß, Egon.“ Er lacht: „Den hab ich ja selbst geschrieben!“ ⏎ Egon: „Natürlich! Ein Rathaus ist ein öffentliches Gebäude, da gehört die Tür offen. Das haben wir ja zusammen auf den Weg gebracht.“ ⏎ Egon schließt das Rathaus auf: „Archiv im Untergeschoss, Treppe rechts. Und grüßt den Bürgermeister von mir – im Ausschuss sehen wir uns sowieso.“ Dann geht er zum Ortsverein – der Gewerkschaftsbus wartet. ⏎ Kaum ist er weg, drängen sich zwei Gestalten in zu engen Anzügen an euch vorbei ins Rathaus: „Der Gral gehört uns! Wir sind das Original!“ Sie poltern die Treppe zum Archiv hinunter.
 
 **Rathaustür**
 
 - _Schau an:_ Die Glastür des Rathauses, abgeschlossen. Ein Zettel: „Heute nur nach Beschluss“.
-- _Benutze:_ Chris stellt sich davor: „Zutritt nur nach Beschluss. Und beschlossen ist hier gar nichts.“
+- _Benutze:_ Egon stellt sich freundlich, aber bestimmt davor: „Zutritt nur nach Beschluss. Ordnung muss sein.“
 
 **Wegweiser (zur Karte)**
 
@@ -651,16 +663,16 @@ Gegenstände, die nirgends passen, ergeben: „<Gegenstand> und <Ziel> – das p
 
 ### Emsdeich am Kanuverleih
 
-**Genossin Johanna (Linke)**
+**Genossin Rosi (Linke)**
 
-- _Schau an:_ Johanna. Jutebeutel, Klemmbrett, Umverteilungsliste. Sie hat den Kanuverleih „in Selbstverwaltung übernommen“.
-- _Rede mit:_ Johanna: „Den Kanuverleih habe ich vergesellschaftet. Die Kanus sind alle mit dem Ortsverein auf Tour – aber das Ruderboot ist noch da.“ ⏎ „Das Paddel kriegt ihr. Aber ich verteile um: Gebt mir etwas aus eurem Inventar. Gerecht ist gerecht.“
-- _Joe: Verkaufsgespräch:_ Joe bietet ihr Dichtstoff für die Kanus zum Einkaufspreis. Johanna: „Gibt es den auch genossenschaftlich?“
-- _Joe: Geschäftsordnung (Taschenbuch) geben/benutzen, Chani: Geschäftsordnung (Taschenbuch) geben/benutzen:_ Johanna: „Die Geschäftsordnung? Die bleibt bei euch. Die braucht ihr noch, glaubt mir.“
-- _Joe: Taschenlampe geben/benutzen, Chani: Taschenlampe geben/benutzen:_ Johanna: „Die Lampe braucht ihr selber. Ich verteile nicht von arm zu arm.“
-- _Joe: Anonymer Brief geben/benutzen, Chani: Anonymer Brief geben/benutzen:_ Johanna: „Persönliche Post verteile ich nicht um. Ich habe Grundsätze.“
+- _Schau an:_ Rosi. Jutebeutel, Klemmbrett, Umverteilungsliste – und für jeden ein offenes Ohr. Sie hat den Kanuverleih „in Selbstverwaltung übernommen“.
+- _Rede mit:_ Rosi: „Den Kanuverleih habe ich vergesellschaftet. Die Kanus sind alle mit dem Ortsverein auf Tour – aber das Ruderboot ist noch da.“ ⏎ „Das Paddel kriegt ihr. Aber ich verteile um: Gebt mir etwas aus eurem Inventar. Gerecht ist gerecht.“
+- _Joe: Verkaufsgespräch:_ Joe bietet ihr Dichtstoff für die Kanus zum Einkaufspreis. Rosi: „Gibt es den auch genossenschaftlich?“
+- _Joe: Geschäftsordnung (Taschenbuch) geben/benutzen, Chani: Geschäftsordnung (Taschenbuch) geben/benutzen:_ Rosi: „Die Geschäftsordnung? Die bleibt bei euch. Die braucht ihr noch, glaubt mir.“
+- _Joe: Taschenlampe geben/benutzen, Chani: Taschenlampe geben/benutzen:_ Rosi: „Die Lampe braucht ihr selber. Ich verteile nicht von arm zu arm.“
+- _Joe: Anonymer Brief geben/benutzen, Chani: Anonymer Brief geben/benutzen:_ Rosi: „Persönliche Post verteile ich nicht um. Ich habe Grundsätze.“
 - _Chani: Live-Story:_ Chani macht eine Story über das Volkseigentum-Boot. 2000 Aufrufe in drei Minuten.
-- _Rede mit:_ Johanna: „Viel Erfolg! Und wenn ihr den Gral findet: Der gehört allen.“
+- _Rede mit:_ Rosi: „Viel Erfolg! Und wenn ihr den Gral findet: Der gehört allen. Wenn er schwer ist, ruft mich – tragen kann ich.“
 
 **Kanuverleih**
 
@@ -680,7 +692,7 @@ Gegenstände, die nirgends passen, ergeben: „<Gegenstand> und <Ziel> – das p
 
 **Ruderboot „Volkseigentum“**
 
-- _Schau an:_ Das Ruderboot des Kanuverleihs. Johanna hat „Volkseigentum“ daraufgemalt.
+- _Schau an:_ Das Ruderboot des Kanuverleihs. Rosi hat „Volkseigentum“ daraufgemalt.
 - _Benutze:_ Ohne Paddel wird das eine sehr langsame Fahrt.
 
 ### Baustelle Hallenbad
@@ -734,13 +746,13 @@ Gegenstände, die nirgends passen, ergeben: „<Gegenstand> und <Ziel> – das p
 
 ### Hof der Martin-Luther-Grundschule
 
-**Lorette (Grüne)**
+**Frauke (Grüne)**
 
-- _Schau an:_ Lorette. Fahrradhelm, Lastenrad, ein Gutachten unter dem Arm, dick wie ein Haushaltsplan.
-- _Rede mit:_ Lorette: „Der Kellergang ist gesperrt. Fledermausgutachten! Hier überwintern Zwergfledermäuse.“ ⏎ „Erst wenn sie zur Nacht ausfliegen, ab halb neun, darf jemand durch. Steht auf Seite 212.“
-- _Joe: Verkaufsgespräch:_ Joe bietet an, den Gang fledermausfreundlich abzudichten. Lorette: „Dafür brauchen wir ein Gutachten.“
-- _Chani: Live-Story:_ Chani macht eine Story über Zwergfledermäuse. Lorette ist begeistert und teilt sie sofort.
-- _Rede mit:_ Lorette: „Und bringt mir das Lastenrad mit vollem Akku zurück!“
+- _Schau an:_ Frauke. Fahrradhelm, Lastenrad, ein Gutachten unter dem Arm, dick wie ein Haushaltsplan.
+- _Rede mit:_ Frauke: „Der Kellergang ist gesperrt. Fledermausgutachten! Hier überwintern Zwergfledermäuse.“ ⏎ „Erst wenn sie zur Nacht ausfliegen, ab halb neun, darf jemand durch. Steht auf Seite 212.“
+- _Joe: Verkaufsgespräch:_ Joe bietet an, den Gang fledermausfreundlich abzudichten. Frauke: „Dafür brauchen wir ein Gutachten.“
+- _Chani: Live-Story:_ Chani macht eine Story über Zwergfledermäuse. Frauke ist begeistert und teilt sie sofort.
+- _Rede mit:_ Frauke: „Und bringt mir das Lastenrad mit vollem Akku zurück! Wenn ihr unten Hilfe braucht, ich bin da.“
 
 **Schulhofuhr**
 

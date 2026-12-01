@@ -2,7 +2,9 @@
 
 Ein kleines Abenteuer im Stil der Pulp-Abenteuer der 30er-Jahre (Hut, Lederjacke, Karte mit roter Reiselinie, Tempel,
 Fallen, rollende Kugel), mit eigenen Figuren und Rätseln, in 3D an echten Greven-Schauplätzen. Alle Personen sind erfunden;
-Parteien erscheinen nur als Karikatur-Typen. Spielzeit etwa 20–40 Minuten.
+Parteien erscheinen nur als Karikatur-Typen. Die Figuren von SPD, Grünen und Linken (Egon, Frauke, Rosi) sind bewusst
+freundlich gezeichnet: kleine Macken, aber hilfsbereit, und am Ende tragen alle demokratischen Parteien den Gral gemeinsam.
+Die AfD-Figuren (Pinsel, Ledeiw) bleiben böse und einfältig. Namen sollen nicht an reale Personen erinnern. Spielzeit etwa 20–40 Minuten.
 
 ## Einstieg
 
@@ -22,7 +24,7 @@ Parteien erscheinen nur als Karikatur-Typen. Spielzeit etwa 20–40 Minuten.
   „Ich brauche deine Hilfe!“ = der nächste Schritt, abgeleitet aus dem Spielstand und der Komplettlösung (kostet keine Punkte).
 - Wer während eines offenen Textes Verben, Figuren oder Gegenstände anklickt, bekommt kurz den Hinweis „Erst zu Ende lesen“.
 - **Regie: erst der Grund, dann die Änderung.** Figuren und Dinge ändern sich erst mit der Textzeile, die den Grund nennt –
-  nicht vorher und nicht erst am Ende des Textes. Figuren kommen und gehen dabei zu Fuß (Chris geht zum Ortsverein,
+  nicht vorher und nicht erst am Ende des Textes. Figuren kommen und gehen dabei zu Fuß (Egon geht zum Ortsverein,
   Pinsel und Ledeiw drängen sich ins Rathaus, hauen von der Baustelle ab, Helferinnen und Helfer kommen ins Finale),
   festgeklebte Figuren rutschen an die Wand, Genommenes wandert zur Figur, Neues wächst ins Bild, und das Inventar
   füllt sich mit derselben Zeile. Siehe „Technik“.
@@ -32,7 +34,7 @@ Parteien erscheinen nur als Karikatur-Typen. Spielzeit etwa 20–40 Minuten.
 ## Bedienung
 
 - **Verbleiste** unten: Gehe zu, Schau an, Nimm, Benutze, Rede mit, Gib und die zwei Fähigkeiten der aktiven Figur; die
-  Satzzeile zeigt, was passiert („Gib SPD-Antrag „Tag der offenen Tür“ an Genosse Chris“). Gegenstände: Verb „Benutze“ oder „Gib“
+  Satzzeile zeigt, was passiert („Gib SPD-Antrag „Tag der offenen Tür“ an Genosse Egon“). Gegenstände: Verb „Benutze“ oder „Gib“
   wählen, dann Icon im Inventar, dann das Ziel.
 - **Tippen/Klicken** in der Szene: Die Figur läuft hin und führt das gewählte Verb aus; mit „Gehe zu“ die naheliegende
   Aktion (Personen ansprechen, Ausgänge benutzen, sonst ansehen). **Langes Drücken** öffnet das Verbmenü am Objekt.
@@ -47,7 +49,7 @@ Parteien erscheinen nur als Karikatur-Typen. Spielzeit etwa 20–40 Minuten.
   gut drei bzw. zwei Sekunden Zeit zum Ausweichen). Das Boot hat drei Herzen: Jeder Treffer meldet sich rot mit dem, was getroffen
   hat, und wie viele Treffer noch gehen; beim dritten kentert es und es geht mit drei Herzen von vorn los. Sind Pinsel und Ledeiw
   die Fakten ausgegangen (Anzeige oben), geht ihr Motorboot unter – gewonnen. Dazu die
-  rollende Wahlkugel (tippen/Leertaste/→ für Tempo; mit Lorettes Lastenrad leichter). Verloren = einfach noch einmal.
+  rollende Wahlkugel (tippen/Leertaste/→ für Tempo; mit Fraukes Lastenrad leichter). Verloren = einfach noch einmal.
 
 ## Komplettlösung
 
@@ -56,11 +58,11 @@ Ausführlich mit allen Texten und der Regie je Textzeile: [`spiel-loesungsweg.md
 1. **Zukunftsschmiede (Parteibüro, Marktstraße):** Umschlag nehmen. Als **Joe** das Faxgerät benutzen (Stadtplan 1949). Regal benutzen
    (Geschäftsordnung), Briefkasten vor der Tür benutzen (**SPD-Antrag** „Tag-der-offenen-Tür-Ordnung für öffentliche Gebäude“, vorab mit der
    CDU-Fraktion abgestimmt), Garderobe benutzen (Taschenlampe, Hut, Lederjacke). Wegweiser → Karte.
-2. **Rathaus:** Genosse **Chris** (SPD) steht vor dem Eingang – er wollte selbst Bürgermeister werden, gewählt wurde Dietrich Aden (CDU).
+2. **Rathaus:** Genosse **Egon** (SPD) steht vor dem Eingang – gutmütiger, sehr korrekter Archivpfleger; er hat selbst als Bürgermeister kandidiert, gewählt wurde Dietrich Aden (CDU).
    Ihm seinen eigenen **SPD-Antrag** geben → er schließt auf und geht zum Ortsverein. Gleich danach drängen sich Pinsel und Ledeiw vorbei ins
    Rathaus und versperren im Archiv die Stahltür. **Chani:** Gemälde „Der Rat von 1949“ deuten → „Protokoll 47“. Regal mit Ratsprotokollen
    benutzen → **Siegel der Beschlüsse**. **Joe**, Kartusche auf die beiden → festgeklebt an der Rückwand. Stahltür.
-3. **Emsdeich am Kanuverleih** (flussauf vom Hallenbad, mit Skulpturen): Johanna (sie hat den Kanuverleih „vergesellschaftet“) den **Stadtplan** geben →
+3. **Emsdeich am Kanuverleih** (flussauf vom Hallenbad, mit Skulpturen): Rosi (sie hat den Kanuverleih „vergesellschaftet“) den **Stadtplan** geben →
    Paddel. **Chani:** Inschrift an der Steinskulptur deuten → „in der dritten Laterne, flussab, wo das Wasser warm ist“. Ruderboot benutzen →
    **Bootsflucht**: Pinsel und Ledeiw haben sich aus dem Dichtstoff befreit (auf Socken) und schießen von hinten alternative Fakten; als sie keine mehr haben,
    geht ihr Boot unter. Ihr treibt bis unter die Radbrücke beim Hallenbad. Den Deich hinauf und an der Deichkrone auf die Brücke: dritte Laterne
@@ -71,7 +73,7 @@ Ausführlich mit allen Texten und der Regie je Textzeile: [`spiel-loesungsweg.md
    Ledeiw → sie hauen durchs Bauzaun-Tor ab, der Durchgang ist frei. **Joe:** die Leiter hinab, bis zum Bauchnabel ins Wasser, Kartusche
    auf die leckende Leitung → dicht. Baugrube benutzen → durchs Wasser zum alten Schacht → **Siegel des Rechts**. Die abgeschraubten Buchstaben
    benutzen → Joe schraubt sie wieder an. Bauzaun-Tor.
-5. **Martin-Luther-Grundschule:** Schulhofuhr benutzen (bis 20:30 warten, Fledermäuse fliegen aus). Mit Lorette reden → Lastenrad (zusammengefaltet, in
+5. **Martin-Luther-Grundschule:** Schulhofuhr benutzen (bis 20:30 warten, Fledermäuse fliegen aus). Mit Frauke reden → Lastenrad (zusammengefaltet, in
    Chanis Tasche; im Gang wieder ausgeklappt). Durch den Haupteingang in den Schulflur (Klassenzimmer 1a – abends leer –, 2b mit Elternabend und
    WC), dort die Kellertür benutzen (nach 20:30 Uhr, Taschenlampe nötig).
 6. **Krypta:** **Chani:** Wandfresko deuten → „von unten nach oben“. Symbolschloss: **Urne, Buch, Waage** → Tempelschlüssel. Tor benutzen (drei Siegel + Schlüssel).
@@ -80,7 +82,8 @@ Ausführlich mit allen Texten und der Regie je Textzeile: [`spiel-loesungsweg.md
    Bürgermeister** – **Die Mehrheit der abgegebenen Stimmen**. Abgrund: **Antrag zur Geschäftsordnung** → Hängebrücke. Gang benutzen →
    **Wahlkugel** entkommen.
 8. **Finale:** Den goldenen Pokal ruhig ansehen (Kegelpokal von 1987). Die **schlichte Holzkiste** benutzen – der Gral der Demokratie ist eine
-   Wahlurne mit einem Bleistift an der Schnur. Sie lässt sich nur gemeinsam tragen; wer unterwegs geholfen hat, kommt dazu.
+   Wahlurne mit einem Bleistift an der Schnur. Sie lässt sich nur gemeinsam tragen; wer unterwegs geholfen hat, kommt dazu, und alle tragen sie zusammen hinauf
+   („Für Greven. Gemeinsam.“). Pinsel und Ledeiw fassen nicht mit an und landen in der Fledermaus-Sackgasse.
 
 ## Technik
 
@@ -111,7 +114,7 @@ Die Spiellogik ändert ihren Zustand sofort; jede Antwort sagt aber, **welche Te
 darf als `[text, schlüssel …]` stehen, Schlüssel sind Flags, Gegenstände oder `ende` (`antwort()` in `logik.js` macht daraus
 `{ text, regie: { zeile: [schlüssel] } }`). Wo eine Änderung mehrere Schritte hat, gibt es eigene Flags (`leckDicht` vor
 `grubeTrocken`, `dichtstoffArchiv` vor `gegnerArchivFest`, `gegnerBaustelle`, `gegnerFinale`, `pokalGenommen`, `urneGetragen`,
-`chrisHilft`, `loretteHilft`, `johannaHilft`, `gegnerAbgang`, `klappeAuf`, `schlossOffen`); ältere Spielstände bekommen sie
+`egonHilft`, `fraukeHilft`, `rosiHilft`, `gegnerAbgang`, `klappeAuf`, `schlossOffen`); ältere Spielstände bekommen sie
 beim Laden nachgetragen.
 
 Die Darstellung zeigt einen **angezeigten Spielstand** (`bild`): Nach einer Aktion übernimmt er alles außer den
@@ -138,11 +141,11 @@ mit Rocketbox-Animationen je Pose (stehen, gehen, rennen, reden, benutzen, ersch
 |---|---|---|
 | Joe | `Male_Adult_03` | Hut, randlose Brille, Schnauzer; „Lederjacke an“ färbt die Sakkotextur zur Laufzeit braun |
 | Chani | `Female_Adult_07` | – |
-| Chris | `Gardener_Male_01` | Arbeitsjacke rot umgefärbt (Strickjacke), Brille, Thermoskanne |
+| Egon | `Gardener_Male_01` | Arbeitsjacke rot umgefärbt (Strickjacke), Brille, Thermoskanne |
 | Pinsel | `Business_Male_03` | – |
 | Ledeiw | `Business_Male_01` | kleine schwarze Brille |
-| Johanna | `Female_Adult_12` | Kapuzenjacke violett umgefärbt, Klemmbrett |
-| Lorette | `Female_Adult_01` | Bluse grün umgefärbt (Regenjacke), Fahrradhelm, Gutachten |
+| Rosi | `Female_Adult_12` | Kapuzenjacke violett umgefärbt, Klemmbrett |
+| Frauke | `Female_Adult_01` | Bluse grün umgefärbt (Regenjacke), Fahrradhelm, Gutachten |
 | Frau Kemper | `Construction_Female_01` | Warnweste orange umgefärbt, Klemmbrett (Bauhelm am Modell) |
 | Professor Relbeil | `Male_Adult_14` | Brille (nur Porträt) |
 
@@ -174,7 +177,7 @@ bleiben die einfachen Figuren.
   abgerufen (`tools/Grafik/daten/abfrage.overpassql`, gespeichert als `greven-osm-kompakt.json`); die Namensnennung steht
   auf dem Titel und im Abspann.
 - Minispiele: Bootsflucht auf der Ems (bewusst gutmütig: weniger Treibgut, langsame und seltene alternative Fakten) und
-  Wahlkugel im Tempelgang – mit Lorettes Lastenrad, das Chani zusammengefaltet in der Tasche trägt.
+  Wahlkugel im Tempelgang – mit Fraukes Lastenrad, das Chani zusammengefaltet in der Tasche trägt.
 - Direkteinstieg: `/cheatsheet` (Spickzettel) bzw. `/spiel3d/?start=…` spielt die Komplettlösung bis dorthin nach
   (Schrittzahlen in `GralSpiel.SPRUENGE`, logik.js). Der Service Worker lässt `/spiel3d/` und `/cheatsheet` aus dem Cache
   (sonst passen nach einem Update alte und neue Module nicht zusammen).
