@@ -9,7 +9,8 @@ namespace FraktionPerfekt.Application.Suche;
 public sealed record Funktion(string Titel, string Stichwoerter, string Ziel, Func<Rolle?, Freigabe> Recht);
 
 /// <summary>
-/// Funktionen für die Alles-Suche (aus SchoolCraft FA-3231): Tippen „abwes“ bietet „Abwesenheit melden“ an. Angeboten wird nur, was die
+/// Funktionen für die Alles-Suche (aus SchoolCraft FA-3231), dort als Formulare der Gruppe „Befehle“ (webkern, FraktionPerfektBefehle):
+/// Tippen „abwes“ bietet „Abwesenheit melden“ an. Angeboten wird nur, was die
 /// aktive Rolle darf (dieselben Regeln wie Menü und Schnellaktionen).
 /// </summary>
 public static class Funktionskatalog

@@ -37,7 +37,15 @@ Ausführlich mit Fundstellen im Code und offenen Punkten: [sicherheit-und-betrie
 ## Voraussetzungen
 
 - .NET 11 SDK (`winget install --id Microsoft.DotNet.SDK.11 -e`)
-- Git
+- Git; nach dem Klonen `git submodule update --init` (gemeinsame Bausteine in `extern/webkern`, MIT)
+
+## Befehlssuche und Tastenkürzel (webkern)
+
+Die Alles-Suche (Strg+K) zeigt zuerst die Gruppe „Befehle“: Ansichten und Formulare (früher „Funktionen“), unscharf und nur, was die
+aktive Rolle darf. Alt+1 … Alt+9, Alt+0 öffnen die ersten zehn Menüpunkte (Heute, Kalender, Hilfe, Aufgaben, Abwesenheit melden,
+Offene Vertretungen, Anträge, Abstimmungen und Umfragen, Wahlen und Ämter, Sitzungen und Protokolle), „?“ zeigt alle Kürzel.
+Registrierung: `src/FraktionPerfekt.Web/FraktionPerfektBefehle.cs`, Menü: `Components/Layout/Hauptmenue.cs`. Neue Seite = Befehl
+eintragen oder ausnehmen (Test `BefehleTests`).
 
 ## Starten
 

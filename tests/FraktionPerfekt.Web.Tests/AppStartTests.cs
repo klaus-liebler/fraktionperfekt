@@ -143,9 +143,9 @@ public sealed partial class AppStartTests : IAsyncLifetime
         }), abbruch);
         antwort.IsSuccessStatusCode.ShouldBeTrue();
 
-        // Alles-Suche: Vorschläge als JSON, Funktionen nur mit Recht (Kassier darf keine Fraktionssitzung einladen), unscharf.
+        // Alles-Suche: Vorschläge als JSON, Befehle (Ansichten, Funktionen) zuerst und nur mit Recht (Kassier darf keine Fraktionssitzung einladen), unscharf.
         var vorschlaege = await http.GetStringAsync("suche/vorschlaege?q=abwesen", abbruch);
-        vorschlaege.ShouldContain("\"bereich\":\"Funktionen\"");
+        vorschlaege.ShouldContain("\"bereich\":\"Befehle\"");
         vorschlaege.ShouldContain("Abwesenheit melden");
         (await http.GetStringAsync("suche/vorschlaege?q=Fraktionssitzung%20einladen", abbruch)).ShouldNotContain("\"ziel\":\"sitzungen\"");
         (await http.GetStringAsync("suche/vorschlaege?q=Kuehlert", abbruch)).ShouldContain("Kühlert");

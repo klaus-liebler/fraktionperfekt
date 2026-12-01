@@ -1,14 +1,16 @@
 @inherits LayoutComponentBase
 @inject NavigationManager Navigation
 @inject FraktionPerfekt.Application.Gemeinsam.Betriebsart Betriebsart
+@inject Webkern.Oberflaeche.Befehle.Befehlsregister Befehle
 
 <RadzenComponents />
+<WebkernKuerzel />
 
 <div class="fp-app">
     <aside class="fp-side">
         <Marke />
         <nav class="fp-nav" aria-label="Hauptnavigation">
-            @foreach (var gruppe in Navigationspunkte.GroupBy(n => n.Gruppe))
+            @foreach (var gruppe in Hauptmenue.Punkte.GroupBy(n => n.Gruppe))
             {
                 <div class="fp-grp">@gruppe.Key</div>
                 @foreach (var punkt in gruppe)
@@ -19,7 +21,7 @@
                     }
                     else
                     {
-                        <NavLink href="@punkt.Ziel" Match="@(punkt.Ziel == "" ? NavLinkMatch.All : NavLinkMatch.Prefix)" ActiveClass="on">@punkt.Titel</NavLink>
+                        <NavLink href="@punkt.Ziel" Match="@(punkt.Ziel == "" ? NavLinkMatch.All : NavLinkMatch.Prefix)" ActiveClass="on" title="@Befehle.Tooltip(punkt.Ziel)" aria-keyshortcuts="@Befehle.Aria(punkt.Ziel)">@punkt.Titel</NavLink>
                     }
                 }
             }
@@ -120,43 +122,6 @@
 
     protected override void OnParametersSet() => fehlergrenze?.Recover();   // nach Seitenwechsel wieder normal anzeigen
 
-    private sealed record Navigationspunkt(string Gruppe, string Titel, string Ziel, Func<Rolle?, Freigabe>? Recht = null, string? Geplant = null);
-
-    private static readonly IReadOnlyList<Navigationspunkt> Navigationspunkte =
-    [
-        new("Übersicht", "Heute", ""),
-        new("Übersicht", "Kalender", "kalender"),
-        new("Übersicht", "Hilfe", "hilfe"),
-        new("Übersicht", "Aufgaben", "aufgaben", r => r is Rolle.Helferin ? Freigabe.Nein("Das Kampagnenteam sieht nur die Kampagnen.") : Freigabe.Ja),
-        new("Sitzungen", "Abwesenheit melden", "abwesenheit", Rechte.AbwesenheitMelden),
-        new("Sitzungen", "Offene Vertretungen", "vertretungen", r => r is Rolle.Helferin ? Freigabe.Nein("Nur für Mitglieder, sachkundige Bürger:innen, Vorstand und Administration.") : Freigabe.Ja),
-        new("Sitzungen", "Anträge", "antraege", r => r is Rolle.Helferin ? Freigabe.Nein("Das Kampagnenteam sieht nur die Kampagnen.") : Freigabe.Ja),
-        new("Sitzungen", "Abstimmungen und Umfragen", "abstimmungen", r => r is Rolle.Helferin ? Freigabe.Nein("Das Kampagnenteam sieht nur die Kampagnen.") : Freigabe.Ja),
-        new("Sitzungen", "Wahlen und Ämter", "wahlen", r => r is Rolle.Helferin ? Freigabe.Nein("Das Kampagnenteam sieht nur die Kampagnen.") : Freigabe.Ja),
-        new("Sitzungen", "Sitzungen und Protokolle", "sitzungen", r => r is Rolle.Helferin ? Freigabe.Nein("Das Kampagnenteam sieht nur die Kampagnen.") : Freigabe.Ja),
-        new("Fraktion", "Gremien und Mandate", "gremien", r => r is Rolle.Helferin ? Freigabe.Nein("Das Kampagnenteam sieht nur Kampagnen und öffentliche Termine.") : Freigabe.Ja),
-        new("Fraktion", "Personen", "personen", r => r is Rolle.Helferin ? Freigabe.Nein("Das Kampagnenteam sieht nur Kampagnen und öffentliche Termine.") : Freigabe.Ja),
-        new("Fraktion", "Räume und Ressourcen", "ressourcen"),
-        new("Fraktion", "Rundschreiben", "rundschreiben", FraktionPerfekt.Application.Postausgang.RundschreibenDienst.Recht),
-        new("Fraktion", "Terminbesetzung", "besetzung", r => r is Rolle.Helferin ? Freigabe.Nein("Das Kampagnenteam sieht nur die Kampagnen.") : Freigabe.Ja),
-        new("Fraktion", "SmartStatistics", "statistik", r => r is Rolle.Helferin ? Freigabe.Nein("Das Kampagnenteam sieht nur die Kampagnen.") : Freigabe.Ja),
-        new("Politik", "Anfragen an die Verwaltung", "anfragen", r => r is Rolle.Helferin ? Freigabe.Nein("Das Kampagnenteam sieht nur die Kampagnen.") : Freigabe.Ja),
-        new("Politik", "Beschlusslage", "beschluesse", r => r is Rolle.Helferin ? Freigabe.Nein("Das Kampagnenteam sieht nur die Kampagnen.") : Freigabe.Ja),
-        new("Politik", "Bürgeranliegen", "anliegen", r => r is Rolle.Helferin ? Freigabe.Nein("Das Kampagnenteam sieht nur die Kampagnen.") : Freigabe.Ja),
-        new("Politik", "Pressearbeit", "presse", r => r is Rolle.Helferin ? Freigabe.Nein("Das Kampagnenteam sieht nur die Kampagnen.") : Freigabe.Ja),
-        new("Politik", "Kontakte", "kontakte", r => r is Rolle.Helferin ? Freigabe.Nein("Das Kampagnenteam sieht nur die Kampagnen.") : Freigabe.Ja),
-        new("Wissen", "Wiki", "wiki"),
-        new("Wissen", "Dateien", "dateien"),
-        new("Kampagnen", "Kampagnen", "kampagnen"),
-        new("Finanzen", "Kasse und Budget", "finanzen", Rechte.FinanzenEinsehen),
-        new("Finanzen", "Meine Auslagen", "auslagen"),
-        new("Persönlich", "Kalender-Abo und Push", "kalender-abo"),
-        new("Verwaltung", "Postausgang", "postausgang", Rechte.VerwaltungEinsehen),
-        new("Verwaltung", "Protokoll", "protokoll", Rechte.VerwaltungEinsehen),
-        new("Verwaltung", "Betrieb und Sicherung", "betrieb", Rechte.BetriebSteuern),
-        new("Verwaltung", "Dokumentation", "dokumentation", Rechte.DokumentationKommentieren),
-    ];
-
     [CascadingParameter]
     private Task<AuthenticationState>? Anmeldung { get; set; }
 
@@ -168,7 +133,7 @@
     private (string Titel, string Grund)? Gesperrt()
     {
         var pfad = AktuellerPfad.Split('?', '#')[0];
-        foreach (var n in Navigationspunkte.Where(n => n.Recht is not null && n.Ziel.Length > 0))
+        foreach (var n in Hauptmenue.Punkte.Where(n => n.Recht is not null && n.Ziel.Length > 0))
         {
             if ((pfad == n.Ziel || pfad.StartsWith(n.Ziel + "/", StringComparison.OrdinalIgnoreCase)) && n.Recht!(benutzer?.Rolle) is { Erlaubt: false } nein)
             {

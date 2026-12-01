@@ -1,13 +1,15 @@
 @page "/suche"
 @using FraktionPerfekt.Application.Suche
+@using Webkern.Oberflaeche.Suche
 @inject Vorgang Vorgang
+@inject BefehlsSuche Befehlssuche
 
 <PageTitle>Suche · FraktionPerfekt</PageTitle>
 
 <div class="fp-head">
     <div>
         <h1>Suche</h1>
-        <p class="fp-sub">Termine, Personen, Gremien, Anträge, Beschlüsse, Anfragen, Anliegen, Presse, Kontakte, Wiki und Dateien – jeweils nur, was die eigene Rolle im Modul sehen darf.</p>
+        <p class="fp-sub">Befehle und Ansichten, Termine, Personen, Gremien, Anträge, Beschlüsse, Anfragen, Anliegen, Presse, Kontakte, Wiki und Dateien – jeweils nur, was die eigene Rolle im Modul sehen darf.</p>
     </div>
 </div>
 
@@ -20,7 +22,29 @@
 
 @if (!string.IsNullOrWhiteSpace(Q))
 {
-    @if (treffer.Count == 0)
+    @if (befehle.Count > 0)
+    {
+        <section class="fp-card">
+            <h2>Befehle <span class="fp-zahl">@befehle.Count</span></h2>
+            <ul class="fp-kompakt">
+                @foreach (var b in befehle.Select(t => t.Befehl))
+                {
+                    <li>
+                        @if (b.Ziel is not null)
+                        {
+                            <a href="@b.Ziel"><b>@b.Titel</b></a>
+                        }
+                        else
+                        {
+                            <b>@b.Titel</b>
+                        }
+                        <span class="fp-small fp-muted"> · @b.Bereich@(b.Kuerzel is null ? "" : $" · {b.Kuerzel}")</span>
+                    </li>
+                }
+            </ul>
+        </section>
+    }
+    @if (treffer.Count == 0 && befehle.Count == 0)
     {
         <p class="fp-leer">Nichts gefunden zu „@Q“.</p>
     }
@@ -42,8 +66,15 @@
     [SupplyParameterFromQuery]
     private string? Q { get; set; }
 
+    [CascadingParameter]
+    private Task<AuthenticationState>? Anmeldung { get; set; }
+
     private IReadOnlyList<Suchergebnis> treffer = [];
+    private IReadOnlyList<Befehlstreffer> befehle = [];
 
     protected override async Task OnParametersSetAsync()
-        => treffer = string.IsNullOrWhiteSpace(Q) ? [] : await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<SucheDienst>().SuchenAsync(Q));
+    {
+        treffer = string.IsNullOrWhiteSpace(Q) ? [] : await Vorgang.AusfuehrenAsync(d => d.GetRequiredService<SucheDienst>().SuchenAsync(Q));
+        befehle = string.IsNullOrWhiteSpace(Q) || Anmeldung is null ? [] : await Befehlssuche.SuchenAsync(Q, (await Anmeldung).User, 8);
+    }
 }

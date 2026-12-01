@@ -177,7 +177,9 @@ Nur am Rechner; auf dem Handy genügt Tippen.
 
 | Kürzel | Wirkung |
 |---|---|
-| <kbd>Strg</kbd>+<kbd>K</kbd> (Mac <kbd>⌘</kbd>+<kbd>K</kbd>) | ins Suchfeld springen, von jeder Seite aus |
+| <kbd>Strg</kbd>+<kbd>K</kbd> (Mac <kbd>⌘</kbd>+<kbd>K</kbd>) | ins Suchfeld springen, von jeder Seite aus; die Suche findet auch Ansichten und Formulare (Gruppe „Befehle“) |
+| <kbd>Alt</kbd>+<kbd>1</kbd> … <kbd>Alt</kbd>+<kbd>9</kbd>, <kbd>Alt</kbd>+<kbd>0</kbd> | die ersten zehn Menüpunkte: Heute, Kalender, Hilfe, Aufgaben, Abwesenheit melden, Offene Vertretungen, Anträge, Abstimmungen und Umfragen, Wahlen und Ämter, Sitzungen und Protokolle (nur, was die aktive Rolle öffnen darf; nicht, solange ein Eingabefeld den Fokus hat) |
+| <kbd>?</kbd> | Übersicht aller Tastenkürzel, von jeder Seite aus |
 | <kbd>↑</kbd> <kbd>↓</kbd> | Vorschlag der Suche wählen |
 | <kbd>Enter</kbd> | gewählten Vorschlag öffnen; ohne Auswahl alle Treffer zeigen |
 | <kbd>Esc</kbd> | Vorschläge, Rückfrage oder Dialog schließen (ungespeicherte Texte: mit Nachfrage) |

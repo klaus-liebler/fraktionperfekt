@@ -15,6 +15,7 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc;
 using Radzen;
 using Serilog;
+using Webkern.Oberflaeche;
 
 var deutsch = CultureInfo.GetCultureInfo("de-DE");
 CultureInfo.DefaultThreadCurrentCulture = deutsch;
@@ -44,6 +45,7 @@ builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<BenutzerKontext>();
 builder.Services.AddScoped<IAktuellerBenutzer, AktuellerBenutzer>();
 builder.Services.AddScoped<Vorgang>();
+builder.Services.AddBefehle(FraktionPerfekt.Web.FraktionPerfektBefehle.Registrieren);   // Befehlssuche und Tastaturbefehle (webkern)
 // Hilfe, Konzept und Doku (docs/**/*.md, README.md → Dokumentation/), aus VhsPerfekt übernommen.
 builder.Services.AddSingleton(new FraktionPerfekt.Web.Dokumentation.Dokumentkatalog());
 // Mandant je Anfrage über den Host (Datenbank-Regel 6); Hintergrundaufträge nutzen den Standardmandanten

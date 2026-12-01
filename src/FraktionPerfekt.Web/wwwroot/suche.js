@@ -1,8 +1,14 @@
-// Alles-Suche in der Kopfzeile (aus SchoolCraft FA-3231): Vorschläge beim Tippen, ↑/↓ wählen, Enter öffnet, Esc schließt,
-// Strg+K (Mac: ⌘K) springt von überall ins Suchfeld. Nur am Rechner; auf dem Handy bleibt die Suchseite /suche.
+// Alles-Suche in der Kopfzeile (aus SchoolCraft FA-3231): Vorschläge beim Tippen, ↑/↓ wählen, Enter öffnet, Esc schließt.
+// Zuerst die Gruppe „Befehle“ (Ansichten, Formulare, Aktionen aus webkern), dann die Daten. Strg+K (Mac: ⌘K) springt von überall ins
+// Suchfeld – das erledigt jetzt webkern.js (FraktionPerfektBefehle.Suchfeld). Nur am Rechner; auf dem Handy bleibt die Suchseite /suche.
 (() => {
     const amRechner = () => window.matchMedia('(min-width: 768px) and (pointer: fine)').matches;
     let liste = null, eingabe = null, treffer = [], markiert = -1, zeitgeber = 0, anfrageNr = 0;
+
+    // Befehl mit Aktion (z. B. Tastenkürzel anzeigen) über webkern.js, sonst Adresse öffnen
+    const oeffnen = (t) => {
+        if (t.aktion && window.webkern) { window.webkern.ausfuehren(t.aktion); } else if (t.ziel !== null && t.ziel !== undefined) { window.location.href = t.ziel; }
+    };
 
     const schliessen = () => {
         if (liste) { liste.hidden = true; liste.innerHTML = ''; }
@@ -36,7 +42,8 @@
             }
             const a = document.createElement('a');
             a.id = 'fp-vorschlag-' + i;
-            a.href = t.ziel;
+            a.href = t.ziel ?? '#';
+            if (t.aktion) { a.addEventListener('click', (e) => { e.preventDefault(); schliessen(); oeffnen(t); }); }
             a.setAttribute('role', 'option');
             a.setAttribute('aria-selected', 'false');
             a.className = 'fp-vorschlag';
@@ -90,7 +97,7 @@
             if (e.key === 'ArrowDown') { e.preventDefault(); markieren(Math.min(markiert + 1, treffer.length - 1)); }
             else if (e.key === 'ArrowUp') { e.preventDefault(); markieren(Math.max(markiert - 1, -1)); }
             else if (e.key === 'Escape') { e.preventDefault(); schliessen(); }
-            else if (e.key === 'Enter' && markiert >= 0) { e.preventDefault(); const ziel = treffer[markiert].ziel; schliessen(); window.location.href = ziel; }
+            else if (e.key === 'Enter' && markiert >= 0) { e.preventDefault(); const t = treffer[markiert]; schliessen(); oeffnen(t); }
         });
         feld.addEventListener('blur', () => setTimeout(schliessen, 150));
     };
@@ -100,10 +107,4 @@
     document.addEventListener('DOMContentLoaded', einrichten);
     einrichten();
 
-    document.addEventListener('keydown', (e) => {
-        if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'k') {
-            const feld = document.querySelector('.fp-kopfsuche input[name=q]');
-            if (feld) { e.preventDefault(); feld.focus(); feld.select(); }
-        }
-    });
 })();
