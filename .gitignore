@@ -499,3 +499,6 @@ tools/Grafik/daten/greven-osm.json
 
 # Bau-Ausgabe des Deployments
 deploy/ausgabe/
+
+# Werte des eigenen Servers (Deploy-Kit)
+deploy/server/konfiguration.lokal.env
