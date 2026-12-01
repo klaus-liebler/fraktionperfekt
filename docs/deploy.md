@@ -131,3 +131,10 @@ Beim Start wird eine leere Übungsdatenbank mit frischen Demodaten gefüllt; **�
 (Administration, Vorstand). Dort sind Touren und Testanmeldung an und Mails gesperrt; im Echtbetrieb sind die Touren dann aus.
 `Anmeldung__TestanmeldungNurInUebung=true` schaltet die Testanmeldung im Echtbetrieb ab – erst setzen, wenn es eine echte Anmeldung gibt.
 Die tägliche Sicherung betrifft nur die Hauptdatenbank; die Übungsdatenbank braucht keine.
+
+## Spiel öffentlich unter /grevensgral (seit 01.12.2026)
+
+Das Spiel aus `src/FraktionPerfekt.Web/Spiel3d` ist rein statisch und läuft auch ohne die Anwendung. `.\deploy\grevensgral\ausrollen.ps1 -Server liebler`
+packt es (mit `data-eigenstaendig`, also ohne „Zurück zu FraktionPerfekt“), legt es nach `/var/www/grevensgral` (vorige Fassung:
+`/var/www/grevensgral.vorher`) und bindet `/etc/nginx/liebler.d/grevensgral.conf` ohne Zugangspasswort ein:
+**https://liebler.iui.hs-osnabrueck.de/grevensgral/**. Fragt einmal nach dem sudo-Passwort; nach Änderungen am Spiel einfach erneut aufrufen.

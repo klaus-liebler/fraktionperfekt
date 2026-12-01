@@ -865,7 +865,8 @@ function menueZeigen() {
     knopf(ton ? 'Ton aus' : 'Ton an', () => { ton = !ton; try { window.localStorage.setItem('fp-spiel-ton', ton ? 'an' : 'aus'); } catch (_) { /* egal */ } menueZeigen(); });
     knopf('Figuren vorstellen', () => { pauseUmschalten(); ergebnis({ text: S.VORSTELLUNG }); });
     knopf('Neues Spiel', () => starten(S.neuerZustand(), true));
-    const zurueck = document.createElement('a'); zurueck.href = '../'; zurueck.textContent = 'Zurück zu FraktionPerfekt'; menueEl.appendChild(zurueck);
+    // Eigenständige Fassung (/grevensgral, deploy/grevensgral): kein Rückweg in die App
+    if (!document.documentElement.hasAttribute('data-eigenstaendig')) { const zurueck = document.createElement('a'); zurueck.href = '../'; zurueck.textContent = 'Zurück zu FraktionPerfekt'; menueEl.appendChild(zurueck); }
     menueEl.hidden = false;
 }
 
