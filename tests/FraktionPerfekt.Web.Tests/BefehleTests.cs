@@ -2,6 +2,7 @@ using System.Security.Claims;
 
 using FraktionPerfekt.Adapters.Mocks;
 using FraktionPerfekt.Application.Sicherheit;
+using FraktionPerfekt.Application.Suche;
 using FraktionPerfekt.Domain.Personen;
 using FraktionPerfekt.Web.Components;
 using FraktionPerfekt.Web.Components.Layout;
@@ -37,13 +38,22 @@ public sealed class BefehleTests
     }
 
     [Fact]
-    public void Alt_Ziffern_sind_die_ersten_zehn_Menuepunkte()
+    public void Jede_Ansicht_und_jedes_Formular_hat_eine_feste_Nummer()
+    {
+        Routenabdeckung.OhneNummer(Register, typeof(App).Assembly).ShouldBeEmpty();
+        Register.Befehle.Where(b => b.Ziel is not null).ShouldAllBe(b => b.Nummer != null);
+        Funktionskatalog.Funktionen.Where(f => f.Ziel != "hilfe").ShouldAllBe(f => FraktionPerfektBefehle.Formularnummern.ContainsKey(f.Titel));
+    }
+
+    [Fact]
+    public void Nummern_1_bis_10_wie_bisher_die_ersten_zehn_Menuepunkte()
     {
         var ersteZehn = Hauptmenue.Punkte.Where(p => p.Geplant is null).Take(10).Select(p => p.Ziel).ToList();
 
-        Register.Befehle.Where(b => b.Kuerzel is not null).Select(b => (b.Kuerzel!.ToString(), b.Ziel))
-            .ShouldBe(ersteZehn.Select((z, i) => (Tastenkuerzel.AltZiffer(i + 1).ToString(), (string?)z)));
+        Enumerable.Range(1, 10).Select(n => Register.MitNummer(n)?.Ziel).ShouldBe(ersteZehn);
         Register.Tooltip("kalender").ShouldBe("Kalender öffnen (Alt+2)");
+        Register.Tooltip("wiki").ShouldBe("Wiki öffnen (Alt+41: Alt halten, 4 und 1 tippen)");
+        Register.MitNummer(116)!.Ziel.ShouldBe("handy/plakat");
         Register.Suchfeld!.Selektor.ShouldBe(".fp-kopfsuche input[name=q]");
     }
 
@@ -74,6 +84,7 @@ public sealed class BefehleTests
         var v = SucheEndpunkte.Vorschlag.AusBefehl(new Befehlstreffer(befehl, 100));
 
         v.ShouldBe(new SucheEndpunkte.Vorschlag("Befehle", "Kalender", "Übersicht · Alt+2", "kalender", null));
+        SucheEndpunkte.Vorschlag.AusBefehl(new Befehlstreffer(Register.FuerZiel("wiki")!, 90)).Text.ShouldBe("Wissen · Alt+41");
         SucheEndpunkte.Vorschlag.AusBefehl(new Befehlstreffer(Register.Befehle.Single(b => b.Aktion is not null), 50)).Aktion.ShouldBe("webkern:kuerzel");
     }
 }

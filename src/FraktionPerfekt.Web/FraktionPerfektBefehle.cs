@@ -10,8 +10,9 @@ namespace FraktionPerfekt.Web;
 
 /// <summary>
 /// Befehle für die Alles-Suche (Gruppe „Befehle“) und die Tastaturbefehle (webkern): alle Menüpunkte mit denselben Rechten wie im Menü
-/// (aktive Rolle), die Funktionen aus <see cref="Funktionskatalog"/> als Formulare und weitere Ansichten. Alt+1 … Alt+9, Alt+0 = die
-/// ersten zehn Menüpunkte in Menü-Reihenfolge; Strg+K springt wie bisher in die Suche der Kopfzeile.
+/// (aktive Rolle), die Funktionen aus <see cref="Funktionskatalog"/> als Formulare und weitere Ansichten. Jede Ansicht hat eine feste
+/// Nummer für Alt+Nummer (Schema in <see cref="Hauptmenue"/>, Formulare 101–119 in <see cref="Formularnummern"/>); Strg+K springt wie
+/// bisher in die Suche der Kopfzeile.
 /// </summary>
 public static class FraktionPerfektBefehle
 {
@@ -52,33 +53,54 @@ public static class FraktionPerfektBefehle
         ["dokumentation"] = "doku handbuch",
     };
 
+    /// <summary>Feste Nummern der Formulare (nach Titel im Funktionskatalog); neue Formulare bekommen die nächste freie Nummer ab 120.</summary>
+    public static readonly IReadOnlyDictionary<string, int> Formularnummern = new Dictionary<string, int>(StringComparer.Ordinal)
+    {
+        ["Abwesenheit melden"] = 101,
+        ["Termin anlegen"] = 102,
+        ["Raum buchen"] = 103,
+        ["Antrag starten"] = 104,
+        ["Abstimmung starten"] = 105,
+        ["Wahl vorbereiten"] = 106,
+        ["Wahlen und Ämter"] = 107,
+        ["Fraktionssitzung einladen"] = 108,
+        ["Anfrage an die Verwaltung schreiben"] = 109,
+        ["Bürgeranliegen erfassen"] = 110,
+        ["Pressemitteilung schreiben"] = 111,
+        ["Rundschreiben schreiben"] = 112,
+        ["Kontakt anlegen"] = 113,
+        ["Datei ablegen"] = 114,
+        ["Wiki-Seite anlegen"] = 115,
+        ["Plakat erfassen"] = 116,
+        ["Auslage einreichen"] = 117,
+        ["Kassenbericht"] = 118,
+        ["Kalender-Abo einrichten"] = 119,
+    };
+
     public static void Registrieren(BefehlsBauer b)
     {
         ArgumentNullException.ThrowIfNull(b);
         b.Suchfeld(Suchfeld, "Strg+K");
 
-        var platz = 0;
         foreach (var p in Hauptmenue.Punkte.Where(p => p.Geplant is null))
         {
-            platz++;
-            b.Ansicht(p.Titel, p.Ziel, Stichwoerter.GetValueOrDefault(p.Ziel), p.Gruppe, pruefung: p.Recht is null ? null : Recht(p.Recht),
-                kuerzel: platz <= 10 ? Tastenkuerzel.AltZiffer(platz).ToString() : null);
+            b.Ansicht(p.Titel, p.Ziel, Stichwoerter.GetValueOrDefault(p.Ziel), p.Gruppe, pruefung: p.Recht is null ? null : Recht(p.Recht), nummer: p.Nummer);
         }
 
         b.Bereich("Persönlich", g => g
-            .Ansicht("Meine Einstellungen", "einstellungen", "ansprache du sie begrüßung")
-            .Ansicht("Anmeldung und Sicherheit", "konto/sicherheit", "passwort zweiter faktor passkey")
-            .Ansicht("Handy-Ansicht", "handy", "mobil smartphone schlank")
-            .Ansicht("Zugänge verwalten", "verwaltung/zugaenge", "zugangslink sperren zweiter faktor", pruefung: k => ValueTask.FromResult(
-                MockAnmeldung.AlsBenutzer(k.Benutzer)?.Rollen.Contains(Rolle.Administration) == true)));
-        b.Ansicht("Ausführliche Suche", "suche", "suchen finden", "Übersicht");
-        b.Ansicht("Impressum", "impressum", "datenschutz anbieter", "Übersicht", oeffentlich: true);
+            .Ansicht("Meine Einstellungen", "einstellungen", "ansprache du sie begrüßung", nummer: 72)
+            .Ansicht("Anmeldung und Sicherheit", "konto/sicherheit", "passwort zweiter faktor passkey", nummer: 73)
+            .Ansicht("Handy-Ansicht", "handy", "mobil smartphone schlank", nummer: 74));
+        b.Ansicht("Zugänge verwalten", "verwaltung/zugaenge", "zugangslink sperren zweiter faktor", "Verwaltung", nummer: 95, pruefung: k => ValueTask.FromResult(
+            MockAnmeldung.AlsBenutzer(k.Benutzer)?.Rollen.Contains(Rolle.Administration) == true));
+        b.Ansicht("Ausführliche Suche", "suche", "suchen finden", "Übersicht", nummer: 11);
+        b.Ansicht("Impressum", "impressum", "datenschutz anbieter", "Übersicht", oeffentlich: true, nummer: 12);
 
         b.Bereich("Formulare", g =>
         {
             foreach (var f in Funktionskatalog.Funktionen.Where(f => f.Ziel != "hilfe"))
             {
-                g.Formular(f.Titel, f.Ziel, f.Stichwoerter, pruefung: Recht(f.Recht));
+                g.Formular(f.Titel, f.Ziel, f.Stichwoerter, pruefung: Recht(f.Recht), nummer: Formularnummern.GetValueOrDefault(f.Titel));
             }
         });
         b.Aktion("Tastenkürzel anzeigen", "webkern:kuerzel", "hilfe tastatur kürzel tastenkürzel", "Hilfe");

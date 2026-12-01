@@ -38,7 +38,7 @@ public static class SucheEndpunkte
         {
             ArgumentNullException.ThrowIfNull(t);
             var b = t.Befehl;
-            var text = string.Join(" · ", new[] { b.Bereich, b.Kuerzel?.ToString() }.Where(s => !string.IsNullOrEmpty(s)));
+            var text = string.Join(" · ", new[] { b.Bereich, b.KuerzelText }.Where(s => !string.IsNullOrEmpty(s)));
             return new(BereichBefehle, b.Titel, text.Length == 0 ? null : text, b.Ziel, b.Aktion);
         }
     }

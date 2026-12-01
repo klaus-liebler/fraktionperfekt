@@ -42,10 +42,12 @@ Ausführlich mit Fundstellen im Code und offenen Punkten: [sicherheit-und-betrie
 ## Befehlssuche und Tastenkürzel (webkern)
 
 Die Alles-Suche (Strg+K) zeigt zuerst die Gruppe „Befehle“: Ansichten und Formulare (früher „Funktionen“), unscharf und nur, was die
-aktive Rolle darf. Alt+1 … Alt+9, Alt+0 öffnen die ersten zehn Menüpunkte (Heute, Kalender, Hilfe, Aufgaben, Abwesenheit melden,
-Offene Vertretungen, Anträge, Abstimmungen und Umfragen, Wahlen und Ämter, Sitzungen und Protokolle), „?“ zeigt alle Kürzel.
+aktive Rolle darf. Jede Ansicht hat eine feste Nummer: Alt halten, Nummer tippen, Alt loslassen. 1–10 wie im Menü oben (Heute,
+Kalender, Hilfe, Aufgaben, Abwesenheit melden, Offene Vertretungen, Anträge, Abstimmungen und Umfragen, Wahlen und Ämter, Sitzungen
+und Protokolle), 11–12 Suche und Impressum, 20er Fraktion, 30er Politik, 40er Wissen, 50er Kampagnen, 60er Finanzen, 70er Persönlich,
+90er Verwaltung, 101–119 Formulare. „?“ zeigt alle Kürzel.
 Registrierung: `src/FraktionPerfekt.Web/FraktionPerfektBefehle.cs`, Menü: `Components/Layout/Hauptmenue.cs`. Neue Seite = Befehl
-eintragen oder ausnehmen (Test `BefehleTests`).
+mit neuer Nummer eintragen oder ausnehmen (Test `BefehleTests`); vergebene Nummern nie ändern.
 
 ## Starten
 

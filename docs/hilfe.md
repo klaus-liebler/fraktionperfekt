@@ -178,7 +178,7 @@ Nur am Rechner; auf dem Handy genügt Tippen.
 | Kürzel | Wirkung |
 |---|---|
 | <kbd>Strg</kbd>+<kbd>K</kbd> (Mac <kbd>⌘</kbd>+<kbd>K</kbd>) | ins Suchfeld springen, von jeder Seite aus; die Suche findet auch Ansichten und Formulare (Gruppe „Befehle“) |
-| <kbd>Alt</kbd>+<kbd>1</kbd> … <kbd>Alt</kbd>+<kbd>9</kbd>, <kbd>Alt</kbd>+<kbd>0</kbd> | die ersten zehn Menüpunkte: Heute, Kalender, Hilfe, Aufgaben, Abwesenheit melden, Offene Vertretungen, Anträge, Abstimmungen und Umfragen, Wahlen und Ämter, Sitzungen und Protokolle (nur, was die aktive Rolle öffnen darf; nicht, solange ein Eingabefeld den Fokus hat) |
+| <kbd>Alt</kbd>+Nummer | Ansicht mit dieser Nummer: <kbd>Alt</kbd> gedrückt halten, Nummer auf der oberen Ziffernreihe tippen, <kbd>Alt</kbd> loslassen (z. B. <kbd>Alt</kbd>+<kbd>4</kbd> <kbd>1</kbd> = Wiki); <kbd>Esc</kbd> bricht ab. 1 Heute, 2 Kalender, 3 Hilfe, 4 Aufgaben, 5 Abwesenheit melden, 6 Offene Vertretungen, 7 Anträge, 8 Abstimmungen und Umfragen, 9 Wahlen und Ämter, 10 Sitzungen und Protokolle; 20er Fraktion, 30er Politik, 40er Wissen, 50er Kampagnen, 60er Finanzen, 70er Persönlich, 90er Verwaltung, ab 101 Formulare. Die Nummer steht im Tooltip des Menüs und in den Suchtreffern (nur, was die aktive Rolle öffnen darf; nicht, solange ein Eingabefeld den Fokus hat) |
 | <kbd>?</kbd> | Übersicht aller Tastenkürzel, von jeder Seite aus |
 | <kbd>↑</kbd> <kbd>↓</kbd> | Vorschlag der Suche wählen |
 | <kbd>Enter</kbd> | gewählten Vorschlag öffnen; ohne Auswahl alle Treffer zeigen |
