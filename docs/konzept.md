@@ -297,16 +297,33 @@ Alternative ohne Eigenentwicklung: Nextcloud mit Kalender, Deck, Forms und Colla
 
 Die Fraktion ist Verantwortliche im Sinne der DSGVO; das System verarbeitet personenbezogene Daten und teils politische Meinungen (Art. 9 DSGVO). Daraus folgen wenige, aber feste Vorgaben.
 
-- **Hosting:** eigener Server von Klaus (Hochschulnetz Osnabrück, Testsystem). Für den Echtbetrieb Deutschland/EU mit Auftragsverarbeitungsvertrag oder Infrastruktur der Partei bzw. Kommune – noch zu entscheiden.
+- **Hosting:** Deutschland/EU, beim Betreiber oder mit Auftragsverarbeitungsvertrag bzw. auf Infrastruktur der Partei oder Kommune.
 - **Verzeichnis der Verarbeitungstätigkeiten** und Datenschutzhinweis für Mitglieder und Kampagnenteam; das Kampagnenteam sieht nur Kampagnen und öffentliche Termine. ⏳ Dokumente erstellen.
-- **Anmeldung:** ⏳ Passkeys bzw. Zwei-Faktor für alle mit Zugriff auf interne Protokolle und Antragsentwürfe. Bis dahin ist das Testsystem nur hinter dem Zugangspasswort erreichbar, und wer es kennt, kann jedes Konto wählen – nur an Testpersonen weitergeben.
+- **Anmeldung:** ✅ ASP.NET Core Identity mit Passkeys, Passwort und TOTP, Zugangslinks und optional SAML/OIDC; zweiter Faktor Pflicht für Administration, Vorstand und Kassier. Klick-Anmeldung nur in der Übungsinstanz.
 - **Demodaten** enthalten echte Namen der Fraktion und die echten Mailadressen des Vorstands, alle Vorgänge sind erfunden; mit Demodaten verschickt der Postausgang nichts.
-- **Verschlüsselung** im Transport (TLS, Hochschulzertifikat); Sicherungen vor jedem Update und täglich auf dem Server. ⏳ Sicherung an einem zweiten Ort, Verschlüsselung der Sicherungen.
+- **Verschlüsselung** im Transport (TLS); Sicherungen vor jedem Update und täglich, mit `age` verschlüsselbar und außer Haus kopierbar (Deploy-Kit). ⏳ Feldverschlüsselung (NFA-04).
 - **Löschkonzept** ✅ als Fristenprüfung: u. a. abgehängte Plakate und Zusagen vergangener Kampagnentermine nach einem halben Jahr, Name und Kontakt bei erledigten Bürgeranliegen nach Frist.
 - **Fotos von Plakaten** ohne erkennbare Personen; Standortdaten nur des Plakats, nicht der hängenden Person.
 - **Nichtöffentliche Sitzungsunterlagen** der Kommune unterliegen der Verschwiegenheit: Ablage nur in Ordnern mit entsprechend engem Zugriff.
 
-Der Betrieb (Updates, Sicherungen, Monitoring) liegt derzeit bei Klaus.
+Den Betrieb (Updates, Sicherungen, Monitoring) übernimmt der Betreiber.
+
+Zielbild, Anforderungen und Präsentation zu Sicherheit und Betrieb gelten gemeinsam für alle Systeme auf Basis von webkern
+([Anforderungen WK-…](https://github.com/klaus-liebler/webkern/blob/main/docs/sicherheit-und-betrieb/anforderungen.md));
+Systemprofil und Stand je WK-Nummer: [sicherheit-und-betrieb.md](sicherheit-und-betrieb.md).
+
+### Anforderungen an Sicherheit und Betrieb
+
+| ID | Anforderung |
+| --- | --- |
+| NFA-01 | Verwaltung in der Anwendung auf Netze beschränkbar (`Sicherheit:VerwaltungNetze`, Standard aus); Kalender-Abos bleiben erreichbar (WK-106). |
+| NFA-02 | Uploads nach Größe, Endung und Dateisignatur prüfen; CSV-Exporte mit Formelschutz, XML ohne DTD (WK-206). |
+| NFA-03 | Vier-Augen-Prinzip für Löschläufe und Exporte, ausgewiesenes Notfallkonto, erstes Konto nur mit einmaligem Einrichtungscode (WK-314 bis WK-316). |
+| NFA-04 | Klassifizierung je Datenart im Code; Feldverschlüsselung (AES-256-GCM, Schlüsselversion, Rotation, Schlüssel je Mandant) für Abwesenheitsgründe, nichtöffentliche Protokolle und Sitzungsunterlagen, Abstimmungsdetails und interne Antragsentwürfe; Schlüssel als systemd-Credential bzw. Docker Secret (WK-401, WK-403 bis WK-405). |
+| NFA-05 | Auskunft nach Art. 15 DSGVO als Export je Person; Löschkonzept mit Fristen je Datenart auch für Art.-9-Daten, Löschlauf im Vier-Augen-Prinzip (WK-408, WK-409). |
+| NFA-06 | Betriebsanbindung: Abhängigkeitsprüfung in der CI, Logs wahlweise als JSON, OpenTelemetry (OTLP), `/metrics` nur aus Monitoring-Netzen, `/gesund/live`, `/gesund/bereit`, `/gesund/version` (WK-505 bis WK-509). |
+| NFA-07 | Prüfbarkeit: getrenntes, hash-verkettetes Sicherheitsprotokoll mit SIEM-Weiterleitung, Rolle „Revision“, Sicherheitsbericht, Rollen-Rechte-Matrix aus dem Code, `security.txt`, Meldung von Lockerungen beim Start, Verarbeitungsverzeichnis, TOM und DSFA (WK-510, WK-601 bis WK-605, WK-607, WK-608). |
+| NFA-08 | Deploy-Kit auf den gemeinsamen Stand bringen (`kit-abgleich.ps1` ohne Abweichung) (WK-501). |
 
 ## MVP und Ausbaustufen
 

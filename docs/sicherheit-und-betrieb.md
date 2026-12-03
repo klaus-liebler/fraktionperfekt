@@ -1,83 +1,120 @@
 # FraktionPerfekt – Sicherheit und Betrieb
 
-> **Für Technik, Datenschutz und IT-Betrieb.** Wer sich nur für die Funktionen interessiert, springt direkt zur
-> [README](../README.md#starten). Die OWASP-Einzelheiten stehen in [sicherheit.md](sicherheit.md), der Notfallablauf in
-> [betrieb.md](betrieb.md), die Servereinrichtung in [deploy.md](deploy.md).
+> **Für Technik, Datenschutz und IT-Betrieb.** Zielbild, Anforderungen und Präsentation stehen gemeinsam für alle Systeme auf
+> Basis von webkern:
+> [Präsentation (PDF)](https://github.com/klaus-liebler/webkern/blob/main/docs/praesentation/sicherheit-datenschutz-betrieb/sicherheit-datenschutz-betrieb.pdf) ·
+> [Zielbild](https://github.com/klaus-liebler/webkern/blob/main/docs/sicherheit-und-betrieb/zielbild.md) ·
+> [Anforderungen WK-…](https://github.com/klaus-liebler/webkern/blob/main/docs/sicherheit-und-betrieb/anforderungen.md).
+> Diese Seite nennt nur, was in FraktionPerfekt anders ist (Systemprofil), und wie weit das Zielbild umgesetzt ist (Ist-Stand).
+> OWASP-Einzelheiten: [sicherheit.md](sicherheit.md), Notfallablauf: [betrieb.md](betrieb.md), Servereinrichtung: [deploy.md](deploy.md).
 
-Stand: 26.11.2026, abgeglichen mit Code und Konfiguration im Repository (nicht mit einem laufenden Server).
-✅ umgesetzt · ⚠️ teilweise · ❌ nicht umgesetzt · 🔜 geplant
+Besonderheit: politische Meinungen (Art. 9 DSGVO), nichtöffentliche Sitzungsinhalte und Abwesenheitsgründe als mögliche
+Gesundheitsdaten. **Vor einem Echtbetrieb** fehlen vor allem Feldverschlüsselung, Löschkonzept für Art.-9-Daten und Prüfbarkeit
+(NFA-01 bis NFA-08 im [Konzept](konzept.md#anforderungen-an-sicherheit-und-betrieb)).
 
-Besonderheit: politische Meinungen (Art. 9 DSGVO), nichtöffentliche Sitzungsinhalte, Abwesenheitsgründe als mögliche
-Gesundheitsdaten. Deshalb ist der heutige Stand **ein Testsystem hinter einem Zugangspasswort**, kein Echtbetrieb.
+## Systemprofil
 
-## Auf einen Blick
-
-| Ebene | Stand in einem Satz |
+| Punkt | In FraktionPerfekt |
 |---|---|
-| Netz | Über `https://liebler.iui.hs-osnabrueck.de/fraktionperfekt/` erreichbar, aber vollständig hinter nginx-Basic-Auth; SSH nur aus dem VPN. |
-| Webserver (nginx) | TLS 1.2/1.3, HTTPS-Umleitung, `server_tokens off`, Basic Auth (bcrypt), `noindex`; HSTS und CSP setzt die Anwendung. |
-| Anwendung | Rechte im Dienst, EF Core, Antiforgery auch für statische Handy-Formulare, strenge CSP; Kestrel nur auf `127.0.0.1:5081`. |
-| Anmeldung | **Noch keine echte Anmeldung**: Testanmeldung ohne Passwort hinter dem Zugangspasswort. Passkeys, Mail-Link und 2FA geplant. |
-| Daten | SQLite nur für den Dienstbenutzer; **keine Feldverschlüsselung**, Sicherungen unverschlüsselt. |
-| Betrieb | systemd mit Härtung, tägliche Sicherung mit Wiederherstellungstest, Rückweg beim Ausrollen; Logs nur lokal. |
+| Öffentliche Teile (WK-106) | Kalender-Abos (Token, widerrufbar), Anmeldung |
+| Typischer Identitätsdienst | keiner; Passkeys bzw. Passwort mit TOTP, Zugangslinks per Mail; optional SSO der Partei oder Kommune (SAML/OIDC) |
+| Privilegierte Rollen (WK-308) | Administration, Vorstand, Kassier |
+| Vier-Augen-Schritte (WK-314) | Auslagen und Kasse, Pressemitteilungen, Löschläufe, Exporte |
+| Mandanten (WK-402) | eine Fraktion je Mandant mit eigener Datenbank (vorbereitet, Auswahl über den Hostnamen); Übungsinstanz als eigener Mandant |
+| Besonders schutzbedürftige Daten (WK-401, WK-403) | Abwesenheitsgründe, nichtöffentliche Protokolle und Sitzungsunterlagen, Abstimmungsdetails, interne Antragsentwürfe |
+| Löschfristen nach (WK-409) | DSGVO, Parteiengesetz (Kassenunterlagen), Fristen je Modul (Kampagnen, Bürgeranliegen) |
+| Freigeschaltete Fremddienste (WK-107) | keine |
 
-## 1. Netz und Erreichbarkeit
+## Ist-Stand
 
-| Punkt | Stand | Umsetzung / offen |
+Stand: 03.12.2026, abgeglichen mit Code und Konfiguration im Repository (nicht mit einem laufenden Server).
+✅ umgesetzt · ⚠️ teilweise · ❌ nicht umgesetzt.
+
+### 1. Infrastruktur
+
+| Nr. | Stand | Umsetzung / offen |
 |---|---|---|
-| Nur intern / VPN | ⚠️ | Kein VPN, aber alles hinter Basic Auth (`deploy/server/nginx/fraktionperfekt-locations.conf`). Ohne Passwort nur Kalender-Abos (Token, widerrufbar) und `/gesund`. |
-| Host-Firewall | ✅ | ufw: 80/443 offen, SSH nur aus dem VPN (VhsPerfekt-Kit, Schritt 07). |
-| Kestrel nur lokal | ✅ | `127.0.0.1:5081` (`fraktionperfekt.service`). |
-| Datenbank nicht im Netz | ✅ | SQLite-Datei in `/var/lib/fraktionperfekt`. |
+| WK-101 | ✅ | Deploy-Kit (`deploy/server`): framework, self-contained, docker. |
+| WK-102 | ✅ | PostgreSQL 17 im eigenen Container, kein veröffentlichter Port (seit 11/2026; vorher SQLite). |
+| WK-103 | ✅ | Kestrel bzw. Container nur auf `127.0.0.1`. |
+| WK-104 | ✅ | `X-Forwarded-*` nur aus konfigurierten Proxy-Netzen. |
+| WK-105 | ✅ | nginx-Vorlagen und Einrichtungsskript. |
+| WK-106 | ❌ | Keine Netzbeschränkung in der Anwendung. → NFA-01 |
+| WK-107 | ✅ | Keine Telemetrie; Push-Mitteilungen ohne vertrauliche Details. |
 
-## 2. Webserver (nginx)
+### 2. Webschutz
 
-| Punkt | Stand | Umsetzung / offen |
+| Nr. | Stand | Umsetzung / offen |
 |---|---|---|
-| TLS 1.2/1.3, HTTP → HTTPS | ✅ | Gemeinsames `liebler.conf`. |
-| HSTS | ⚠️ | In `liebler.conf` auskommentiert; die Anwendung setzt HSTS außerhalb der Entwicklung. |
-| CSP, X-Frame-Options, nosniff | ✅ | In der Anwendung (`Sicherheitsheader.cs`), CSP ohne `unsafe-inline` für Skripte. |
-| `server_tokens off` | ✅ | `liebler.conf`. |
-| Rate-Limit | ⚠️ | In der Anwendung (`/anmelden`, `/kalender/abo`, 60/min). Kein `limit_req` in nginx, keine Bremse für Basic Auth. |
-| IP-Allowlist | ❌ | Nicht gesetzt. |
+| WK-201 | ✅ | HSTS außerhalb der Entwicklung. |
+| WK-202 | ✅ | `Sicherheit/Sicherheitsheader.cs`: CSP ohne `unsafe-inline` für Skripte, `frame-ancestors 'none'`, nosniff, Referrer- und Permissions-Policy. |
+| WK-203 | ✅ | Rate-Limit je Pfad und IP für Anmeldung und Kalender-Abos (`Sicherheit:RateLimitProMinute`). |
+| WK-204 | ✅ | Anmeldebremse je IP und Kennung. |
+| WK-205 | ✅ | EF Core mit Parametern, Antiforgery auch für statische Handy-Formulare. |
+| WK-206 | ⚠️ | Uploads mit Größenlimit, Dateisignatur teilweise geprüft; CSV-Formelschutz und DTD-Sperre nicht gefunden. → NFA-02 |
+| WK-207 | ✅ | nginx-Vorlage und Konfigurationsprüfung im Kit. |
 
-## 3. Anwendung
+### 3. Anmeldung und Rechte
 
-| Punkt | Stand | Umsetzung / offen |
+| Nr. | Stand | Umsetzung / offen |
 |---|---|---|
-| Rechte im Dienst | ✅ | `Rechte`; Abwesenheitsgrund nur für die Person selbst und die Administration. |
-| SQL-Injection, CSRF | ✅ | EF Core mit Parametern; Antiforgery für alle Formulare. |
-| Push-Mitteilungen | ✅ | Ohne vertrauliche Details (Sperrbildschirm). |
+| WK-301 | ✅ | ASP.NET Core Identity (`Zugang/`). |
+| WK-302 | ✅ | `Anmeldung:Verfahren` (Saml, Oidc, Passwort, Passkey), getrennte Kacheln. |
+| WK-303 | ✅ | Sustainsys.Saml2. Nicht gegen einen echten Identitätsdienst geprüft. |
+| WK-304 | ✅ | OpenID Connect mit Code-Flow. Nicht gegen einen echten Anbieter geprüft. |
+| WK-305 | ✅ | Mindestlänge 12; Zugangslinks einmalig, befristet, Token nur als SHA-256 und nur hinter `#`. |
+| WK-306 | ✅ | Identity-Sperre nach Fehlversuchen. |
+| WK-307 | ✅ | TOTP mit Wiederherstellungscodes. |
+| WK-308 | ✅ | Pflicht für Administration, Vorstand, Kassier (`FraktionBruecke.PflichtZumZweitenFaktor`). |
+| WK-309 | ✅ | Passkeys mit Nutzerprüfung im Gerät. |
+| WK-310 | ✅ | `Anmeldung:MfaBeiSsoVerlangen`. |
+| WK-311 | ✅ | Sicherheitsstempel; Rollen- oder Passwortwechsel und Sperre beenden Sitzungen binnen einer Minute. |
+| WK-312 | ✅ | Klick-Anmeldung nur in Übungsinstanz und Entwicklung (`Anmeldung:TestanmeldungNurInUebung`); das Ausrollen bricht bei eingeschalteter Testanmeldung ab. |
+| WK-313 | ✅ | Rechte im Dienst; Abwesenheitsgrund nur für die Person selbst und die Administration. |
+| WK-314 | ⚠️ | Vier-Augen-Prinzip für Auslagen und Pressemitteilungen; für Löschläufe und Exporte nicht vorhanden. → NFA-03 |
+| WK-315 | ⚠️ | Passwortkonto mit TOTP möglich, aber kein ausgewiesenes Notfallkonto. → NFA-03 |
+| WK-316 | ❌ | Kein Einrichtungscode für das erste Konto. → NFA-03 |
+| WK-317 | ✅ | Zugangslinks per Mail. |
 
-## 4. Anmeldung
+### 4. Daten
 
-| Verfahren | Stand | Umsetzung / offen |
+| Nr. | Stand | Umsetzung / offen |
 |---|---|---|
-| Testanmeldung | ⚠️ | Jede Person mit dem Zugangspasswort kann sich als **jedes Konto** anmelden. Start außerhalb der Entwicklung nur mit bewusster Freigabe `Anmeldung__TestanmeldungErlaubt=true`. |
-| Passkeys, Mail-Link, 2FA | 🔜 | Vorgesehen (`docs/sicherheit.md`, A07). |
-| Mehrere Verfahren je Instanz | 🔜 | Gemeinsamer Baustein für alle vier Systeme in Planung. |
+| WK-401 | ⚠️ | Datenarten im Konzept benannt, keine Klassifizierung im Code. → NFA-04 |
+| WK-402 | ⚠️ | Eigene Datenbank je Mandant vorbereitet, im Betrieb ein Mandant. |
+| WK-403 | ❌ | Keine Feldverschlüsselung: Abwesenheitsgründe, nichtöffentliche Protokolle und Abstimmungsdetails im Klartext. → NFA-04 |
+| WK-404 | ❌ | → NFA-04 |
+| WK-405 | ⚠️ | Data-Protection-Schlüssel im Schlüsselordner, nicht als systemd-Credential bzw. Docker Secret. → NFA-04 |
+| WK-406 | ✅ | `pg_dump` nachts und vor jedem Update, `age` und Kopie außer Haus per Konfiguration (Kit). |
+| WK-407 | ✅ | Rücksicherungsprobe bei jeder Sicherung, Seite `/betrieb`. |
+| WK-408 | ❌ | Keine Auskunft nach Art. 15 auf Knopfdruck. → NFA-05 |
+| WK-409 | ⚠️ | Fristenprüfung für Kampagnen und Bürgeranliegen; kein Löschkonzept für Art.-9-Daten, kein Vier-Augen-Löschlauf. → NFA-05 |
+| WK-410 | ✅ | Pseudonyme (Hash der Id) in Protokoll und Logs, per Test geprüft. |
 
-## 5. Daten und Verschlüsselung
+### 5. Betrieb
 
-| Punkt | Stand | Umsetzung / offen |
+| Nr. | Stand | Umsetzung / offen |
 |---|---|---|
-| Feldverschlüsselung | ❌ | Abwesenheitsgründe, nichtöffentliche Protokolle und Abstimmungsdetails liegen im Klartext in SQLite. Geplant nach SchoolCraft-Muster. |
-| Laufwerks- und Sicherungsverschlüsselung | ❌ | Nur als Konzept genannt. |
-| Personendaten im Protokoll und in Logs | ✅ | Pseudonyme (Hash der Id), per Test geprüft. |
-| Tokens | ✅ | 256 Bit, nur als SHA-256 gespeichert. |
+| WK-501 | ✅ | Deploy-Kit mit Prüfphase, Sicherung, Countdown und Rückweg. Der Kit-Stand weicht von den anderen Systemen ab (`kit-abgleich.ps1`). → NFA-08 |
+| WK-502 | ✅ | EF-Migrationen (`Infrastructure/Datenbank/Migrationen`), `--datenbankstand` vor dem Ausrollen. |
+| WK-503 | ✅ | systemd-Härtung bzw. Container ohne Root (Kit). |
+| WK-504 | ✅ | SHA-256 und SBOM je Paket. |
+| WK-505 | ⚠️ | Runtime-Updates per Timer; Abhängigkeitsprüfung nur von Hand. → NFA-06 |
+| WK-506 | ⚠️ | Serilog-Dateien und Journal; kein JSON-Format. → NFA-06 |
+| WK-507 | ❌ | Kein OpenTelemetry. → NFA-06 |
+| WK-508 | ❌ | Kein `/metrics`. → NFA-06 |
+| WK-509 | ⚠️ | Nur `/gesund` mit Datenbankprüfung. → NFA-06 |
+| WK-510 | ⚠️ | Testanmeldung wird beim Start und beim Ausrollen geprüft; keine allgemeine Meldung von Lockerungen. → NFA-07 |
 
-## 6. Betrieb
+### 6. Audit
 
-| Punkt | Stand | Umsetzung / offen |
+| Nr. | Stand | Umsetzung / offen |
 |---|---|---|
-| Dienst | ✅ | systemd mit Härtung, Daten getrennt vom Programm. |
-| Ausrollen | ✅ | `deploy/server/deploy.ps1` mit Sicherung, Gesundheitsprüfung, Rückweg; bricht ab, wenn Passwortdatei, nginx-Einbindung oder Freigabe fehlen. **Kein Docker.** |
-| Datenbankschema | ⚠️ | `EnsureCreated` mit Prüfwert, **keine EF-Migrationen**. |
-| Sicherung | ✅ | Täglich (SQLite-Online-Backup, SHA-256) mit automatischem Wiederherstellungstest, Seite `/betrieb`. |
-| Patch-Management | ⚠️ | Runtime per Timer (VhsPerfekt-Kit); NuGet-Prüfung nur von Hand. |
-| Logs und Monitoring | ⚠️ | Serilog-Dateien und journald, `/gesund`. Kein zentraler Log-Server, keine Metriken. |
-
-## Vor einem Echtbetrieb nötig
-
-Echte Anmeldung mit zweitem Faktor, Feldverschlüsselung für Art.-9-Daten, verschlüsselte Sicherungen, Löschkonzept,
-EF-Migrationen, Log-Versand an den Betrieb, Penetrationstest.
+| WK-601 | ❌ | Fachliches Protokoll, aber kein getrenntes, hash-verkettetes Sicherheitsprotokoll. → NFA-07 |
+| WK-602 | ❌ | → NFA-07 |
+| WK-603 | ❌ | Keine Rolle „Revision“. → NFA-07 |
+| WK-604 | ❌ | Kein Sicherheitsbericht. → NFA-07 |
+| WK-605 | ❌ | → NFA-07 |
+| WK-606 | ✅ | `deploy/server/werkzeuge/pruefer-konto.sh`. |
+| WK-607 | ❌ | Kein `security.txt`. → NFA-07 |
+| WK-608 | ⚠️ | OWASP-Checkliste in [sicherheit.md](sicherheit.md); Verarbeitungsverzeichnis, TOM und DSFA fehlen. → NFA-07 |
