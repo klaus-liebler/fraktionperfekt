@@ -7,6 +7,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\FraktionPerfekt.Domain\FraktionPerfekt.Domain.csproj" />
+    <!-- Texte.N: Befehlstexte für die Sprachpakete markieren (ohne ASP.NET) -->
+    <ProjectReference Include="..\..\extern\webkern\src\Webkern.Sprache\Webkern.Sprache.csproj" />
   </ItemGroup>
 
   <ItemGroup>

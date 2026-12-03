@@ -41,6 +41,8 @@ var schluesselOrdner = Path.Combine(builder.Environment.ContentRootPath, builder
 builder.Services.AddAnmeldeOberflaeche<FraktionPerfekt.Web.Components.Layout.LeeresLayout, FraktionPerfekt.Web.Components.Zugang.AnmeldeKopf>();
 builder.Services.AddAnmeldung<FraktionDbContext, FraktionBruecke>(builder.Configuration, schluesselOrdner, "fraktionperfekt",
     builder.Configuration["Fraktion:OeffentlicheAdresse"] ?? "http://localhost:5290/", FraktionBruecke.AktiveRolleUebernehmen);
+// Mehrsprachige Oberfläche (webkern, WK-701 ff.): Sprachpakete dieses Systems vor denen von webkern.
+Webkern.Oberflaeche.Sprache.SprachenErweiterungen.AddWebkernSprachen(builder.Services, builder.Configuration, typeof(App).Assembly);
 builder.Services.AddAuthorization();
 builder.Services.AddCascadingAuthenticationState();
 builder.Services.AddHttpContextAccessor();
@@ -196,9 +198,9 @@ app.UseSicherheitsheader();
 app.UseRateLimiter();
 app.UseSerilogRequestLogging();
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
-app.UseRequestLocalization("de-DE");
 app.UseAnmeldung();
 app.UseAuthentication();
+Webkern.Oberflaeche.Sprache.SprachenErweiterungen.UseWebkernSprachen(app);   // Sprache je Anfrage (Konto, Cookie, Browser); Formate bleiben deutsch
 app.UseAuthorization();
 app.UseAntiforgery();
 
@@ -209,6 +211,7 @@ app.MapGet("/gesund", async (FraktionDbContext db) => await db.Database.CanConne
     ? Results.Text("ok")
     : Results.Text("Datenbank nicht erreichbar", statusCode: StatusCodes.Status503ServiceUnavailable)).AllowAnonymous().DisableRateLimiting();
 app.MapAnmeldung();
+Webkern.Oberflaeche.Sprache.SprachenErweiterungen.MapWebkernSprachen(app);
 app.MapPost("/rolle-wechseln", async (HttpContext http, [FromForm] string rolle, [FromForm] string? zurueck, IAuditProtokoll protokoll,
     FraktionDbContext db) =>
 {

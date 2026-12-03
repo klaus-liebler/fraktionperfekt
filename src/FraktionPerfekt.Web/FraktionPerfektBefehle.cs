@@ -5,6 +5,7 @@ using FraktionPerfekt.Domain.Personen;
 using FraktionPerfekt.Web.Components.Layout;
 
 using Webkern.Oberflaeche.Befehle;
+using Webkern.Sprache;
 
 namespace FraktionPerfekt.Web;
 
@@ -20,37 +21,37 @@ public static class FraktionPerfektBefehle
 
     private static readonly Dictionary<string, string> Stichwoerter = new(StringComparer.Ordinal)
     {
-        [""] = "start startseite übersicht heute dashboard",
-        ["kalender"] = "termine termin sitzungstermine",
-        ["hilfe"] = "anleitung touren bedienung tastenkürzel",
-        ["aufgaben"] = "todo erledigen offen",
-        ["abwesenheit"] = "abwesend urlaub krank verhindert",
-        ["vertretungen"] = "vertretung vertreten ersatz",
-        ["antraege"] = "antrag beschlussvorlage",
-        ["abstimmungen"] = "abstimmung umfrage meinungsbild terminfindung",
-        ["wahlen"] = "wahl amt vorstand kandidatur",
-        ["sitzungen"] = "sitzung protokoll tagesordnung einladung",
-        ["gremien"] = "gremium ausschuss mandat rat",
-        ["personen"] = "person mitglied mitglieder adressen",
-        ["ressourcen"] = "raum räume buchen beamer lastenrad dienstwagen",
-        ["rundschreiben"] = "rundmail fraktionsinfo",
-        ["besetzung"] = "terminbesetzung wer geht",
-        ["statistik"] = "smartstatistics auswertung zahlen",
-        ["anfragen"] = "anfrage verwaltung",
-        ["beschluesse"] = "beschluss beschlusslage",
-        ["anliegen"] = "bürger bürgeranliegen",
-        ["presse"] = "pressemitteilung medien",
-        ["kontakte"] = "kontakt adressbuch",
-        ["wiki"] = "wissen seiten",
-        ["dateien"] = "datei dokumente ablage",
-        ["kampagnen"] = "kampagne wahlkampf plakate",
-        ["finanzen"] = "kasse budget haushalt",
-        ["auslagen"] = "auslage erstattung beleg",
-        ["kalender-abo"] = "abo ics push handy",
-        ["postausgang"] = "mails ausgang versand",
-        ["protokoll"] = "log änderungen",
-        ["betrieb"] = "sicherung backup betrieb",
-        ["dokumentation"] = "doku handbuch",
+        [""] = Texte.N("Stichwörter", "start startseite übersicht heute dashboard"),
+        ["kalender"] = Texte.N("Stichwörter", "termine termin sitzungstermine"),
+        ["hilfe"] = Texte.N("Stichwörter", "anleitung touren bedienung tastenkürzel"),
+        ["aufgaben"] = Texte.N("Stichwörter", "todo erledigen offen"),
+        ["abwesenheit"] = Texte.N("Stichwörter", "abwesend urlaub krank verhindert"),
+        ["vertretungen"] = Texte.N("Stichwörter", "vertretung vertreten ersatz"),
+        ["antraege"] = Texte.N("Stichwörter", "antrag beschlussvorlage"),
+        ["abstimmungen"] = Texte.N("Stichwörter", "abstimmung umfrage meinungsbild terminfindung"),
+        ["wahlen"] = Texte.N("Stichwörter", "wahl amt vorstand kandidatur"),
+        ["sitzungen"] = Texte.N("Stichwörter", "sitzung protokoll tagesordnung einladung"),
+        ["gremien"] = Texte.N("Stichwörter", "gremium ausschuss mandat rat"),
+        ["personen"] = Texte.N("Stichwörter", "person mitglied mitglieder adressen"),
+        ["ressourcen"] = Texte.N("Stichwörter", "raum räume buchen beamer lastenrad dienstwagen"),
+        ["rundschreiben"] = Texte.N("Stichwörter", "rundmail fraktionsinfo"),
+        ["besetzung"] = Texte.N("Stichwörter", "terminbesetzung wer geht"),
+        ["statistik"] = Texte.N("Stichwörter", "smartstatistics auswertung zahlen"),
+        ["anfragen"] = Texte.N("Stichwörter", "anfrage verwaltung"),
+        ["beschluesse"] = Texte.N("Stichwörter", "beschluss beschlusslage"),
+        ["anliegen"] = Texte.N("Stichwörter", "bürger bürgeranliegen"),
+        ["presse"] = Texte.N("Stichwörter", "pressemitteilung medien"),
+        ["kontakte"] = Texte.N("Stichwörter", "kontakt adressbuch"),
+        ["wiki"] = Texte.N("Stichwörter", "wissen seiten"),
+        ["dateien"] = Texte.N("Stichwörter", "datei dokumente ablage"),
+        ["kampagnen"] = Texte.N("Stichwörter", "kampagne wahlkampf plakate"),
+        ["finanzen"] = Texte.N("Stichwörter", "kasse budget haushalt"),
+        ["auslagen"] = Texte.N("Stichwörter", "auslage erstattung beleg"),
+        ["kalender-abo"] = Texte.N("Stichwörter", "abo ics push handy"),
+        ["postausgang"] = Texte.N("Stichwörter", "mails ausgang versand"),
+        ["protokoll"] = Texte.N("Stichwörter", "log änderungen"),
+        ["betrieb"] = Texte.N("Stichwörter", "sicherung backup betrieb"),
+        ["dokumentation"] = Texte.N("Stichwörter", "doku handbuch"),
     };
 
     /// <summary>Feste Nummern der Formulare (nach Titel im Funktionskatalog); neue Formulare bekommen die nächste freie Nummer ab 120.</summary>

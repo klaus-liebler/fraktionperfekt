@@ -1,0 +1,1002 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: webkern texte\n"
+"Language: es\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: webkern texte (werkzeuge/Webkern.Texte)\n"
+
+#: Components/Layout/HandyLayout.razor:18
+#, maschinell
+msgid "Handy-Navigation"
+msgstr "Navegación móvil"
+
+#: Components/Layout/HandyLayout.razor:27
+#: Components/Layout/LeeresLayout.razor:5
+#: Components/Layout/MainLayout.razor:29
+#: FraktionPerfektBefehle.cs:98
+#, maschinell
+msgid "Impressum"
+msgstr "Aviso legal"
+
+#: Components/Layout/HandyLayout.razor:27
+#: Components/Layout/Hauptmenue.cs:25
+#: Components/Layout/MainLayout.razor:64
+#, maschinell
+msgid "Hilfe"
+msgstr "Ayuda"
+
+#: Components/Layout/HandyLayout.razor:33
+#: Components/Layout/Hauptmenue.cs:23
+#, maschinell
+msgid "Heute"
+msgstr "Hoy"
+
+#: Components/Layout/HandyLayout.razor:34
+#, maschinell
+msgid "Abwesend"
+msgstr "Ausente"
+
+#: Components/Layout/HandyLayout.razor:35
+#, maschinell
+msgid "Plakate"
+msgstr "Carteles"
+
+#: Components/Layout/HandyLayout.razor:36
+#, maschinell
+msgid "Auslage"
+msgstr "Gasto"
+
+#: Components/Layout/HandyLayout.razor:37
+#, maschinell
+msgid "Volle Ansicht"
+msgstr "Vista completa"
+
+#: Components/Layout/Hauptmenue.cs:23
+#: Components/Layout/Hauptmenue.cs:24
+#: Components/Layout/Hauptmenue.cs:25
+#: Components/Layout/Hauptmenue.cs:26
+#, maschinell
+msgid "Übersicht"
+msgstr "Resumen"
+
+#: Components/Layout/Hauptmenue.cs:24
+#, maschinell
+msgid "Kalender"
+msgstr "Calendario"
+
+#: Components/Layout/Hauptmenue.cs:26
+#, maschinell
+msgid "Aufgaben"
+msgstr "Tareas"
+
+#: Components/Layout/Hauptmenue.cs:26
+#: Components/Layout/Hauptmenue.cs:29
+#: Components/Layout/Hauptmenue.cs:30
+#: Components/Layout/Hauptmenue.cs:31
+#: Components/Layout/Hauptmenue.cs:32
+#: Components/Layout/Hauptmenue.cs:37
+#: Components/Layout/Hauptmenue.cs:38
+#: Components/Layout/Hauptmenue.cs:39
+#: Components/Layout/Hauptmenue.cs:40
+#: Components/Layout/Hauptmenue.cs:41
+#: Components/Layout/Hauptmenue.cs:42
+#: Components/Layout/Hauptmenue.cs:43
+#, maschinell
+msgid "Das Kampagnenteam sieht nur die Kampagnen."
+msgstr "El equipo de campaña solo ve las campañas."
+
+#: Components/Layout/Hauptmenue.cs:27
+#: Components/Layout/Hauptmenue.cs:28
+#: Components/Layout/Hauptmenue.cs:29
+#: Components/Layout/Hauptmenue.cs:30
+#: Components/Layout/Hauptmenue.cs:31
+#: Components/Layout/Hauptmenue.cs:32
+#, maschinell
+msgid "Sitzungen"
+msgstr "Sesiones"
+
+#: Components/Layout/Hauptmenue.cs:27
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:26
+#, maschinell
+msgid "Abwesenheit melden"
+msgstr "Comunicar ausencia"
+
+#: Components/Layout/Hauptmenue.cs:28
+#, maschinell
+msgid "Offene Vertretungen"
+msgstr "Sustituciones abiertas"
+
+#: Components/Layout/Hauptmenue.cs:28
+#, maschinell
+msgid "Nur für Mitglieder, sachkundige Bürger:innen, Vorstand und Administration."
+msgstr "Solo para miembros, ciudadanos expertos, la junta y la administración."
+
+#: Components/Layout/Hauptmenue.cs:29
+#, maschinell
+msgid "Anträge"
+msgstr "Mociones"
+
+#: Components/Layout/Hauptmenue.cs:30
+#, maschinell
+msgid "Abstimmungen und Umfragen"
+msgstr "Votaciones y encuestas"
+
+#: Components/Layout/Hauptmenue.cs:31
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:32
+#, maschinell
+msgid "Wahlen und Ämter"
+msgstr "Elecciones y cargos"
+
+#: Components/Layout/Hauptmenue.cs:32
+#, maschinell
+msgid "Sitzungen und Protokolle"
+msgstr "Sesiones y actas"
+
+#: Components/Layout/Hauptmenue.cs:33
+#: Components/Layout/Hauptmenue.cs:34
+#: Components/Layout/Hauptmenue.cs:35
+#: Components/Layout/Hauptmenue.cs:36
+#: Components/Layout/Hauptmenue.cs:37
+#: Components/Layout/Hauptmenue.cs:38
+#, maschinell
+msgid "Fraktion"
+msgstr "Grupo"
+
+#: Components/Layout/Hauptmenue.cs:33
+#, maschinell
+msgid "Gremien und Mandate"
+msgstr "Órganos y mandatos"
+
+#: Components/Layout/Hauptmenue.cs:33
+#: Components/Layout/Hauptmenue.cs:34
+#, maschinell
+msgid "Das Kampagnenteam sieht nur Kampagnen und öffentliche Termine."
+msgstr "El equipo de campaña solo ve campañas y citas públicas."
+
+#: Components/Layout/Hauptmenue.cs:34
+#, maschinell
+msgid "Personen"
+msgstr "Personas"
+
+#: Components/Layout/Hauptmenue.cs:35
+#, maschinell
+msgid "Räume und Ressourcen"
+msgstr "Salas y recursos"
+
+#: Components/Layout/Hauptmenue.cs:36
+#, maschinell
+msgid "Rundschreiben"
+msgstr "Circulares"
+
+#: Components/Layout/Hauptmenue.cs:37
+#, maschinell
+msgid "Terminbesetzung"
+msgstr "Asignación de citas"
+
+#: Components/Layout/Hauptmenue.cs:38
+#, maschinell
+msgid "SmartStatistics"
+msgstr "SmartStatistics"
+
+#: Components/Layout/Hauptmenue.cs:39
+#: Components/Layout/Hauptmenue.cs:40
+#: Components/Layout/Hauptmenue.cs:41
+#: Components/Layout/Hauptmenue.cs:42
+#: Components/Layout/Hauptmenue.cs:43
+#, maschinell
+msgid "Politik"
+msgstr "Política"
+
+#: Components/Layout/Hauptmenue.cs:39
+#, maschinell
+msgid "Anfragen an die Verwaltung"
+msgstr "Preguntas a la administración"
+
+#: Components/Layout/Hauptmenue.cs:40
+#, maschinell
+msgid "Beschlusslage"
+msgstr "Acuerdos"
+
+#: Components/Layout/Hauptmenue.cs:41
+#, maschinell
+msgid "Bürgeranliegen"
+msgstr "Solicitudes ciudadanas"
+
+#: Components/Layout/Hauptmenue.cs:42
+#, maschinell
+msgid "Pressearbeit"
+msgstr "Prensa"
+
+#: Components/Layout/Hauptmenue.cs:43
+#, maschinell
+msgid "Kontakte"
+msgstr "Contactos"
+
+#: Components/Layout/Hauptmenue.cs:44
+#: Components/Layout/Hauptmenue.cs:45
+#, maschinell
+msgid "Wissen"
+msgstr "Conocimiento"
+
+#: Components/Layout/Hauptmenue.cs:44
+#, maschinell
+msgid "Wiki"
+msgstr "Wiki"
+
+#: Components/Layout/Hauptmenue.cs:45
+#, maschinell
+msgid "Dateien"
+msgstr "Archivos"
+
+#: Components/Layout/Hauptmenue.cs:46
+#: Components/Layout/Hauptmenue.cs:46
+#, maschinell
+msgid "Kampagnen"
+msgstr "Campañas"
+
+#: Components/Layout/Hauptmenue.cs:47
+#: Components/Layout/Hauptmenue.cs:48
+#, maschinell
+msgid "Finanzen"
+msgstr "Finanzas"
+
+#: Components/Layout/Hauptmenue.cs:47
+#, maschinell
+msgid "Kasse und Budget"
+msgstr "Caja y presupuesto"
+
+#: Components/Layout/Hauptmenue.cs:48
+#, maschinell
+msgid "Meine Auslagen"
+msgstr "Mis gastos"
+
+#: Components/Layout/Hauptmenue.cs:49
+#: FraktionPerfektBefehle.cs:91
+#, maschinell
+msgid "Persönlich"
+msgstr "Personal"
+
+#: Components/Layout/Hauptmenue.cs:49
+#, maschinell
+msgid "Kalender-Abo und Push"
+msgstr "Suscripción de calendario y avisos"
+
+#: Components/Layout/Hauptmenue.cs:50
+#: Components/Layout/Hauptmenue.cs:51
+#: Components/Layout/Hauptmenue.cs:52
+#: Components/Layout/Hauptmenue.cs:53
+#, maschinell
+msgid "Verwaltung"
+msgstr "Administración"
+
+#: Components/Layout/Hauptmenue.cs:50
+#, maschinell
+msgid "Postausgang"
+msgstr "Bandeja de salida"
+
+#: Components/Layout/Hauptmenue.cs:51
+#, maschinell
+msgid "Protokoll"
+msgstr "Registro"
+
+#: Components/Layout/Hauptmenue.cs:52
+#, maschinell
+msgid "Betrieb und Sicherung"
+msgstr "Operación y copia de seguridad"
+
+#: Components/Layout/Hauptmenue.cs:53
+#, maschinell
+msgid "Dokumentation"
+msgstr "Documentación"
+
+#: Components/Layout/MainLayout.razor:12
+#, maschinell
+msgid "Hauptnavigation"
+msgstr "Navegación principal"
+
+#: Components/Layout/MainLayout.razor:29
+#, maschinell
+msgid "Stufe 2 · Iteration 8"
+msgstr "Etapa 2 · iteración 8"
+
+#: Components/Layout/MainLayout.razor:29
+#, maschinell
+msgid "Entwicklungsstand, Mock-Anbindungen"
+msgstr "Versión de desarrollo, conexiones simuladas"
+
+#: Components/Layout/MainLayout.razor:35
+#, maschinell
+msgid "Suchen … (Strg+K)"
+msgstr "Buscar … (Ctrl+K)"
+
+#: Components/Layout/MainLayout.razor:35
+#, maschinell
+msgid "Alles durchsuchen: Personen, Termine, Anträge, Funktionen (Strg+K)"
+msgstr "Buscar en todo: personas, citas, mociones, funciones (Ctrl+K)"
+
+#: Components/Layout/MainLayout.razor:37
+#, maschinell
+msgid "Schlanke Handy-Ansicht (statisch, schnell bei schlechtem Netz)"
+msgstr "Vista móvil ligera (estática, rápida con mala conexión)"
+
+#: Components/Layout/MainLayout.razor:37
+#: FraktionPerfektBefehle.cs:94
+#, maschinell
+msgid "Handy-Ansicht"
+msgstr "Vista móvil"
+
+#: Components/Layout/MainLayout.razor:43
+#, maschinell
+msgid "Angemeldet als"
+msgstr "Sesión iniciada como"
+
+#: Components/Layout/MainLayout.razor:49
+#: Components/Layout/MainLayout.razor:62
+#, maschinell
+msgid "Rolle"
+msgstr "Rol"
+
+#: Components/Layout/MainLayout.razor:51
+#, maschinell
+msgid "Aktive Rolle wechseln: Aufgaben und Rechte richten sich nach ihr."
+msgstr "Cambiar el rol activo: las tareas y los permisos dependen de él."
+
+#: Components/Layout/MainLayout.razor:57
+#, maschinell
+msgid "wechseln"
+msgstr "cambiar"
+
+#: Components/Layout/MainLayout.razor:62
+#, maschinell
+msgid "Diesem Konto ist nur diese eine Rolle zugeordnet."
+msgstr "Esta cuenta solo tiene asignado este rol."
+
+#: Components/Layout/MainLayout.razor:64
+#, maschinell
+msgid "Bedienung, Abläufe Schritt für Schritt, geführte Touren"
+msgstr "Manejo, procesos paso a paso, recorridos guiados"
+
+#: Components/Layout/MainLayout.razor:65
+#, maschinell
+msgid "Persönliche Ansprache (Du/Sie, Begrüßung)"
+msgstr "Tratamiento personal (tú/usted, saludo)"
+
+#: Components/Layout/MainLayout.razor:65
+#, maschinell
+msgid "Einstellungen"
+msgstr "Ajustes"
+
+#: Components/Layout/MainLayout.razor:66
+#, maschinell
+msgid "Passwort, zweiter Faktor, Passkeys, verknüpfte Identitätsdienste"
+msgstr "Contraseña, segundo factor, claves de acceso, servicios de identidad vinculados"
+
+#: Components/Layout/MainLayout.razor:66
+#: FraktionPerfektBefehle.cs:93
+#, maschinell
+msgid "Anmeldung und Sicherheit"
+msgstr "Inicio de sesión y seguridad"
+
+#: Components/Layout/MainLayout.razor:69
+#, maschinell
+msgid "Zugangslinks, zweiter Faktor, Sperren"
+msgstr "Enlaces de acceso, segundo factor, bloqueos"
+
+#: Components/Layout/MainLayout.razor:69
+#, maschinell
+msgid "Zugänge"
+msgstr "Accesos"
+
+#: Components/Layout/MainLayout.razor:73
+#, maschinell
+msgid "Abmelden"
+msgstr "Cerrar sesión"
+
+#: Components/Layout/MainLayout.razor:80
+#, maschinell
+msgid "Übungsinstanz mit Demodaten: Hier darf alles ausprobiert werden, Mails gehen nicht hinaus, die Daten werden zurückgesetzt."
+msgstr "Instancia de práctica con datos de demostración: aquí se puede probar todo, los correos no se envían y los datos se restablecen."
+
+#: Components/Layout/MainLayout.razor:80
+#, maschinell
+msgid "Übungsinstanz · Demodaten"
+msgstr "Instancia de práctica · datos de demostración"
+
+#: Components/Layout/MainLayout.razor:84
+#, maschinell
+msgid "Alle Mails und Push-Mitteilungen werden nur simuliert; nichts verlässt das System. Das RIS ist ein Mock."
+msgstr "Todos los correos y avisos push solo se simulan; nada sale del sistema. El sistema de información municipal es simulado."
+
+#: Components/Layout/MainLayout.razor:84
+#, maschinell
+msgid "Entwicklung · Mock-Anbindungen"
+msgstr "Desarrollo · conexiones simuladas"
+
+#. {0} = T[sperre.Titel]
+#: Components/Layout/MainLayout.razor:92
+#, csharp-format, maschinell
+msgid "{0} ist für diese Rolle gesperrt"
+msgstr "{0} está bloqueado para este rol"
+
+#: Components/Layout/MainLayout.razor:94
+#, maschinell
+msgid "Zur Startseite"
+msgstr "A la página de inicio"
+
+#: Components/Layout/MainLayout.razor:104
+#, maschinell
+msgid "Da ist etwas schiefgelaufen"
+msgstr "Algo ha salido mal"
+
+#: Components/Layout/MainLayout.razor:105
+#, maschinell
+msgid "Diese Seite konnte die Eingabe nicht verarbeiten. Bitte die Seite neu laden; die übrigen Daten sind nicht betroffen."
+msgstr "Esta página no ha podido procesar la entrada. Recargue la página; el resto de los datos no se ve afectado."
+
+#: Components/Layout/MainLayout.razor:106
+#, maschinell
+msgid "Seite neu laden"
+msgstr "Recargar página"
+
+#: Components/Layout/MainLayout.razor:116
+#, maschinell
+msgid "Es ist ein unerwarteter Fehler aufgetreten."
+msgstr "Se ha producido un error inesperado."
+
+#: Components/Layout/MainLayout.razor:117
+#, maschinell
+msgid "Neu laden"
+msgstr "Recargar"
+
+#: Components/Layout/MainLayout.razor:141
+#, maschinell
+msgid "Für diese Rolle nicht freigegeben."
+msgstr "No habilitado para este rol."
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:24
+#, maschinell
+msgctxt "Stichwörter"
+msgid "start startseite übersicht heute dashboard"
+msgstr "inicio portada resumen hoy panel"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:25
+#, maschinell
+msgctxt "Stichwörter"
+msgid "termine termin sitzungstermine"
+msgstr "citas cita fechas sesiones"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:26
+#, maschinell
+msgctxt "Stichwörter"
+msgid "anleitung touren bedienung tastenkürzel"
+msgstr "guía recorridos manejo atajos"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:27
+#, maschinell
+msgctxt "Stichwörter"
+msgid "todo erledigen offen"
+msgstr "pendiente hacer abierto"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:28
+#, maschinell
+msgctxt "Stichwörter"
+msgid "abwesend urlaub krank verhindert"
+msgstr "ausente vacaciones enfermo impedido"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:29
+#, maschinell
+msgctxt "Stichwörter"
+msgid "vertretung vertreten ersatz"
+msgstr "sustitución sustituir suplente"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:30
+#, maschinell
+msgctxt "Stichwörter"
+msgid "antrag beschlussvorlage"
+msgstr "moción propuesta de acuerdo"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:31
+#, maschinell
+msgctxt "Stichwörter"
+msgid "abstimmung umfrage meinungsbild terminfindung"
+msgstr "votación encuesta opinión fecha"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:32
+#, maschinell
+msgctxt "Stichwörter"
+msgid "wahl amt vorstand kandidatur"
+msgstr "elección cargo junta candidatura"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:33
+#, maschinell
+msgctxt "Stichwörter"
+msgid "sitzung protokoll tagesordnung einladung"
+msgstr "sesión acta orden del día convocatoria"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:34
+#, maschinell
+msgctxt "Stichwörter"
+msgid "gremium ausschuss mandat rat"
+msgstr "órgano comisión mandato consejo"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:35
+#, maschinell
+msgctxt "Stichwörter"
+msgid "person mitglied mitglieder adressen"
+msgstr "persona miembro miembros direcciones"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:36
+#, maschinell
+msgctxt "Stichwörter"
+msgid "raum räume buchen beamer lastenrad dienstwagen"
+msgstr "sala salas reservar proyector bici de carga coche oficial"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:37
+#, maschinell
+msgctxt "Stichwörter"
+msgid "rundmail fraktionsinfo"
+msgstr "correo circular noticias del grupo"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:38
+#, maschinell
+msgctxt "Stichwörter"
+msgid "terminbesetzung wer geht"
+msgstr "asignación quién va"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:39
+#, maschinell
+msgctxt "Stichwörter"
+msgid "smartstatistics auswertung zahlen"
+msgstr "smartstatistics análisis cifras"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:40
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:34
+#, maschinell
+msgctxt "Stichwörter"
+msgid "anfrage verwaltung"
+msgstr "pregunta administración"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:41
+#, maschinell
+msgctxt "Stichwörter"
+msgid "beschluss beschlusslage"
+msgstr "acuerdo acuerdos"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:42
+#, maschinell
+msgctxt "Stichwörter"
+msgid "bürger bürgeranliegen"
+msgstr "ciudadano solicitudes"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:43
+#, maschinell
+msgctxt "Stichwörter"
+msgid "pressemitteilung medien"
+msgstr "nota de prensa medios"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:44
+#, maschinell
+msgctxt "Stichwörter"
+msgid "kontakt adressbuch"
+msgstr "contacto agenda"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:45
+#, maschinell
+msgctxt "Stichwörter"
+msgid "wissen seiten"
+msgstr "conocimiento páginas"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:46
+#, maschinell
+msgctxt "Stichwörter"
+msgid "datei dokumente ablage"
+msgstr "archivo documentos archivo"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:47
+#, maschinell
+msgctxt "Stichwörter"
+msgid "kampagne wahlkampf plakate"
+msgstr "campaña campaña electoral carteles"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:48
+#, maschinell
+msgctxt "Stichwörter"
+msgid "kasse budget haushalt"
+msgstr "caja presupuesto"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:49
+#, maschinell
+msgctxt "Stichwörter"
+msgid "auslage erstattung beleg"
+msgstr "gasto reembolso comprobante"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:50
+#, maschinell
+msgctxt "Stichwörter"
+msgid "abo ics push handy"
+msgstr "suscripción ics push móvil"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:51
+#, maschinell
+msgctxt "Stichwörter"
+msgid "mails ausgang versand"
+msgstr "correos salida envío"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:52
+#, maschinell
+msgctxt "Stichwörter"
+msgid "log änderungen"
+msgstr "registro cambios"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:53
+#, maschinell
+msgctxt "Stichwörter"
+msgid "sicherung backup betrieb"
+msgstr "copia de seguridad operación"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:54
+#, maschinell
+msgctxt "Stichwörter"
+msgid "doku handbuch"
+msgstr "documentación manual"
+
+#: FraktionPerfektBefehle.cs:92
+#, maschinell
+msgid "Meine Einstellungen"
+msgstr "Mis ajustes"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:92
+#, maschinell
+msgctxt "Stichwörter"
+msgid "ansprache du sie begrüßung"
+msgstr "tratamiento tú usted saludo"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:93
+#, maschinell
+msgctxt "Stichwörter"
+msgid "passwort zweiter faktor passkey"
+msgstr "contraseña segundo factor clave acceso"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:94
+#, maschinell
+msgctxt "Stichwörter"
+msgid "mobil smartphone schlank"
+msgstr "móvil smartphone ligero"
+
+#: FraktionPerfektBefehle.cs:95
+#, maschinell
+msgid "Zugänge verwalten"
+msgstr "Gestionar accesos"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:95
+#, maschinell
+msgctxt "Stichwörter"
+msgid "zugangslink sperren zweiter faktor"
+msgstr "enlace acceso bloquear segundo factor"
+
+#: FraktionPerfektBefehle.cs:97
+#, maschinell
+msgid "Ausführliche Suche"
+msgstr "Búsqueda detallada"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:97
+#, maschinell
+msgctxt "Stichwörter"
+msgid "suchen finden"
+msgstr "buscar encontrar"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:98
+#, maschinell
+msgctxt "Stichwörter"
+msgid "datenschutz anbieter"
+msgstr "protección de datos proveedor"
+
+#: FraktionPerfektBefehle.cs:100
+#, maschinell
+msgid "Formulare"
+msgstr "Formularios"
+
+#: FraktionPerfektBefehle.cs:107
+#, maschinell
+msgid "Tastenkürzel anzeigen"
+msgstr "Mostrar atajos de teclado"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:107
+#, maschinell
+msgctxt "Stichwörter"
+msgid "hilfe tastatur kürzel tastenkürzel"
+msgstr "ayuda teclado atajos"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:26
+#, maschinell
+msgctxt "Stichwörter"
+msgid "abwesend urlaub krank verhindert fehlen"
+msgstr "ausente vacaciones enfermo impedido faltar"
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:27
+#, maschinell
+msgid "Termin anlegen"
+msgstr "Crear cita"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:27
+#, maschinell
+msgctxt "Stichwörter"
+msgid "termin kalender neu eintragen"
+msgstr "cita calendario nuevo anotar"
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:28
+#, maschinell
+msgid "Raum buchen"
+msgstr "Reservar sala"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:28
+#, maschinell
+msgctxt "Stichwörter"
+msgid "raum ressource beamer lastenrad dienstwagen buchung"
+msgstr "sala recurso proyector bici de carga coche oficial reserva"
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:29
+#, maschinell
+msgid "Antrag starten"
+msgstr "Iniciar moción"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:29
+#, maschinell
+msgctxt "Stichwörter"
+msgid "antrag neu schreiben"
+msgstr "moción nueva redactar"
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:30
+#, maschinell
+msgid "Abstimmung starten"
+msgstr "Iniciar votación"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:30
+#, maschinell
+msgctxt "Stichwörter"
+msgid "abstimmung umfrage meinungsbild terminfindung geheim"
+msgstr "votación encuesta opinión fecha secreta"
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:31
+#, maschinell
+msgid "Wahl vorbereiten"
+msgstr "Preparar elección"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:31
+#, maschinell
+msgctxt "Stichwörter"
+msgid "wahl wahlen amt vorstand vorsitz kassier sprecher benennung kandidatur"
+msgstr "elección elecciones cargo junta presidencia tesorería portavoz nombramiento candidatura"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:32
+#, maschinell
+msgctxt "Stichwörter"
+msgid "wahl wahlen amt aemter kandidieren kandidatur amtszeit"
+msgstr "elección elecciones cargo cargos presentarse candidatura mandato"
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:33
+#, maschinell
+msgid "Fraktionssitzung einladen"
+msgstr "Convocar sesión del grupo"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:33
+#, maschinell
+msgctxt "Stichwörter"
+msgid "sitzung einladung tagesordnung"
+msgstr "sesión convocatoria orden del día"
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:34
+#, maschinell
+msgid "Anfrage an die Verwaltung schreiben"
+msgstr "Redactar pregunta a la administración"
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:35
+#, maschinell
+msgid "Bürgeranliegen erfassen"
+msgstr "Registrar solicitud ciudadana"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:35
+#, maschinell
+msgctxt "Stichwörter"
+msgid "anliegen buerger buergerin"
+msgstr "solicitud ciudadano ciudadana"
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:36
+#, maschinell
+msgid "Pressemitteilung schreiben"
+msgstr "Redactar nota de prensa"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:36
+#, maschinell
+msgctxt "Stichwörter"
+msgid "presse mitteilung"
+msgstr "prensa nota"
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:37
+#, maschinell
+msgid "Rundschreiben schreiben"
+msgstr "Redactar circular"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:37
+#, maschinell
+msgctxt "Stichwörter"
+msgid "rundschreiben rundmail fraktionsinfo einladung mail an alle"
+msgstr "circular correo noticias convocatoria correo a todos"
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:38
+#, maschinell
+msgid "Kontakt anlegen"
+msgstr "Crear contacto"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:38
+#, maschinell
+msgctxt "Stichwörter"
+msgid "kontakt adresse adressbuch"
+msgstr "contacto dirección agenda"
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:39
+#, maschinell
+msgid "Datei ablegen"
+msgstr "Archivar archivo"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:39
+#, maschinell
+msgctxt "Stichwörter"
+msgid "datei hochladen upload dokument"
+msgstr "archivo subir documento"
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:40
+#, maschinell
+msgid "Wiki-Seite anlegen"
+msgstr "Crear página wiki"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:40
+#, maschinell
+msgctxt "Stichwörter"
+msgid "wiki seite wissen"
+msgstr "wiki página conocimiento"
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:41
+#, maschinell
+msgid "Plakat erfassen"
+msgstr "Registrar cartel"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:41
+#, maschinell
+msgctxt "Stichwörter"
+msgid "plakat kampagne wahlkampf"
+msgstr "cartel campaña campaña electoral"
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:42
+#, maschinell
+msgid "Auslage einreichen"
+msgstr "Presentar gasto"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:42
+#, maschinell
+msgctxt "Stichwörter"
+msgid "auslage beleg erstattung quittung"
+msgstr "gasto comprobante reembolso recibo"
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:43
+#, maschinell
+msgid "Kassenbericht"
+msgstr "Informe de caja"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:43
+#, maschinell
+msgctxt "Stichwörter"
+msgid "kasse finanzen budget bericht"
+msgstr "caja finanzas presupuesto informe"
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:44
+#, maschinell
+msgid "Kalender-Abo einrichten"
+msgstr "Configurar suscripción de calendario"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:44
+#, maschinell
+msgctxt "Stichwörter"
+msgid "kalender abo ics push handy mitteilungen"
+msgstr "calendario suscripción ics push móvil avisos"
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:45
+#, maschinell
+msgid "Hilfe und Tastenkürzel"
+msgstr "Ayuda y atajos de teclado"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:45
+#, maschinell
+msgctxt "Stichwörter"
+msgid "hilfe tastenkuerzel kuerzel tastatur bedienung"
+msgstr "ayuda atajos teclas teclado manejo"
+
+#: ../FraktionPerfekt.Domain/Personen/Rolle.cs:32
+#, maschinell
+msgid "Administration"
+msgstr "Administración"
+
+#: ../FraktionPerfekt.Domain/Personen/Rolle.cs:33
+#, maschinell
+msgid "Vorstand"
+msgstr "Junta directiva"
+
+#: ../FraktionPerfekt.Domain/Personen/Rolle.cs:34
+#, maschinell
+msgid "Schatzmeister/Kassier"
+msgstr "Tesorería"
+
+#: ../FraktionPerfekt.Domain/Personen/Rolle.cs:35
+#, maschinell
+msgid "Mitglied"
+msgstr "Miembro"
+
+#: ../FraktionPerfekt.Domain/Personen/Rolle.cs:36
+#, maschinell
+msgid "Sachkundige Bürger:innen"
+msgstr "Ciudadanos expertos"
+
+#: ../FraktionPerfekt.Domain/Personen/Rolle.cs:37
+#, maschinell
+msgid "Kampagnenteam"
+msgstr "Equipo de campaña"

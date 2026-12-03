@@ -10,30 +10,31 @@
         <AuthorizeView>
             <Authorized>
                 <span data-angemeldet hidden></span>
-                <span class="fp-small">@context.User.Identity?.Name</span>
+                <span class="fp-small"><bdi>@context.User.Identity?.Name</bdi></span>
+                <Sprachwahl Klasse="fp-sprachwahl" Id="fp-sprachwahl-handy" />
             </Authorized>
         </AuthorizeView>
     </header>
-    <nav class="fp-handy-nav" aria-label="Handy-Navigation">
+    <nav class="fp-handy-nav" aria-label="@T["Handy-Navigation"]">
         @foreach (var (pfad, text) in Punkte)
         {
-            <a href="@pfad" class="@(Aktiv(pfad) ? "active" : null)" aria-current="@(Aktiv(pfad) ? "page" : null)">@text</a>
+            <a href="@pfad" class="@(Aktiv(pfad) ? "active" : null)" aria-current="@(Aktiv(pfad) ? "page" : null)">@T[text]</a>
         }
     </nav>
     <main class="fp-handy-inhalt">
         @Body
     </main>
-    <footer class="fp-leer-fuss fp-small"><a href="impressum">Impressum</a> · <a href="hilfe">Hilfe</a></footer>
+    <footer class="fp-leer-fuss fp-small"><a href="impressum">@T["Impressum"]</a> · <a href="hilfe">@T["Hilfe"]</a></footer>
 </div>
 
 @code {
     private static readonly (string Pfad, string Text)[] Punkte =
     [
-        ("handy", "Heute"),
-        ("handy/abwesenheit", "Abwesend"),
-        ("handy/plakat", "Plakate"),
-        ("handy/auslage", "Auslage"),
-        ("", "Volle Ansicht"),
+        ("handy", Webkern.Sprache.Texte.N("Heute")),
+        ("handy/abwesenheit", Webkern.Sprache.Texte.N("Abwesend")),
+        ("handy/plakat", Webkern.Sprache.Texte.N("Plakate")),
+        ("handy/auslage", Webkern.Sprache.Texte.N("Auslage")),
+        ("", Webkern.Sprache.Texte.N("Volle Ansicht")),
     ];
 
     private bool Aktiv(string pfad)

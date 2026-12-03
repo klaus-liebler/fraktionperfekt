@@ -9,78 +9,79 @@
 <div class="fp-app">
     <aside class="fp-side">
         <Marke />
-        <nav class="fp-nav" aria-label="Hauptnavigation">
+        <nav class="fp-nav" aria-label="@T["Hauptnavigation"]">
             @foreach (var gruppe in Hauptmenue.Punkte.GroupBy(n => n.Gruppe))
             {
-                <div class="fp-grp">@gruppe.Key</div>
+                <div class="fp-grp">@T[gruppe.Key]</div>
                 @foreach (var punkt in gruppe)
                 {
                     @if (Gesperrt(punkt) is { } grund)
                     {
-                        <span class="fp-why fp-nav-off" tabindex="0" data-why="@grund" aria-disabled="true">@punkt.Titel</span>
+                        <span class="fp-why fp-nav-off" tabindex="0" data-why="@T[grund]" aria-disabled="true">@T[punkt.Titel]</span>
                     }
                     else
                     {
-                        <NavLink href="@punkt.Ziel" Match="@(punkt.Ziel == "" ? NavLinkMatch.All : NavLinkMatch.Prefix)" ActiveClass="on" title="@Befehle.Tooltip(punkt.Ziel)" aria-keyshortcuts="@Befehle.Aria(punkt.Ziel)">@punkt.Titel</NavLink>
+                        <NavLink href="@punkt.Ziel" Match="@(punkt.Ziel == "" ? NavLinkMatch.All : NavLinkMatch.Prefix)" ActiveClass="on" title="@Befehle.Tooltip(punkt.Ziel)" aria-keyshortcuts="@Befehle.Aria(punkt.Ziel)">@T[punkt.Titel]</NavLink>
                     }
                 }
             }
         </nav>
-        <div class="fp-foot">Stufe 2 · Iteration 8<br />Entwicklungsstand, Mock-Anbindungen<br /><a href="impressum">Impressum</a></div>
+        <div class="fp-foot">@T["Stufe 2 · Iteration 8"]<br />@T["Entwicklungsstand, Mock-Anbindungen"]<br /><a href="impressum">@T["Impressum"]</a></div>
     </aside>
     <div class="fp-main">
         <div class="fp-streifen" aria-hidden="true"></div>
         <header class="fp-top">
             <form method="get" action="suche" class="fp-inline fp-kopfsuche" role="search">
-                <input name="q" type="search" class="fp-input" placeholder="Suchen … (Strg+K)" aria-label="Alles durchsuchen: Personen, Termine, Anträge, Funktionen (Strg+K)" aria-keyshortcuts="Control+K" />
+                <input name="q" type="search" class="fp-input" placeholder="@T["Suchen … (Strg+K)"]" aria-label="@T["Alles durchsuchen: Personen, Termine, Anträge, Funktionen (Strg+K)"]" aria-keyshortcuts="Control+K" />
             </form>
-            <a class="fp-link" href="handy" title="Schlanke Handy-Ansicht (statisch, schnell bei schlechtem Netz)">Handy-Ansicht</a>
+            <a class="fp-link" href="handy" title="@T["Schlanke Handy-Ansicht (statisch, schnell bei schlechtem Netz)"]">@T["Handy-Ansicht"]</a>
+            <Sprachwahl Klasse="fp-sprachwahl" />
             <AuthorizeView>
                 <Authorized>
                     <span data-angemeldet hidden></span>
                     <div class="fp-role">
-                        <span>Angemeldet als <b>@benutzer?.Name</b></span>
+                        <span>@T["Angemeldet als"] <b><bdi>@benutzer?.Name</bdi></b></span>
                         @if (benutzer is { Rollen.Count: > 1 })
                         {
                             <form method="post" action="rolle-wechseln" class="fp-inline">
                                 <AntiforgeryToken />
                                 <input type="hidden" name="zurueck" value="@AktuellerPfad" />
-                                <label for="rolle-wahl">Rolle</label>
+                                <label for="rolle-wahl">@T["Rolle"]</label>
                                 <select id="rolle-wahl" name="rolle" class="fp-select" data-auto-absenden
-                                        title="Aktive Rolle wechseln: Aufgaben und Rechte richten sich nach ihr.">
+                                        title="@T["Aktive Rolle wechseln: Aufgaben und Rechte richten sich nach ihr."]">
                                     @foreach (var r in benutzer.Rollen)
                                     {
-                                        <option value="@r" selected="@(r == benutzer.Rolle)">@r.Anzeigename()</option>
+                                        <option value="@r" selected="@(r == benutzer.Rolle)">@T[r.Anzeigename()]</option>
                                     }
                                 </select>
-                                <noscript><button type="submit" class="fp-linkbutton">wechseln</button></noscript>
+                                <noscript><button type="submit" class="fp-linkbutton">@T["wechseln"]</button></noscript>
                             </form>
                         }
                         else
                         {
-                            <span class="fp-why" tabindex="0" data-why="Diesem Konto ist nur diese eine Rolle zugeordnet.">Rolle <b>@benutzer?.Rolle?.Anzeigename()</b></span>
+                            <span class="fp-why" tabindex="0" data-why="@T["Diesem Konto ist nur diese eine Rolle zugeordnet."]">@T["Rolle"] <b>@(benutzer?.Rolle is { } aktiv ? T[aktiv.Anzeigename()] : null)</b></span>
                         }
-                        <a href="hilfe" class="fp-link" title="Bedienung, Abläufe Schritt für Schritt, geführte Touren">Hilfe</a>
-                        <a href="einstellungen" class="fp-link" title="Persönliche Ansprache (Du/Sie, Begrüßung)">Einstellungen</a>
-                        <a href="konto/sicherheit" class="fp-link" data-enhance-nav="false" title="Passwort, zweiter Faktor, Passkeys, verknüpfte Identitätsdienste">Anmeldung und Sicherheit</a>
+                        <a href="hilfe" class="fp-link" title="@T["Bedienung, Abläufe Schritt für Schritt, geführte Touren"]">@T["Hilfe"]</a>
+                        <a href="einstellungen" class="fp-link" title="@T["Persönliche Ansprache (Du/Sie, Begrüßung)"]">@T["Einstellungen"]</a>
+                        <a href="konto/sicherheit" class="fp-link" data-enhance-nav="false" title="@T["Passwort, zweiter Faktor, Passkeys, verknüpfte Identitätsdienste"]">@T["Anmeldung und Sicherheit"]</a>
                         @if (benutzer?.Rollen.Contains(Rolle.Administration) == true)
                         {
-                            <a href="verwaltung/zugaenge" class="fp-link" data-enhance-nav="false" title="Zugangslinks, zweiter Faktor, Sperren">Zugänge</a>
+                            <a href="verwaltung/zugaenge" class="fp-link" data-enhance-nav="false" title="@T["Zugangslinks, zweiter Faktor, Sperren"]">@T["Zugänge"]</a>
                         }
                         <form method="post" action="abmelden" class="fp-inline">
                             <AntiforgeryToken />
-                            <button type="submit" class="fp-linkbutton">Abmelden</button>
+                            <button type="submit" class="fp-linkbutton">@T["Abmelden"]</button>
                         </form>
                     </div>
                 </Authorized>
             </AuthorizeView>
             @if (Betriebsart.IstUebung)
             {
-                <span class="fp-proto fp-uebung" title="Übungsinstanz mit Demodaten: Hier darf alles ausprobiert werden, Mails gehen nicht hinaus, die Daten werden zurückgesetzt.">Übungsinstanz · Demodaten</span>
+                <span class="fp-proto fp-uebung" title="@T["Übungsinstanz mit Demodaten: Hier darf alles ausprobiert werden, Mails gehen nicht hinaus, die Daten werden zurückgesetzt."]">@T["Übungsinstanz · Demodaten"]</span>
             }
             else
             {
-                <span class="fp-proto" title="Alle Mails und Push-Mitteilungen werden nur simuliert; nichts verlässt das System. Das RIS ist ein Mock.">Entwicklung · Mock-Anbindungen</span>
+                <span class="fp-proto" title="@T["Alle Mails und Push-Mitteilungen werden nur simuliert; nichts verlässt das System. Das RIS ist ein Mock."]">@T["Entwicklung · Mock-Anbindungen"]</span>
             }
         </header>
         <main class="fp-content">
@@ -88,9 +89,9 @@
             {
                 @* Direkte Adresse zu einem Bereich, den das Menü für diese Rolle sperrt: erklären statt leere Seite *@
                 <section class="fp-card" role="alert">
-                    <h1>@sperre.Titel ist für diese Rolle gesperrt</h1>
-                    <p>@sperre.Grund</p>
-                    <p><a href="">Zur Startseite</a></p>
+                    <h1>@T["{0} ist für diese Rolle gesperrt", T[sperre.Titel]]</h1>
+                    <p>@T[sperre.Grund]</p>
+                    <p><a href="">@T["Zur Startseite"]</a></p>
                 </section>
             }
             else
@@ -100,9 +101,9 @@
                     <ChildContent>@Body</ChildContent>
                     <ErrorContent>
                         <section class="fp-card" role="alert">
-                            <h1>Da ist etwas schiefgelaufen</h1>
-                            <p>Diese Seite konnte die Eingabe nicht verarbeiten. Bitte die Seite neu laden; die übrigen Daten sind nicht betroffen.</p>
-                            <p><a href="" onclick="location.reload(); return false;">Seite neu laden</a></p>
+                            <h1>@T["Da ist etwas schiefgelaufen"]</h1>
+                            <p>@T["Diese Seite konnte die Eingabe nicht verarbeiten. Bitte die Seite neu laden; die übrigen Daten sind nicht betroffen."]</p>
+                            <p><a href="" onclick="location.reload(); return false;">@T["Seite neu laden"]</a></p>
                         </section>
                     </ErrorContent>
                 </ErrorBoundary>
@@ -112,8 +113,8 @@
 </div>
 
 <div id="blazor-error-ui" data-nosnippet>
-    Es ist ein unerwarteter Fehler aufgetreten.
-    <a href="." class="reload">Neu laden</a>
+    @T["Es ist ein unerwarteter Fehler aufgetreten."]
+    <a href="." class="reload">@T["Neu laden"]</a>
     <span class="dismiss">🗙</span>
 </div>
 
@@ -137,7 +138,7 @@
         {
             if ((pfad == n.Ziel || pfad.StartsWith(n.Ziel + "/", StringComparison.OrdinalIgnoreCase)) && n.Recht!(benutzer?.Rolle) is { Erlaubt: false } nein)
             {
-                return (n.Titel, nein.Begruendung ?? "Für diese Rolle nicht freigegeben.");
+                return (n.Titel, nein.Begruendung ?? Webkern.Sprache.Texte.N("Für diese Rolle nicht freigegeben."));
             }
         }
 

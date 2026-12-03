@@ -1,0 +1,836 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: webkern texte\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"X-Generator: webkern texte (werkzeuge/Webkern.Texte)\n"
+
+#: Components/Layout/HandyLayout.razor:18
+msgid "Handy-Navigation"
+msgstr ""
+
+#: Components/Layout/HandyLayout.razor:27
+#: Components/Layout/LeeresLayout.razor:5
+#: Components/Layout/MainLayout.razor:29
+#: FraktionPerfektBefehle.cs:98
+msgid "Impressum"
+msgstr ""
+
+#: Components/Layout/HandyLayout.razor:27
+#: Components/Layout/Hauptmenue.cs:25
+#: Components/Layout/MainLayout.razor:64
+msgid "Hilfe"
+msgstr ""
+
+#: Components/Layout/HandyLayout.razor:33
+#: Components/Layout/Hauptmenue.cs:23
+msgid "Heute"
+msgstr ""
+
+#: Components/Layout/HandyLayout.razor:34
+msgid "Abwesend"
+msgstr ""
+
+#: Components/Layout/HandyLayout.razor:35
+msgid "Plakate"
+msgstr ""
+
+#: Components/Layout/HandyLayout.razor:36
+msgid "Auslage"
+msgstr ""
+
+#: Components/Layout/HandyLayout.razor:37
+msgid "Volle Ansicht"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:23
+#: Components/Layout/Hauptmenue.cs:24
+#: Components/Layout/Hauptmenue.cs:25
+#: Components/Layout/Hauptmenue.cs:26
+msgid "Übersicht"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:24
+msgid "Kalender"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:26
+msgid "Aufgaben"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:26
+#: Components/Layout/Hauptmenue.cs:29
+#: Components/Layout/Hauptmenue.cs:30
+#: Components/Layout/Hauptmenue.cs:31
+#: Components/Layout/Hauptmenue.cs:32
+#: Components/Layout/Hauptmenue.cs:37
+#: Components/Layout/Hauptmenue.cs:38
+#: Components/Layout/Hauptmenue.cs:39
+#: Components/Layout/Hauptmenue.cs:40
+#: Components/Layout/Hauptmenue.cs:41
+#: Components/Layout/Hauptmenue.cs:42
+#: Components/Layout/Hauptmenue.cs:43
+msgid "Das Kampagnenteam sieht nur die Kampagnen."
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:27
+#: Components/Layout/Hauptmenue.cs:28
+#: Components/Layout/Hauptmenue.cs:29
+#: Components/Layout/Hauptmenue.cs:30
+#: Components/Layout/Hauptmenue.cs:31
+#: Components/Layout/Hauptmenue.cs:32
+msgid "Sitzungen"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:27
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:26
+msgid "Abwesenheit melden"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:28
+msgid "Offene Vertretungen"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:28
+msgid "Nur für Mitglieder, sachkundige Bürger:innen, Vorstand und Administration."
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:29
+msgid "Anträge"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:30
+msgid "Abstimmungen und Umfragen"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:31
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:32
+msgid "Wahlen und Ämter"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:32
+msgid "Sitzungen und Protokolle"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:33
+#: Components/Layout/Hauptmenue.cs:34
+#: Components/Layout/Hauptmenue.cs:35
+#: Components/Layout/Hauptmenue.cs:36
+#: Components/Layout/Hauptmenue.cs:37
+#: Components/Layout/Hauptmenue.cs:38
+msgid "Fraktion"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:33
+msgid "Gremien und Mandate"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:33
+#: Components/Layout/Hauptmenue.cs:34
+msgid "Das Kampagnenteam sieht nur Kampagnen und öffentliche Termine."
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:34
+msgid "Personen"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:35
+msgid "Räume und Ressourcen"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:36
+msgid "Rundschreiben"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:37
+msgid "Terminbesetzung"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:38
+msgid "SmartStatistics"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:39
+#: Components/Layout/Hauptmenue.cs:40
+#: Components/Layout/Hauptmenue.cs:41
+#: Components/Layout/Hauptmenue.cs:42
+#: Components/Layout/Hauptmenue.cs:43
+msgid "Politik"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:39
+msgid "Anfragen an die Verwaltung"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:40
+msgid "Beschlusslage"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:41
+msgid "Bürgeranliegen"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:42
+msgid "Pressearbeit"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:43
+msgid "Kontakte"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:44
+#: Components/Layout/Hauptmenue.cs:45
+msgid "Wissen"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:44
+msgid "Wiki"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:45
+msgid "Dateien"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:46
+#: Components/Layout/Hauptmenue.cs:46
+msgid "Kampagnen"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:47
+#: Components/Layout/Hauptmenue.cs:48
+msgid "Finanzen"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:47
+msgid "Kasse und Budget"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:48
+msgid "Meine Auslagen"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:49
+#: FraktionPerfektBefehle.cs:91
+msgid "Persönlich"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:49
+msgid "Kalender-Abo und Push"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:50
+#: Components/Layout/Hauptmenue.cs:51
+#: Components/Layout/Hauptmenue.cs:52
+#: Components/Layout/Hauptmenue.cs:53
+msgid "Verwaltung"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:50
+msgid "Postausgang"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:51
+msgid "Protokoll"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:52
+msgid "Betrieb und Sicherung"
+msgstr ""
+
+#: Components/Layout/Hauptmenue.cs:53
+msgid "Dokumentation"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:12
+msgid "Hauptnavigation"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:29
+msgid "Stufe 2 · Iteration 8"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:29
+msgid "Entwicklungsstand, Mock-Anbindungen"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:35
+msgid "Suchen … (Strg+K)"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:35
+msgid "Alles durchsuchen: Personen, Termine, Anträge, Funktionen (Strg+K)"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:37
+msgid "Schlanke Handy-Ansicht (statisch, schnell bei schlechtem Netz)"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:37
+#: FraktionPerfektBefehle.cs:94
+msgid "Handy-Ansicht"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:43
+msgid "Angemeldet als"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:49
+#: Components/Layout/MainLayout.razor:62
+msgid "Rolle"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:51
+msgid "Aktive Rolle wechseln: Aufgaben und Rechte richten sich nach ihr."
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:57
+msgid "wechseln"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:62
+msgid "Diesem Konto ist nur diese eine Rolle zugeordnet."
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:64
+msgid "Bedienung, Abläufe Schritt für Schritt, geführte Touren"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:65
+msgid "Persönliche Ansprache (Du/Sie, Begrüßung)"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:65
+msgid "Einstellungen"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:66
+msgid "Passwort, zweiter Faktor, Passkeys, verknüpfte Identitätsdienste"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:66
+#: FraktionPerfektBefehle.cs:93
+msgid "Anmeldung und Sicherheit"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:69
+msgid "Zugangslinks, zweiter Faktor, Sperren"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:69
+msgid "Zugänge"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:73
+msgid "Abmelden"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:80
+msgid "Übungsinstanz mit Demodaten: Hier darf alles ausprobiert werden, Mails gehen nicht hinaus, die Daten werden zurückgesetzt."
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:80
+msgid "Übungsinstanz · Demodaten"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:84
+msgid "Alle Mails und Push-Mitteilungen werden nur simuliert; nichts verlässt das System. Das RIS ist ein Mock."
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:84
+msgid "Entwicklung · Mock-Anbindungen"
+msgstr ""
+
+#. {0} = T[sperre.Titel]
+#: Components/Layout/MainLayout.razor:92
+#, csharp-format
+msgid "{0} ist für diese Rolle gesperrt"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:94
+msgid "Zur Startseite"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:104
+msgid "Da ist etwas schiefgelaufen"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:105
+msgid "Diese Seite konnte die Eingabe nicht verarbeiten. Bitte die Seite neu laden; die übrigen Daten sind nicht betroffen."
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:106
+msgid "Seite neu laden"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:116
+msgid "Es ist ein unerwarteter Fehler aufgetreten."
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:117
+msgid "Neu laden"
+msgstr ""
+
+#: Components/Layout/MainLayout.razor:141
+msgid "Für diese Rolle nicht freigegeben."
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:24
+msgctxt "Stichwörter"
+msgid "start startseite übersicht heute dashboard"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:25
+msgctxt "Stichwörter"
+msgid "termine termin sitzungstermine"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:26
+msgctxt "Stichwörter"
+msgid "anleitung touren bedienung tastenkürzel"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:27
+msgctxt "Stichwörter"
+msgid "todo erledigen offen"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:28
+msgctxt "Stichwörter"
+msgid "abwesend urlaub krank verhindert"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:29
+msgctxt "Stichwörter"
+msgid "vertretung vertreten ersatz"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:30
+msgctxt "Stichwörter"
+msgid "antrag beschlussvorlage"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:31
+msgctxt "Stichwörter"
+msgid "abstimmung umfrage meinungsbild terminfindung"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:32
+msgctxt "Stichwörter"
+msgid "wahl amt vorstand kandidatur"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:33
+msgctxt "Stichwörter"
+msgid "sitzung protokoll tagesordnung einladung"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:34
+msgctxt "Stichwörter"
+msgid "gremium ausschuss mandat rat"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:35
+msgctxt "Stichwörter"
+msgid "person mitglied mitglieder adressen"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:36
+msgctxt "Stichwörter"
+msgid "raum räume buchen beamer lastenrad dienstwagen"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:37
+msgctxt "Stichwörter"
+msgid "rundmail fraktionsinfo"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:38
+msgctxt "Stichwörter"
+msgid "terminbesetzung wer geht"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:39
+msgctxt "Stichwörter"
+msgid "smartstatistics auswertung zahlen"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:40
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:34
+msgctxt "Stichwörter"
+msgid "anfrage verwaltung"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:41
+msgctxt "Stichwörter"
+msgid "beschluss beschlusslage"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:42
+msgctxt "Stichwörter"
+msgid "bürger bürgeranliegen"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:43
+msgctxt "Stichwörter"
+msgid "pressemitteilung medien"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:44
+msgctxt "Stichwörter"
+msgid "kontakt adressbuch"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:45
+msgctxt "Stichwörter"
+msgid "wissen seiten"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:46
+msgctxt "Stichwörter"
+msgid "datei dokumente ablage"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:47
+msgctxt "Stichwörter"
+msgid "kampagne wahlkampf plakate"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:48
+msgctxt "Stichwörter"
+msgid "kasse budget haushalt"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:49
+msgctxt "Stichwörter"
+msgid "auslage erstattung beleg"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:50
+msgctxt "Stichwörter"
+msgid "abo ics push handy"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:51
+msgctxt "Stichwörter"
+msgid "mails ausgang versand"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:52
+msgctxt "Stichwörter"
+msgid "log änderungen"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:53
+msgctxt "Stichwörter"
+msgid "sicherung backup betrieb"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:54
+msgctxt "Stichwörter"
+msgid "doku handbuch"
+msgstr ""
+
+#: FraktionPerfektBefehle.cs:92
+msgid "Meine Einstellungen"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:92
+msgctxt "Stichwörter"
+msgid "ansprache du sie begrüßung"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:93
+msgctxt "Stichwörter"
+msgid "passwort zweiter faktor passkey"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:94
+msgctxt "Stichwörter"
+msgid "mobil smartphone schlank"
+msgstr ""
+
+#: FraktionPerfektBefehle.cs:95
+msgid "Zugänge verwalten"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:95
+msgctxt "Stichwörter"
+msgid "zugangslink sperren zweiter faktor"
+msgstr ""
+
+#: FraktionPerfektBefehle.cs:97
+msgid "Ausführliche Suche"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:97
+msgctxt "Stichwörter"
+msgid "suchen finden"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:98
+msgctxt "Stichwörter"
+msgid "datenschutz anbieter"
+msgstr ""
+
+#: FraktionPerfektBefehle.cs:100
+msgid "Formulare"
+msgstr ""
+
+#: FraktionPerfektBefehle.cs:107
+msgid "Tastenkürzel anzeigen"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:107
+msgctxt "Stichwörter"
+msgid "hilfe tastatur kürzel tastenkürzel"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:26
+msgctxt "Stichwörter"
+msgid "abwesend urlaub krank verhindert fehlen"
+msgstr ""
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:27
+msgid "Termin anlegen"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:27
+msgctxt "Stichwörter"
+msgid "termin kalender neu eintragen"
+msgstr ""
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:28
+msgid "Raum buchen"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:28
+msgctxt "Stichwörter"
+msgid "raum ressource beamer lastenrad dienstwagen buchung"
+msgstr ""
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:29
+msgid "Antrag starten"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:29
+msgctxt "Stichwörter"
+msgid "antrag neu schreiben"
+msgstr ""
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:30
+msgid "Abstimmung starten"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:30
+msgctxt "Stichwörter"
+msgid "abstimmung umfrage meinungsbild terminfindung geheim"
+msgstr ""
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:31
+msgid "Wahl vorbereiten"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:31
+msgctxt "Stichwörter"
+msgid "wahl wahlen amt vorstand vorsitz kassier sprecher benennung kandidatur"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:32
+msgctxt "Stichwörter"
+msgid "wahl wahlen amt aemter kandidieren kandidatur amtszeit"
+msgstr ""
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:33
+msgid "Fraktionssitzung einladen"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:33
+msgctxt "Stichwörter"
+msgid "sitzung einladung tagesordnung"
+msgstr ""
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:34
+msgid "Anfrage an die Verwaltung schreiben"
+msgstr ""
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:35
+msgid "Bürgeranliegen erfassen"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:35
+msgctxt "Stichwörter"
+msgid "anliegen buerger buergerin"
+msgstr ""
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:36
+msgid "Pressemitteilung schreiben"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:36
+msgctxt "Stichwörter"
+msgid "presse mitteilung"
+msgstr ""
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:37
+msgid "Rundschreiben schreiben"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:37
+msgctxt "Stichwörter"
+msgid "rundschreiben rundmail fraktionsinfo einladung mail an alle"
+msgstr ""
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:38
+msgid "Kontakt anlegen"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:38
+msgctxt "Stichwörter"
+msgid "kontakt adresse adressbuch"
+msgstr ""
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:39
+msgid "Datei ablegen"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:39
+msgctxt "Stichwörter"
+msgid "datei hochladen upload dokument"
+msgstr ""
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:40
+msgid "Wiki-Seite anlegen"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:40
+msgctxt "Stichwörter"
+msgid "wiki seite wissen"
+msgstr ""
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:41
+msgid "Plakat erfassen"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:41
+msgctxt "Stichwörter"
+msgid "plakat kampagne wahlkampf"
+msgstr ""
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:42
+msgid "Auslage einreichen"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:42
+msgctxt "Stichwörter"
+msgid "auslage beleg erstattung quittung"
+msgstr ""
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:43
+msgid "Kassenbericht"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:43
+msgctxt "Stichwörter"
+msgid "kasse finanzen budget bericht"
+msgstr ""
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:44
+msgid "Kalender-Abo einrichten"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:44
+msgctxt "Stichwörter"
+msgid "kalender abo ics push handy mitteilungen"
+msgstr ""
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:45
+msgid "Hilfe und Tastenkürzel"
+msgstr ""
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:45
+msgctxt "Stichwörter"
+msgid "hilfe tastenkuerzel kuerzel tastatur bedienung"
+msgstr ""
+
+#: ../FraktionPerfekt.Domain/Personen/Rolle.cs:32
+msgid "Administration"
+msgstr ""
+
+#: ../FraktionPerfekt.Domain/Personen/Rolle.cs:33
+msgid "Vorstand"
+msgstr ""
+
+#: ../FraktionPerfekt.Domain/Personen/Rolle.cs:34
+msgid "Schatzmeister/Kassier"
+msgstr ""
+
+#: ../FraktionPerfekt.Domain/Personen/Rolle.cs:35
+msgid "Mitglied"
+msgstr ""
+
+#: ../FraktionPerfekt.Domain/Personen/Rolle.cs:36
+msgid "Sachkundige Bürger:innen"
+msgstr ""
+
+#: ../FraktionPerfekt.Domain/Personen/Rolle.cs:37
+msgid "Kampagnenteam"
+msgstr ""

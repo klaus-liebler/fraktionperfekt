@@ -285,7 +285,7 @@ public sealed partial class AppStartTests : IAsyncLifetime
                 ["__RequestVerificationToken"] = Token(seite), ["_handler"] = "link-" + id,
             }), abbruch);
             var html = await antwort.Content.ReadAsStringAsync(abbruch);
-            var link = Regex.Match(html, "anm-umbruch\">([^<]+)<").Groups[1].Value;
+            var link = Regex.Match(html, "anm-umbruch\"[^>]*>([^<]+)<").Groups[1].Value;
             link.ShouldContain("zugang?konto=" + id + "#");
             return WebUtility.HtmlDecode(link);
         }

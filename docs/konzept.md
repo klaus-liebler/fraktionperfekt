@@ -324,6 +324,7 @@ Systemprofil und Stand je WK-Nummer: [sicherheit-und-betrieb.md](sicherheit-und-
 | NFA-06 | Betriebsanbindung: Abhängigkeitsprüfung in der CI, Logs wahlweise als JSON, OpenTelemetry (OTLP), `/metrics` nur aus Monitoring-Netzen, `/gesund/live`, `/gesund/bereit`, `/gesund/version` (WK-505 bis WK-509). |
 | NFA-07 | Prüfbarkeit: getrenntes, hash-verkettetes Sicherheitsprotokoll mit SIEM-Weiterleitung, Rolle „Revision“, Sicherheitsbericht, Rollen-Rechte-Matrix aus dem Code, `security.txt`, Meldung von Lockerungen beim Start, Verarbeitungsverzeichnis, TOM und DSFA (WK-510, WK-601 bis WK-605, WK-607, WK-608). |
 | NFA-08 | Deploy-Kit auf den gemeinsamen Stand bringen (WK-501). Umgesetzt 03.12.2026: Kit nur noch in webkern (`extern/webkern`). |
+| NFA-09 | Mehrsprachige Oberfläche (WK-701 bis WK-709): Deutsch, wählbar auch Englisch, Spanisch, Arabisch (rechts nach links) und Ukrainisch; Wahl je Konto, Cookie oder Browser. Umgesetzt 03.12.2026 für Kopf, Menü, Handy-Ansicht, Befehlssuche und Anmeldung (Sprachpakete `Sprachen/*.po`, erste Übersetzung maschinell); Seiteninhalte folgen schrittweise. Formate, Dokumente und Protokoll bleiben deutsch. |
 
 ## MVP und Ausbaustufen
 

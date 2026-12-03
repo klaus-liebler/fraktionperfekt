@@ -3,6 +3,8 @@ using FraktionPerfekt.Application.Sicherheit;
 using FraktionPerfekt.Domain.Gemeinsam;
 using FraktionPerfekt.Domain.Personen;
 
+using Webkern.Sprache;
+
 namespace FraktionPerfekt.Application.Suche;
 
 /// <summary>Eine Funktion, die die Alles-Suche anbietet („Abwesenheit melden“), mit Stichwörtern und Recht.</summary>
@@ -21,26 +23,26 @@ public static class Funktionskatalog
 
     public static IReadOnlyList<Funktion> Funktionen { get; } =
     [
-        new("Abwesenheit melden", "abwesend urlaub krank verhindert fehlen", "abwesenheit?neu=1", Rechte.AbwesenheitMelden),
-        new("Termin anlegen", "termin kalender neu eintragen", "kalender?neu=1", Rechte.TermineAnlegen),
-        new("Raum buchen", "raum ressource beamer lastenrad dienstwagen buchung", "ressourcen?neu=1", JedeRolle),
-        new("Antrag starten", "antrag neu schreiben", "antraege?neu=1", KeinKampagnenteam),
-        new("Abstimmung starten", "abstimmung umfrage meinungsbild terminfindung geheim", "abstimmungen", KeinKampagnenteam),
-        new("Wahl vorbereiten", "wahl wahlen amt vorstand vorsitz kassier sprecher benennung kandidatur", "wahlen", Rechte.SitzungenSteuern),
-        new("Wahlen und Ämter", "wahl wahlen amt aemter kandidieren kandidatur amtszeit", "wahlen", KeinKampagnenteam),
-        new("Fraktionssitzung einladen", "sitzung einladung tagesordnung", "sitzungen", Rechte.SitzungenSteuern),
-        new("Anfrage an die Verwaltung schreiben", "anfrage verwaltung", "anfragen", KeinKampagnenteam),
-        new("Bürgeranliegen erfassen", "anliegen buerger buergerin", "anliegen", KeinKampagnenteam),
-        new("Pressemitteilung schreiben", "presse mitteilung", "presse", KeinKampagnenteam),
-        new("Rundschreiben schreiben", "rundschreiben rundmail fraktionsinfo einladung mail an alle", "rundschreiben", Postausgang.RundschreibenDienst.Recht),
-        new("Kontakt anlegen", "kontakt adresse adressbuch", "kontakte", KeinKampagnenteam),
-        new("Datei ablegen", "datei hochladen upload dokument", "dateien", JedeRolle),
-        new("Wiki-Seite anlegen", "wiki seite wissen", "wiki", JedeRolle),
-        new("Plakat erfassen", "plakat kampagne wahlkampf", "handy/plakat", JedeRolle),
-        new("Auslage einreichen", "auslage beleg erstattung quittung", "auslagen", JedeRolle),
-        new("Kassenbericht", "kasse finanzen budget bericht", "finanzen", Rechte.FinanzenEinsehen),
-        new("Kalender-Abo einrichten", "kalender abo ics push handy mitteilungen", "kalender-abo", JedeRolle),
-        new("Hilfe und Tastenkürzel", "hilfe tastenkuerzel kuerzel tastatur bedienung", "hilfe", JedeRolle),
+        new(Texte.N("Abwesenheit melden"), Texte.N("Stichwörter", "abwesend urlaub krank verhindert fehlen"), "abwesenheit?neu=1", Rechte.AbwesenheitMelden),
+        new(Texte.N("Termin anlegen"), Texte.N("Stichwörter", "termin kalender neu eintragen"), "kalender?neu=1", Rechte.TermineAnlegen),
+        new(Texte.N("Raum buchen"), Texte.N("Stichwörter", "raum ressource beamer lastenrad dienstwagen buchung"), "ressourcen?neu=1", JedeRolle),
+        new(Texte.N("Antrag starten"), Texte.N("Stichwörter", "antrag neu schreiben"), "antraege?neu=1", KeinKampagnenteam),
+        new(Texte.N("Abstimmung starten"), Texte.N("Stichwörter", "abstimmung umfrage meinungsbild terminfindung geheim"), "abstimmungen", KeinKampagnenteam),
+        new(Texte.N("Wahl vorbereiten"), Texte.N("Stichwörter", "wahl wahlen amt vorstand vorsitz kassier sprecher benennung kandidatur"), "wahlen", Rechte.SitzungenSteuern),
+        new(Texte.N("Wahlen und Ämter"), Texte.N("Stichwörter", "wahl wahlen amt aemter kandidieren kandidatur amtszeit"), "wahlen", KeinKampagnenteam),
+        new(Texte.N("Fraktionssitzung einladen"), Texte.N("Stichwörter", "sitzung einladung tagesordnung"), "sitzungen", Rechte.SitzungenSteuern),
+        new(Texte.N("Anfrage an die Verwaltung schreiben"), Texte.N("Stichwörter", "anfrage verwaltung"), "anfragen", KeinKampagnenteam),
+        new(Texte.N("Bürgeranliegen erfassen"), Texte.N("Stichwörter", "anliegen buerger buergerin"), "anliegen", KeinKampagnenteam),
+        new(Texte.N("Pressemitteilung schreiben"), Texte.N("Stichwörter", "presse mitteilung"), "presse", KeinKampagnenteam),
+        new(Texte.N("Rundschreiben schreiben"), Texte.N("Stichwörter", "rundschreiben rundmail fraktionsinfo einladung mail an alle"), "rundschreiben", Postausgang.RundschreibenDienst.Recht),
+        new(Texte.N("Kontakt anlegen"), Texte.N("Stichwörter", "kontakt adresse adressbuch"), "kontakte", KeinKampagnenteam),
+        new(Texte.N("Datei ablegen"), Texte.N("Stichwörter", "datei hochladen upload dokument"), "dateien", JedeRolle),
+        new(Texte.N("Wiki-Seite anlegen"), Texte.N("Stichwörter", "wiki seite wissen"), "wiki", JedeRolle),
+        new(Texte.N("Plakat erfassen"), Texte.N("Stichwörter", "plakat kampagne wahlkampf"), "handy/plakat", JedeRolle),
+        new(Texte.N("Auslage einreichen"), Texte.N("Stichwörter", "auslage beleg erstattung quittung"), "auslagen", JedeRolle),
+        new(Texte.N("Kassenbericht"), Texte.N("Stichwörter", "kasse finanzen budget bericht"), "finanzen", Rechte.FinanzenEinsehen),
+        new(Texte.N("Kalender-Abo einrichten"), Texte.N("Stichwörter", "kalender abo ics push handy mitteilungen"), "kalender-abo", JedeRolle),
+        new(Texte.N("Hilfe und Tastenkürzel"), Texte.N("Stichwörter", "hilfe tastenkuerzel kuerzel tastatur bedienung"), "hilfe", JedeRolle),
     ];
 
     /// <summary>Passende Funktionen, die die Rolle ausführen darf, beste zuerst.</summary>

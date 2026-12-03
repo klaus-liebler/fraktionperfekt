@@ -29,12 +29,12 @@ public static class RollenExtensions
 {
     public static string Anzeigename(this Rolle rolle) => rolle switch
     {
-        Rolle.Administration => "Administration",
-        Rolle.Vorstand => "Vorstand",
-        Rolle.Kassier => "Schatzmeister/Kassier",
-        Rolle.Mitglied => "Mitglied",
-        Rolle.SachkundigeBuergerin => "Sachkundige Bürger:innen",
-        Rolle.Helferin => "Kampagnenteam",
+        Rolle.Administration => "Administration",   // T["Administration"]
+        Rolle.Vorstand => "Vorstand",   // T["Vorstand"]
+        Rolle.Kassier => "Schatzmeister/Kassier",   // T["Schatzmeister/Kassier"]
+        Rolle.Mitglied => "Mitglied",   // T["Mitglied"]
+        Rolle.SachkundigeBuergerin => "Sachkundige Bürger:innen",   // T["Sachkundige Bürger:innen"]
+        Rolle.Helferin => "Kampagnenteam",   // T["Kampagnenteam"]
         _ => rolle.ToString(),
     };
 

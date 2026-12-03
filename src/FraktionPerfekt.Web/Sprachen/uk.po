@@ -1,0 +1,1002 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: webkern texte\n"
+"Language: uk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"X-Generator: webkern texte (werkzeuge/Webkern.Texte)\n"
+
+#: Components/Layout/HandyLayout.razor:18
+#, maschinell
+msgid "Handy-Navigation"
+msgstr "Мобільна навігація"
+
+#: Components/Layout/HandyLayout.razor:27
+#: Components/Layout/LeeresLayout.razor:5
+#: Components/Layout/MainLayout.razor:29
+#: FraktionPerfektBefehle.cs:98
+#, maschinell
+msgid "Impressum"
+msgstr "Вихідні дані"
+
+#: Components/Layout/HandyLayout.razor:27
+#: Components/Layout/Hauptmenue.cs:25
+#: Components/Layout/MainLayout.razor:64
+#, maschinell
+msgid "Hilfe"
+msgstr "Довідка"
+
+#: Components/Layout/HandyLayout.razor:33
+#: Components/Layout/Hauptmenue.cs:23
+#, maschinell
+msgid "Heute"
+msgstr "Сьогодні"
+
+#: Components/Layout/HandyLayout.razor:34
+#, maschinell
+msgid "Abwesend"
+msgstr "Відсутній"
+
+#: Components/Layout/HandyLayout.razor:35
+#, maschinell
+msgid "Plakate"
+msgstr "Плакати"
+
+#: Components/Layout/HandyLayout.razor:36
+#, maschinell
+msgid "Auslage"
+msgstr "Витрата"
+
+#: Components/Layout/HandyLayout.razor:37
+#, maschinell
+msgid "Volle Ansicht"
+msgstr "Повний вигляд"
+
+#: Components/Layout/Hauptmenue.cs:23
+#: Components/Layout/Hauptmenue.cs:24
+#: Components/Layout/Hauptmenue.cs:25
+#: Components/Layout/Hauptmenue.cs:26
+#, maschinell
+msgid "Übersicht"
+msgstr "Огляд"
+
+#: Components/Layout/Hauptmenue.cs:24
+#, maschinell
+msgid "Kalender"
+msgstr "Календар"
+
+#: Components/Layout/Hauptmenue.cs:26
+#, maschinell
+msgid "Aufgaben"
+msgstr "Завдання"
+
+#: Components/Layout/Hauptmenue.cs:26
+#: Components/Layout/Hauptmenue.cs:29
+#: Components/Layout/Hauptmenue.cs:30
+#: Components/Layout/Hauptmenue.cs:31
+#: Components/Layout/Hauptmenue.cs:32
+#: Components/Layout/Hauptmenue.cs:37
+#: Components/Layout/Hauptmenue.cs:38
+#: Components/Layout/Hauptmenue.cs:39
+#: Components/Layout/Hauptmenue.cs:40
+#: Components/Layout/Hauptmenue.cs:41
+#: Components/Layout/Hauptmenue.cs:42
+#: Components/Layout/Hauptmenue.cs:43
+#, maschinell
+msgid "Das Kampagnenteam sieht nur die Kampagnen."
+msgstr "Команда кампанії бачить лише кампанії."
+
+#: Components/Layout/Hauptmenue.cs:27
+#: Components/Layout/Hauptmenue.cs:28
+#: Components/Layout/Hauptmenue.cs:29
+#: Components/Layout/Hauptmenue.cs:30
+#: Components/Layout/Hauptmenue.cs:31
+#: Components/Layout/Hauptmenue.cs:32
+#, maschinell
+msgid "Sitzungen"
+msgstr "Засідання"
+
+#: Components/Layout/Hauptmenue.cs:27
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:26
+#, maschinell
+msgid "Abwesenheit melden"
+msgstr "Повідомити про відсутність"
+
+#: Components/Layout/Hauptmenue.cs:28
+#, maschinell
+msgid "Offene Vertretungen"
+msgstr "Відкриті заміни"
+
+#: Components/Layout/Hauptmenue.cs:28
+#, maschinell
+msgid "Nur für Mitglieder, sachkundige Bürger:innen, Vorstand und Administration."
+msgstr "Лише для членів, компетентних громадян, правління та адміністрації."
+
+#: Components/Layout/Hauptmenue.cs:29
+#, maschinell
+msgid "Anträge"
+msgstr "Пропозиції"
+
+#: Components/Layout/Hauptmenue.cs:30
+#, maschinell
+msgid "Abstimmungen und Umfragen"
+msgstr "Голосування та опитування"
+
+#: Components/Layout/Hauptmenue.cs:31
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:32
+#, maschinell
+msgid "Wahlen und Ämter"
+msgstr "Вибори та посади"
+
+#: Components/Layout/Hauptmenue.cs:32
+#, maschinell
+msgid "Sitzungen und Protokolle"
+msgstr "Засідання та протоколи"
+
+#: Components/Layout/Hauptmenue.cs:33
+#: Components/Layout/Hauptmenue.cs:34
+#: Components/Layout/Hauptmenue.cs:35
+#: Components/Layout/Hauptmenue.cs:36
+#: Components/Layout/Hauptmenue.cs:37
+#: Components/Layout/Hauptmenue.cs:38
+#, maschinell
+msgid "Fraktion"
+msgstr "Фракція"
+
+#: Components/Layout/Hauptmenue.cs:33
+#, maschinell
+msgid "Gremien und Mandate"
+msgstr "Органи та мандати"
+
+#: Components/Layout/Hauptmenue.cs:33
+#: Components/Layout/Hauptmenue.cs:34
+#, maschinell
+msgid "Das Kampagnenteam sieht nur Kampagnen und öffentliche Termine."
+msgstr "Команда кампанії бачить лише кампанії та публічні події."
+
+#: Components/Layout/Hauptmenue.cs:34
+#, maschinell
+msgid "Personen"
+msgstr "Особи"
+
+#: Components/Layout/Hauptmenue.cs:35
+#, maschinell
+msgid "Räume und Ressourcen"
+msgstr "Приміщення та ресурси"
+
+#: Components/Layout/Hauptmenue.cs:36
+#, maschinell
+msgid "Rundschreiben"
+msgstr "Розсилки"
+
+#: Components/Layout/Hauptmenue.cs:37
+#, maschinell
+msgid "Terminbesetzung"
+msgstr "Розподіл подій"
+
+#: Components/Layout/Hauptmenue.cs:38
+#, maschinell
+msgid "SmartStatistics"
+msgstr "SmartStatistics"
+
+#: Components/Layout/Hauptmenue.cs:39
+#: Components/Layout/Hauptmenue.cs:40
+#: Components/Layout/Hauptmenue.cs:41
+#: Components/Layout/Hauptmenue.cs:42
+#: Components/Layout/Hauptmenue.cs:43
+#, maschinell
+msgid "Politik"
+msgstr "Політика"
+
+#: Components/Layout/Hauptmenue.cs:39
+#, maschinell
+msgid "Anfragen an die Verwaltung"
+msgstr "Запити до адміністрації"
+
+#: Components/Layout/Hauptmenue.cs:40
+#, maschinell
+msgid "Beschlusslage"
+msgstr "Ухвалені рішення"
+
+#: Components/Layout/Hauptmenue.cs:41
+#, maschinell
+msgid "Bürgeranliegen"
+msgstr "Звернення громадян"
+
+#: Components/Layout/Hauptmenue.cs:42
+#, maschinell
+msgid "Pressearbeit"
+msgstr "Робота з пресою"
+
+#: Components/Layout/Hauptmenue.cs:43
+#, maschinell
+msgid "Kontakte"
+msgstr "Контакти"
+
+#: Components/Layout/Hauptmenue.cs:44
+#: Components/Layout/Hauptmenue.cs:45
+#, maschinell
+msgid "Wissen"
+msgstr "Знання"
+
+#: Components/Layout/Hauptmenue.cs:44
+#, maschinell
+msgid "Wiki"
+msgstr "Вікі"
+
+#: Components/Layout/Hauptmenue.cs:45
+#, maschinell
+msgid "Dateien"
+msgstr "Файли"
+
+#: Components/Layout/Hauptmenue.cs:46
+#: Components/Layout/Hauptmenue.cs:46
+#, maschinell
+msgid "Kampagnen"
+msgstr "Кампанії"
+
+#: Components/Layout/Hauptmenue.cs:47
+#: Components/Layout/Hauptmenue.cs:48
+#, maschinell
+msgid "Finanzen"
+msgstr "Фінанси"
+
+#: Components/Layout/Hauptmenue.cs:47
+#, maschinell
+msgid "Kasse und Budget"
+msgstr "Каса та бюджет"
+
+#: Components/Layout/Hauptmenue.cs:48
+#, maschinell
+msgid "Meine Auslagen"
+msgstr "Мої витрати"
+
+#: Components/Layout/Hauptmenue.cs:49
+#: FraktionPerfektBefehle.cs:91
+#, maschinell
+msgid "Persönlich"
+msgstr "Особисте"
+
+#: Components/Layout/Hauptmenue.cs:49
+#, maschinell
+msgid "Kalender-Abo und Push"
+msgstr "Підписка на календар і сповіщення"
+
+#: Components/Layout/Hauptmenue.cs:50
+#: Components/Layout/Hauptmenue.cs:51
+#: Components/Layout/Hauptmenue.cs:52
+#: Components/Layout/Hauptmenue.cs:53
+#, maschinell
+msgid "Verwaltung"
+msgstr "Адміністрування"
+
+#: Components/Layout/Hauptmenue.cs:50
+#, maschinell
+msgid "Postausgang"
+msgstr "Вихідні"
+
+#: Components/Layout/Hauptmenue.cs:51
+#, maschinell
+msgid "Protokoll"
+msgstr "Журнал"
+
+#: Components/Layout/Hauptmenue.cs:52
+#, maschinell
+msgid "Betrieb und Sicherung"
+msgstr "Експлуатація та резервне копіювання"
+
+#: Components/Layout/Hauptmenue.cs:53
+#, maschinell
+msgid "Dokumentation"
+msgstr "Документація"
+
+#: Components/Layout/MainLayout.razor:12
+#, maschinell
+msgid "Hauptnavigation"
+msgstr "Головна навігація"
+
+#: Components/Layout/MainLayout.razor:29
+#, maschinell
+msgid "Stufe 2 · Iteration 8"
+msgstr "Етап 2 · ітерація 8"
+
+#: Components/Layout/MainLayout.razor:29
+#, maschinell
+msgid "Entwicklungsstand, Mock-Anbindungen"
+msgstr "Версія в розробці, імітовані підключення"
+
+#: Components/Layout/MainLayout.razor:35
+#, maschinell
+msgid "Suchen … (Strg+K)"
+msgstr "Пошук … (Ctrl+K)"
+
+#: Components/Layout/MainLayout.razor:35
+#, maschinell
+msgid "Alles durchsuchen: Personen, Termine, Anträge, Funktionen (Strg+K)"
+msgstr "Шукати всюди: особи, події, пропозиції, функції (Ctrl+K)"
+
+#: Components/Layout/MainLayout.razor:37
+#, maschinell
+msgid "Schlanke Handy-Ansicht (statisch, schnell bei schlechtem Netz)"
+msgstr "Полегшений мобільний вигляд (статичний, швидкий при слабкій мережі)"
+
+#: Components/Layout/MainLayout.razor:37
+#: FraktionPerfektBefehle.cs:94
+#, maschinell
+msgid "Handy-Ansicht"
+msgstr "Мобільний вигляд"
+
+#: Components/Layout/MainLayout.razor:43
+#, maschinell
+msgid "Angemeldet als"
+msgstr "Ви ввійшли як"
+
+#: Components/Layout/MainLayout.razor:49
+#: Components/Layout/MainLayout.razor:62
+#, maschinell
+msgid "Rolle"
+msgstr "Роль"
+
+#: Components/Layout/MainLayout.razor:51
+#, maschinell
+msgid "Aktive Rolle wechseln: Aufgaben und Rechte richten sich nach ihr."
+msgstr "Змінити активну роль: від неї залежать завдання й права."
+
+#: Components/Layout/MainLayout.razor:57
+#, maschinell
+msgid "wechseln"
+msgstr "змінити"
+
+#: Components/Layout/MainLayout.razor:62
+#, maschinell
+msgid "Diesem Konto ist nur diese eine Rolle zugeordnet."
+msgstr "Цьому обліковому запису призначено лише цю роль."
+
+#: Components/Layout/MainLayout.razor:64
+#, maschinell
+msgid "Bedienung, Abläufe Schritt für Schritt, geführte Touren"
+msgstr "Користування, процеси крок за кроком, інтерактивні тури"
+
+#: Components/Layout/MainLayout.razor:65
+#, maschinell
+msgid "Persönliche Ansprache (Du/Sie, Begrüßung)"
+msgstr "Особисте звертання (на «ти»/на «ви», привітання)"
+
+#: Components/Layout/MainLayout.razor:65
+#, maschinell
+msgid "Einstellungen"
+msgstr "Налаштування"
+
+#: Components/Layout/MainLayout.razor:66
+#, maschinell
+msgid "Passwort, zweiter Faktor, Passkeys, verknüpfte Identitätsdienste"
+msgstr "Пароль, другий фактор, ключі доступу, пов’язані служби ідентифікації"
+
+#: Components/Layout/MainLayout.razor:66
+#: FraktionPerfektBefehle.cs:93
+#, maschinell
+msgid "Anmeldung und Sicherheit"
+msgstr "Вхід і безпека"
+
+#: Components/Layout/MainLayout.razor:69
+#, maschinell
+msgid "Zugangslinks, zweiter Faktor, Sperren"
+msgstr "Посилання для доступу, другий фактор, блокування"
+
+#: Components/Layout/MainLayout.razor:69
+#, maschinell
+msgid "Zugänge"
+msgstr "Доступи"
+
+#: Components/Layout/MainLayout.razor:73
+#, maschinell
+msgid "Abmelden"
+msgstr "Вийти"
+
+#: Components/Layout/MainLayout.razor:80
+#, maschinell
+msgid "Übungsinstanz mit Demodaten: Hier darf alles ausprobiert werden, Mails gehen nicht hinaus, die Daten werden zurückgesetzt."
+msgstr "Навчальний екземпляр із демо-даними: тут можна все випробувати, листи не надсилаються, дані скидаються."
+
+#: Components/Layout/MainLayout.razor:80
+#, maschinell
+msgid "Übungsinstanz · Demodaten"
+msgstr "Навчальний екземпляр · демо-дані"
+
+#: Components/Layout/MainLayout.razor:84
+#, maschinell
+msgid "Alle Mails und Push-Mitteilungen werden nur simuliert; nichts verlässt das System. Das RIS ist ein Mock."
+msgstr "Усі листи й push-сповіщення лише імітуються; ніщо не залишає систему. Інформаційна система ради — імітація."
+
+#: Components/Layout/MainLayout.razor:84
+#, maschinell
+msgid "Entwicklung · Mock-Anbindungen"
+msgstr "Розробка · імітовані підключення"
+
+#. {0} = T[sperre.Titel]
+#: Components/Layout/MainLayout.razor:92
+#, csharp-format, maschinell
+msgid "{0} ist für diese Rolle gesperrt"
+msgstr "{0} заблоковано для цієї ролі"
+
+#: Components/Layout/MainLayout.razor:94
+#, maschinell
+msgid "Zur Startseite"
+msgstr "На головну"
+
+#: Components/Layout/MainLayout.razor:104
+#, maschinell
+msgid "Da ist etwas schiefgelaufen"
+msgstr "Щось пішло не так"
+
+#: Components/Layout/MainLayout.razor:105
+#, maschinell
+msgid "Diese Seite konnte die Eingabe nicht verarbeiten. Bitte die Seite neu laden; die übrigen Daten sind nicht betroffen."
+msgstr "Ця сторінка не змогла обробити введення. Перезавантажте сторінку; решту даних це не зачіпає."
+
+#: Components/Layout/MainLayout.razor:106
+#, maschinell
+msgid "Seite neu laden"
+msgstr "Перезавантажити сторінку"
+
+#: Components/Layout/MainLayout.razor:116
+#, maschinell
+msgid "Es ist ein unerwarteter Fehler aufgetreten."
+msgstr "Сталася неочікувана помилка."
+
+#: Components/Layout/MainLayout.razor:117
+#, maschinell
+msgid "Neu laden"
+msgstr "Перезавантажити"
+
+#: Components/Layout/MainLayout.razor:141
+#, maschinell
+msgid "Für diese Rolle nicht freigegeben."
+msgstr "Для цієї ролі не дозволено."
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:24
+#, maschinell
+msgctxt "Stichwörter"
+msgid "start startseite übersicht heute dashboard"
+msgstr "головна старт огляд сьогодні панель"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:25
+#, maschinell
+msgctxt "Stichwörter"
+msgid "termine termin sitzungstermine"
+msgstr "події подія дати засідань"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:26
+#, maschinell
+msgctxt "Stichwörter"
+msgid "anleitung touren bedienung tastenkürzel"
+msgstr "інструкція тури користування скорочення"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:27
+#, maschinell
+msgctxt "Stichwörter"
+msgid "todo erledigen offen"
+msgstr "завдання виконати відкриті"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:28
+#, maschinell
+msgctxt "Stichwörter"
+msgid "abwesend urlaub krank verhindert"
+msgstr "відсутній відпустка хворий не може"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:29
+#, maschinell
+msgctxt "Stichwörter"
+msgid "vertretung vertreten ersatz"
+msgstr "заміна заміщати заступник"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:30
+#, maschinell
+msgctxt "Stichwörter"
+msgid "antrag beschlussvorlage"
+msgstr "пропозиція проєкт рішення"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:31
+#, maschinell
+msgctxt "Stichwörter"
+msgid "abstimmung umfrage meinungsbild terminfindung"
+msgstr "голосування опитування думка вибір дати"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:32
+#, maschinell
+msgctxt "Stichwörter"
+msgid "wahl amt vorstand kandidatur"
+msgstr "вибори посада правління кандидатура"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:33
+#, maschinell
+msgctxt "Stichwörter"
+msgid "sitzung protokoll tagesordnung einladung"
+msgstr "засідання протокол порядок денний запрошення"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:34
+#, maschinell
+msgctxt "Stichwörter"
+msgid "gremium ausschuss mandat rat"
+msgstr "орган комітет мандат рада"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:35
+#, maschinell
+msgctxt "Stichwörter"
+msgid "person mitglied mitglieder adressen"
+msgstr "особа член члени адреси"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:36
+#, maschinell
+msgctxt "Stichwörter"
+msgid "raum räume buchen beamer lastenrad dienstwagen"
+msgstr "приміщення бронювати проектор вантажний велосипед службове авто"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:37
+#, maschinell
+msgctxt "Stichwörter"
+msgid "rundmail fraktionsinfo"
+msgstr "розсилка новини фракції"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:38
+#, maschinell
+msgctxt "Stichwörter"
+msgid "terminbesetzung wer geht"
+msgstr "розподіл хто йде"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:39
+#, maschinell
+msgctxt "Stichwörter"
+msgid "smartstatistics auswertung zahlen"
+msgstr "smartstatistics аналіз цифри"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:40
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:34
+#, maschinell
+msgctxt "Stichwörter"
+msgid "anfrage verwaltung"
+msgstr "запит адміністрація"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:41
+#, maschinell
+msgctxt "Stichwörter"
+msgid "beschluss beschlusslage"
+msgstr "рішення ухвалені рішення"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:42
+#, maschinell
+msgctxt "Stichwörter"
+msgid "bürger bürgeranliegen"
+msgstr "громадянин звернення"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:43
+#, maschinell
+msgctxt "Stichwörter"
+msgid "pressemitteilung medien"
+msgstr "прес-реліз медіа"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:44
+#, maschinell
+msgctxt "Stichwörter"
+msgid "kontakt adressbuch"
+msgstr "контакт адресна книга"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:45
+#, maschinell
+msgctxt "Stichwörter"
+msgid "wissen seiten"
+msgstr "знання сторінки"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:46
+#, maschinell
+msgctxt "Stichwörter"
+msgid "datei dokumente ablage"
+msgstr "файл документи сховище"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:47
+#, maschinell
+msgctxt "Stichwörter"
+msgid "kampagne wahlkampf plakate"
+msgstr "кампанія виборча кампанія плакати"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:48
+#, maschinell
+msgctxt "Stichwörter"
+msgid "kasse budget haushalt"
+msgstr "каса бюджет"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:49
+#, maschinell
+msgctxt "Stichwörter"
+msgid "auslage erstattung beleg"
+msgstr "витрата відшкодування чек"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:50
+#, maschinell
+msgctxt "Stichwörter"
+msgid "abo ics push handy"
+msgstr "підписка ics сповіщення телефон"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:51
+#, maschinell
+msgctxt "Stichwörter"
+msgid "mails ausgang versand"
+msgstr "листи вихідні надсилання"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:52
+#, maschinell
+msgctxt "Stichwörter"
+msgid "log änderungen"
+msgstr "журнал зміни"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:53
+#, maschinell
+msgctxt "Stichwörter"
+msgid "sicherung backup betrieb"
+msgstr "резервна копія експлуатація"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:54
+#, maschinell
+msgctxt "Stichwörter"
+msgid "doku handbuch"
+msgstr "документація посібник"
+
+#: FraktionPerfektBefehle.cs:92
+#, maschinell
+msgid "Meine Einstellungen"
+msgstr "Мої налаштування"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:92
+#, maschinell
+msgctxt "Stichwörter"
+msgid "ansprache du sie begrüßung"
+msgstr "звертання ти ви привітання"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:93
+#, maschinell
+msgctxt "Stichwörter"
+msgid "passwort zweiter faktor passkey"
+msgstr "пароль другий фактор ключ доступу"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:94
+#, maschinell
+msgctxt "Stichwörter"
+msgid "mobil smartphone schlank"
+msgstr "мобільний смартфон легкий"
+
+#: FraktionPerfektBefehle.cs:95
+#, maschinell
+msgid "Zugänge verwalten"
+msgstr "Керувати доступами"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:95
+#, maschinell
+msgctxt "Stichwörter"
+msgid "zugangslink sperren zweiter faktor"
+msgstr "посилання доступ блокувати другий фактор"
+
+#: FraktionPerfektBefehle.cs:97
+#, maschinell
+msgid "Ausführliche Suche"
+msgstr "Розширений пошук"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:97
+#, maschinell
+msgctxt "Stichwörter"
+msgid "suchen finden"
+msgstr "шукати знайти"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:98
+#, maschinell
+msgctxt "Stichwörter"
+msgid "datenschutz anbieter"
+msgstr "захист даних постачальник"
+
+#: FraktionPerfektBefehle.cs:100
+#, maschinell
+msgid "Formulare"
+msgstr "Форми"
+
+#: FraktionPerfektBefehle.cs:107
+#, maschinell
+msgid "Tastenkürzel anzeigen"
+msgstr "Показати сполучення клавіш"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: FraktionPerfektBefehle.cs:107
+#, maschinell
+msgctxt "Stichwörter"
+msgid "hilfe tastatur kürzel tastenkürzel"
+msgstr "довідка клавіатура скорочення"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:26
+#, maschinell
+msgctxt "Stichwörter"
+msgid "abwesend urlaub krank verhindert fehlen"
+msgstr "відсутній відпустка хворий не може пропуск"
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:27
+#, maschinell
+msgid "Termin anlegen"
+msgstr "Створити подію"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:27
+#, maschinell
+msgctxt "Stichwörter"
+msgid "termin kalender neu eintragen"
+msgstr "подія календар нова внести"
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:28
+#, maschinell
+msgid "Raum buchen"
+msgstr "Забронювати приміщення"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:28
+#, maschinell
+msgctxt "Stichwörter"
+msgid "raum ressource beamer lastenrad dienstwagen buchung"
+msgstr "приміщення ресурс проектор вантажний велосипед службове авто бронювання"
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:29
+#, maschinell
+msgid "Antrag starten"
+msgstr "Розпочати пропозицію"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:29
+#, maschinell
+msgctxt "Stichwörter"
+msgid "antrag neu schreiben"
+msgstr "пропозиція нова написати"
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:30
+#, maschinell
+msgid "Abstimmung starten"
+msgstr "Розпочати голосування"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:30
+#, maschinell
+msgctxt "Stichwörter"
+msgid "abstimmung umfrage meinungsbild terminfindung geheim"
+msgstr "голосування опитування думка вибір дати таємне"
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:31
+#, maschinell
+msgid "Wahl vorbereiten"
+msgstr "Підготувати вибори"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:31
+#, maschinell
+msgctxt "Stichwörter"
+msgid "wahl wahlen amt vorstand vorsitz kassier sprecher benennung kandidatur"
+msgstr "вибори посада правління голова скарбник речник призначення кандидатура"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:32
+#, maschinell
+msgctxt "Stichwörter"
+msgid "wahl wahlen amt aemter kandidieren kandidatur amtszeit"
+msgstr "вибори посада посади балотуватися кандидатура термін"
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:33
+#, maschinell
+msgid "Fraktionssitzung einladen"
+msgstr "Скликати засідання фракції"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:33
+#, maschinell
+msgctxt "Stichwörter"
+msgid "sitzung einladung tagesordnung"
+msgstr "засідання запрошення порядок денний"
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:34
+#, maschinell
+msgid "Anfrage an die Verwaltung schreiben"
+msgstr "Написати запит до адміністрації"
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:35
+#, maschinell
+msgid "Bürgeranliegen erfassen"
+msgstr "Зареєструвати звернення громадянина"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:35
+#, maschinell
+msgctxt "Stichwörter"
+msgid "anliegen buerger buergerin"
+msgstr "звернення громадянин громадянка"
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:36
+#, maschinell
+msgid "Pressemitteilung schreiben"
+msgstr "Написати прес-реліз"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:36
+#, maschinell
+msgctxt "Stichwörter"
+msgid "presse mitteilung"
+msgstr "преса повідомлення"
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:37
+#, maschinell
+msgid "Rundschreiben schreiben"
+msgstr "Написати розсилку"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:37
+#, maschinell
+msgctxt "Stichwörter"
+msgid "rundschreiben rundmail fraktionsinfo einladung mail an alle"
+msgstr "розсилка лист новини запрошення лист усім"
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:38
+#, maschinell
+msgid "Kontakt anlegen"
+msgstr "Створити контакт"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:38
+#, maschinell
+msgctxt "Stichwörter"
+msgid "kontakt adresse adressbuch"
+msgstr "контакт адреса адресна книга"
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:39
+#, maschinell
+msgid "Datei ablegen"
+msgstr "Зберегти файл"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:39
+#, maschinell
+msgctxt "Stichwörter"
+msgid "datei hochladen upload dokument"
+msgstr "файл завантажити документ"
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:40
+#, maschinell
+msgid "Wiki-Seite anlegen"
+msgstr "Створити вікі-сторінку"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:40
+#, maschinell
+msgctxt "Stichwörter"
+msgid "wiki seite wissen"
+msgstr "вікі сторінка знання"
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:41
+#, maschinell
+msgid "Plakat erfassen"
+msgstr "Зареєструвати плакат"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:41
+#, maschinell
+msgctxt "Stichwörter"
+msgid "plakat kampagne wahlkampf"
+msgstr "плакат кампанія виборча кампанія"
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:42
+#, maschinell
+msgid "Auslage einreichen"
+msgstr "Подати витрату"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:42
+#, maschinell
+msgctxt "Stichwörter"
+msgid "auslage beleg erstattung quittung"
+msgstr "витрата чек відшкодування квитанція"
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:43
+#, maschinell
+msgid "Kassenbericht"
+msgstr "Касовий звіт"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:43
+#, maschinell
+msgctxt "Stichwörter"
+msgid "kasse finanzen budget bericht"
+msgstr "каса фінанси бюджет звіт"
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:44
+#, maschinell
+msgid "Kalender-Abo einrichten"
+msgstr "Налаштувати підписку на календар"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:44
+#, maschinell
+msgctxt "Stichwörter"
+msgid "kalender abo ics push handy mitteilungen"
+msgstr "календар підписка ics сповіщення телефон"
+
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:45
+#, maschinell
+msgid "Hilfe und Tastenkürzel"
+msgstr "Довідка та сполучення клавіш"
+
+#. Suchwörter, durch Leerzeichen getrennt; Synonyme sind willkommen
+#: ../FraktionPerfekt.Application/Suche/Funktionskatalog.cs:45
+#, maschinell
+msgctxt "Stichwörter"
+msgid "hilfe tastenkuerzel kuerzel tastatur bedienung"
+msgstr "довідка скорочення клавіші клавіатура користування"
+
+#: ../FraktionPerfekt.Domain/Personen/Rolle.cs:32
+#, maschinell
+msgid "Administration"
+msgstr "Адміністрація"
+
+#: ../FraktionPerfekt.Domain/Personen/Rolle.cs:33
+#, maschinell
+msgid "Vorstand"
+msgstr "Правління"
+
+#: ../FraktionPerfekt.Domain/Personen/Rolle.cs:34
+#, maschinell
+msgid "Schatzmeister/Kassier"
+msgstr "Скарбник"
+
+#: ../FraktionPerfekt.Domain/Personen/Rolle.cs:35
+#, maschinell
+msgid "Mitglied"
+msgstr "Член"
+
+#: ../FraktionPerfekt.Domain/Personen/Rolle.cs:36
+#, maschinell
+msgid "Sachkundige Bürger:innen"
+msgstr "Компетентні громадяни"
+
+#: ../FraktionPerfekt.Domain/Personen/Rolle.cs:37
+#, maschinell
+msgid "Kampagnenteam"
+msgstr "Команда кампанії"

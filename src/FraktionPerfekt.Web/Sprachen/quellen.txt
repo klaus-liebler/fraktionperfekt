@@ -1,0 +1,3 @@
+# Weitere Quellordner mit markierten Texten (Texte.N, // T["…"]): Funktionskatalog, Rollen
+../FraktionPerfekt.Application
+../FraktionPerfekt.Domain
