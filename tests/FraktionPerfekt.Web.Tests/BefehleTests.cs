@@ -33,14 +33,14 @@ public sealed class BefehleTests
     [Fact]
     public void Jede_Seite_hat_einen_Befehl_oder_ist_ausgenommen()
     {
-        Routenabdeckung.Fehlende(Register, typeof(App).Assembly).ShouldBeEmpty();
-        Routenabdeckung.VerwaisteAusnahmen(Register, typeof(App).Assembly).ShouldBeEmpty();
+        Routenabdeckung.Fehlende(Register, typeof(App).Assembly, Webkern.Sicherheit.AnmeldeOberflaeche.Seiten).ShouldBeEmpty();
+        Routenabdeckung.VerwaisteAusnahmen(Register, typeof(App).Assembly, Webkern.Sicherheit.AnmeldeOberflaeche.Seiten).ShouldBeEmpty();
     }
 
     [Fact]
     public void Jede_Ansicht_und_jedes_Formular_hat_eine_feste_Nummer()
     {
-        Routenabdeckung.OhneNummer(Register, typeof(App).Assembly).ShouldBeEmpty();
+        Routenabdeckung.OhneNummer(Register, typeof(App).Assembly, Webkern.Sicherheit.AnmeldeOberflaeche.Seiten).ShouldBeEmpty();
         Register.Befehle.Where(b => b.Ziel is not null).ShouldAllBe(b => b.Nummer != null);
         Funktionskatalog.Funktionen.Where(f => f.Ziel != "hilfe").ShouldAllBe(f => FraktionPerfektBefehle.Formularnummern.ContainsKey(f.Titel));
     }

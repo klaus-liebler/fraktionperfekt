@@ -13,7 +13,7 @@ using Microsoft.EntityFrameworkCore.Storage.ValueConversion;
 namespace FraktionPerfekt.Infrastructure.Datenbank;
 
 public sealed partial class FraktionDbContext(DbContextOptions<FraktionDbContext> optionen)
-    : Microsoft.AspNetCore.Identity.EntityFrameworkCore.IdentityUserContext<Zugang.Anmeldekonto, Guid,
+    : Microsoft.AspNetCore.Identity.EntityFrameworkCore.IdentityUserContext<Webkern.Sicherheit.Anmeldekonto, Guid,
         Microsoft.AspNetCore.Identity.IdentityUserClaim<Guid>, Microsoft.AspNetCore.Identity.IdentityUserLogin<Guid>,
         Microsoft.AspNetCore.Identity.IdentityUserToken<Guid>, Microsoft.AspNetCore.Identity.IdentityUserPasskey<Guid>>(optionen)
 {
@@ -59,7 +59,7 @@ public sealed partial class FraktionDbContext(DbContextOptions<FraktionDbContext
     {
         ArgumentNullException.ThrowIfNull(modelBuilder);
         base.OnModelCreating(modelBuilder);   // ASP.NET Core Identity (Anmeldekonten, Verknüpfungen, Passkeys …)
-        Zugang.AnmeldeModell.Konfigurieren(modelBuilder);
+        Webkern.Sicherheit.AnmeldeModell.Konfigurieren(modelBuilder);
 
         modelBuilder.HasCollation(Din5007Kollation.Name, locale: Din5007Kollation.Locale, provider: "icu", deterministic: true);
 

@@ -15,6 +15,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\FraktionPerfekt.Application\FraktionPerfekt.Application.csproj" />
+    <ProjectReference Include="..\..\extern\webkern\src\Webkern.Sicherheit.Daten\Webkern.Sicherheit.Daten.csproj" />
   </ItemGroup>
 
   <ItemGroup>

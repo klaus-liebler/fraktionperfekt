@@ -323,7 +323,7 @@ Systemprofil und Stand je WK-Nummer: [sicherheit-und-betrieb.md](sicherheit-und-
 | NFA-05 | Auskunft nach Art. 15 DSGVO als Export je Person; Löschkonzept mit Fristen je Datenart auch für Art.-9-Daten, Löschlauf im Vier-Augen-Prinzip (WK-408, WK-409). |
 | NFA-06 | Betriebsanbindung: Abhängigkeitsprüfung in der CI, Logs wahlweise als JSON, OpenTelemetry (OTLP), `/metrics` nur aus Monitoring-Netzen, `/gesund/live`, `/gesund/bereit`, `/gesund/version` (WK-505 bis WK-509). |
 | NFA-07 | Prüfbarkeit: getrenntes, hash-verkettetes Sicherheitsprotokoll mit SIEM-Weiterleitung, Rolle „Revision“, Sicherheitsbericht, Rollen-Rechte-Matrix aus dem Code, `security.txt`, Meldung von Lockerungen beim Start, Verarbeitungsverzeichnis, TOM und DSFA (WK-510, WK-601 bis WK-605, WK-607, WK-608). |
-| NFA-08 | Deploy-Kit auf den gemeinsamen Stand bringen (`kit-abgleich.ps1` ohne Abweichung) (WK-501). |
+| NFA-08 | Deploy-Kit auf den gemeinsamen Stand bringen (WK-501). Umgesetzt 03.12.2026: Kit nur noch in webkern (`extern/webkern`). |
 
 ## MVP und Ausbaustufen
 

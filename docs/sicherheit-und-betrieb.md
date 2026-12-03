@@ -34,7 +34,7 @@ Stand: 03.12.2026, abgeglichen mit Code und Konfiguration im Repository (nicht m
 
 | Nr. | Stand | Umsetzung / offen |
 |---|---|---|
-| WK-101 | ✅ | Deploy-Kit (`deploy/server`): framework, self-contained, docker. |
+| WK-101 | ✅ | Deploy-Kit aus webkern, eigene Dateien in `deploy/server`: framework, self-contained, docker. |
 | WK-102 | ✅ | PostgreSQL 17 im eigenen Container, kein veröffentlichter Port (seit 11/2026; vorher SQLite). |
 | WK-103 | ✅ | Kestrel bzw. Container nur auf `127.0.0.1`. |
 | WK-104 | ✅ | `X-Forwarded-*` nur aus konfigurierten Proxy-Netzen. |
@@ -47,7 +47,7 @@ Stand: 03.12.2026, abgeglichen mit Code und Konfiguration im Repository (nicht m
 | Nr. | Stand | Umsetzung / offen |
 |---|---|---|
 | WK-201 | ✅ | HSTS außerhalb der Entwicklung. |
-| WK-202 | ✅ | `Sicherheit/Sicherheitsheader.cs`: CSP ohne `unsafe-inline` für Skripte, `frame-ancestors 'none'`, nosniff, Referrer- und Permissions-Policy. |
+| WK-202 | ✅ | `Webkern.Sicherheit` (Webschutz, eingestellt in `Program.cs`): CSP ohne `unsafe-inline` für Skripte, `frame-ancestors 'none'`, nosniff, Referrer- und Permissions-Policy. |
 | WK-203 | ✅ | Rate-Limit je Pfad und IP für Anmeldung und Kalender-Abos (`Sicherheit:RateLimitProMinute`). |
 | WK-204 | ✅ | Anmeldebremse je IP und Kennung. |
 | WK-205 | ✅ | EF Core mit Parametern, Antiforgery auch für statische Handy-Formulare. |
@@ -58,7 +58,7 @@ Stand: 03.12.2026, abgeglichen mit Code und Konfiguration im Repository (nicht m
 
 | Nr. | Stand | Umsetzung / offen |
 |---|---|---|
-| WK-301 | ✅ | ASP.NET Core Identity (`Zugang/`). |
+| WK-301 | ✅ | ASP.NET Core Identity über den Baustein `Webkern.Sicherheit`; systemeigen nur `Zugang/FraktionBruecke.cs`. |
 | WK-302 | ✅ | `Anmeldung:Verfahren` (Saml, Oidc, Passwort, Passkey), getrennte Kacheln. |
 | WK-303 | ✅ | Sustainsys.Saml2. Nicht gegen einen echten Identitätsdienst geprüft. |
 | WK-304 | ✅ | OpenID Connect mit Code-Flow. Nicht gegen einen echten Anbieter geprüft. |
@@ -95,7 +95,7 @@ Stand: 03.12.2026, abgeglichen mit Code und Konfiguration im Repository (nicht m
 
 | Nr. | Stand | Umsetzung / offen |
 |---|---|---|
-| WK-501 | ✅ | Deploy-Kit mit Prüfphase, Sicherung, Countdown und Rückweg. Der Kit-Stand weicht von den anderen Systemen ab (`kit-abgleich.ps1`). → NFA-08 |
+| WK-501 | ✅ | Deploy-Kit mit Prüfphase, Sicherung, Countdown und Rückweg. Kit aus webkern (Submodul `extern/webkern`), hier nur die eigenen Dateien. |
 | WK-502 | ✅ | EF-Migrationen (`Infrastructure/Datenbank/Migrationen`), `--datenbankstand` vor dem Ausrollen. |
 | WK-503 | ✅ | systemd-Härtung bzw. Container ohne Root (Kit). |
 | WK-504 | ✅ | SHA-256 und SBOM je Paket. |

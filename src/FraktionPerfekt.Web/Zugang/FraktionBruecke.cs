@@ -6,6 +6,7 @@ using FraktionPerfekt.Application.Protokoll;
 using FraktionPerfekt.Application.Sicherheit;
 using FraktionPerfekt.Domain.Personen;
 using FraktionPerfekt.Infrastructure.Datenbank;
+using Webkern.Sicherheit;
 
 namespace FraktionPerfekt.Web.Zugang;
 

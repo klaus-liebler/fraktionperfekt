@@ -3068,7 +3068,7 @@ partial class _20261128124146_Anmeldung
                 b.ToTable("WikiVorschlaege");
             });
 
-        modelBuilder.Entity("FraktionPerfekt.Infrastructure.Zugang.Anmeldekonto", b =>
+        modelBuilder.Entity("Webkern.Sicherheit.Anmeldekonto", b =>
             {
                 b.Property<Guid>("Id")
                     .ValueGeneratedOnAdd()
@@ -3573,7 +3573,7 @@ partial class _20261128124146_Anmeldung
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserClaim<System.Guid>", b =>
             {
-                b.HasOne("FraktionPerfekt.Infrastructure.Zugang.Anmeldekonto", null)
+                b.HasOne("Webkern.Sicherheit.Anmeldekonto", null)
                     .WithMany()
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -3582,7 +3582,7 @@ partial class _20261128124146_Anmeldung
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserLogin<System.Guid>", b =>
             {
-                b.HasOne("FraktionPerfekt.Infrastructure.Zugang.Anmeldekonto", null)
+                b.HasOne("Webkern.Sicherheit.Anmeldekonto", null)
                     .WithMany()
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -3591,7 +3591,7 @@ partial class _20261128124146_Anmeldung
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserPasskey<System.Guid>", b =>
             {
-                b.HasOne("FraktionPerfekt.Infrastructure.Zugang.Anmeldekonto", null)
+                b.HasOne("Webkern.Sicherheit.Anmeldekonto", null)
                     .WithMany()
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)
@@ -3600,7 +3600,7 @@ partial class _20261128124146_Anmeldung
 
         modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityUserToken<System.Guid>", b =>
             {
-                b.HasOne("FraktionPerfekt.Infrastructure.Zugang.Anmeldekonto", null)
+                b.HasOne("Webkern.Sicherheit.Anmeldekonto", null)
                     .WithMany()
                     .HasForeignKey("UserId")
                     .OnDelete(DeleteBehavior.Cascade)

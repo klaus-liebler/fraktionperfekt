@@ -10,6 +10,7 @@ using FraktionPerfekt.Infrastructure;
 using FraktionPerfekt.Infrastructure.Datenbank;
 using FraktionPerfekt.Web.Components;
 using FraktionPerfekt.Web.Zugang;
+using Webkern.Sicherheit;
 using FraktionPerfekt.Web.Sicherheit;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Mvc;
@@ -37,6 +38,7 @@ builder.Services.AddRadzenComponents();
 // Anmeldung: ASP.NET Core Identity (gemeinsamer Baustein „Anmeldung“): SAML, OIDC, Passwort + TOTP, Passkey – je Instanz freischaltbar
 // (Abschnitt „Anmeldung“); Klick-Anmeldung ohne Passwort nur in der Übungsinstanz bzw. in der Entwicklung.
 var schluesselOrdner = Path.Combine(builder.Environment.ContentRootPath, builder.Configuration["Speicher:Schluessel"] ?? "data/schluessel");
+builder.Services.AddAnmeldeOberflaeche<FraktionPerfekt.Web.Components.Layout.LeeresLayout, FraktionPerfekt.Web.Components.Zugang.AnmeldeKopf>();
 builder.Services.AddAnmeldung<FraktionDbContext, FraktionBruecke>(builder.Configuration, schluesselOrdner, "fraktionperfekt",
     builder.Configuration["Fraktion:OeffentlicheAdresse"] ?? "http://localhost:5290/", FraktionBruecke.AktiveRolleUebernehmen);
 builder.Services.AddAuthorization();
@@ -60,7 +62,19 @@ builder.Services.AddScoped<FraktionPerfekt.Application.Gemeinsam.IAktuellerManda
 
     return auswahl;
 });
-builder.Services.AddRateLimits(builder.Configuration);
+// Webschutz aus webkern: Sicherheitsheader und Rate-Limits je IP für die ohne Anmeldung erreichbaren Pfade
+builder.Services.AddWebschutz(builder.Configuration, o =>
+{
+    o.OeffentlichePfade.Add("/kalender/abo");
+    o.OeffentlichePfade.Add("/beamer");
+    // Seiten mit Personendaten, Abwesenheiten oder Protokoll: nie im Browser- oder Proxy-Cache ablegen
+    foreach (var p in new[] { "/personen", "/abwesenheit", "/vertretungen", "/protokoll", "/postausgang", "/kalender/abo", "/handy", "/betrieb", "/beamer" })
+    {
+        o.OhneCache.Add(p);
+    }
+
+    o.Csp["img-src"] += " https://tile.openstreetmap.org";   // Kartenkacheln
+});
 
 // Handy-Test im lokalen Netz (Profil "lan"): HTTPS auf allen Schnittstellen, öffentliche Adresse = LAN-IP.
 FraktionPerfekt.Web.LanBetrieb.Einrichten(builder);
@@ -243,7 +257,7 @@ app.MapGet("/dokumentation/kommentare.md", async (FraktionPerfekt.Application.Do
     }
 }).RequireAuthorization();
 
-app.MapRazorComponents<App>().AddInteractiveServerRenderMode();
+app.MapRazorComponents<App>().AddInteractiveServerRenderMode().AddAdditionalAssemblies(AnmeldeOberflaeche.Seiten);
 
 await app.RunAsync();
 return 0;
